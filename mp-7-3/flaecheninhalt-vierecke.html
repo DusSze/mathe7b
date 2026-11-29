@@ -1,0 +1,465 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flächeninhalt von Vierecken</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Layout: one card in the middle, like a page of the Materialpaket. Blue header bar, step view, controls at the bottom. */
+:root {
+  --bg: #eef1fb;
+  --card: #ffffff;
+  --ink: #16193a;
+  --muted: #5a5f80;
+  --line: #d5daf0;
+  --brand: #0033ff;
+  --brand-ink: #ffffff;
+  --zaehler: #d62839;
+  --nenner: #0a5bd6;
+  --fill: #ff9f1c;
+  --fill-soft: #ffe4bf;
+  --cell: #f4f6fd;
+  --good: #1f8a4c;
+  --good-bg: #e2f5ea;
+  --warn: #b25e00;
+  --warn-bg: #fff1dc;
+  --tip-bg: #f1f3fa;
+  --box: #5aa63c;
+  --milk: #e6efff;
+  --milk-edge: #a9c2f5;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+    --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+    --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+  --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+  --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar {
+  background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center;
+  font: 800 18px/1 Georgia, serif; }
+.logo span { display: block; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted);
+  font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.progress button.done { border-color: var(--brand); color: var(--brand); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 18px; max-width: 62ch; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 30px); font-weight: 700; margin: 14px 0; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid currentColor; border-top-color: var(--ink); padding: 2px 4px 0; }
+.frac.plain .n, .frac.plain .d { color: inherit; }
+.op { color: var(--muted); font-weight: 500; }
+.res { background: var(--fill-soft); border-radius: 10px; padding: 2px 8px; }
+.z { color: var(--zaehler); } .nn { color: var(--nenner); }
+.bars { display: grid; gap: 10px; margin: 16px 0; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row .lbl { min-width: 70px; font-weight: 700; color: var(--muted); font-size: 15px; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; width: min(100%, 300px); height: 40px; border: 3px solid var(--ink); border-radius: 6px; padding: 3px; }
+.strip i { background: var(--cell); border-radius: 3px; transition: background .45s ease, transform .45s ease; }
+.strip i.on { background: var(--fill); }
+.anim .strip i.on { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 180ms); }
+@keyframes pop { from { background: var(--cell); transform: scale(.6); } to { background: var(--fill); transform: scale(1); } }
+.kg { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.grp { display: flex; gap: 4px; padding: 6px; border: 2px dashed var(--line); border-radius: 10px; }
+.grp.take { border-color: var(--fill); border-style: solid; background: var(--fill-soft); }
+.blk { width: 40px; height: 40px; border-radius: 6px; background: var(--cell); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.grp.take .blk { background: var(--fill); }
+.anim .grp.take { animation: glow .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+@keyframes glow { from { background: transparent; border-color: var(--line); } to { background: var(--fill-soft); border-color: var(--fill); } }
+.anim .grp.take .blk { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+.rule { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 14px 16px; margin: 16px 0 0; }
+.rule b { color: var(--brand); }
+.steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; opacity: 1; }
+.anim .steps li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 650ms); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.steps .txt { font-size: 15px; color: var(--muted); min-width: 0; flex: 1 1 160px; }
+.steps .math { margin: 0; font-size: clamp(20px, 4.5vw, 26px); }
+.note { color: var(--good); font-style: italic; font-size: 15px; font-weight: 500; }
+s.cut { text-decoration-thickness: 3px; text-decoration-color: var(--good); }
+sup.small, sub.small { font-size: 60%; color: var(--good); font-weight: 700; }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:focus-visible, .progress button:focus-visible, input:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.replay { background: none; border: 0; color: var(--brand); font: 600 14px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.quiz { display: grid; gap: 14px; }
+.task { border: 2px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.task .math { margin: 0; }
+.answer { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.answer input { width: 64px; font: 700 22px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.answer .barline { width: 64px; border-top: 3px solid var(--ink); }
+.answer input.n { color: var(--zaehler); } .answer input.d { color: var(--nenner); }
+.task .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fb { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.hint { font-size: 15px; color: var(--muted); }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+.math.small { font-size: clamp(18px, 4vw, 22px); margin: 6px 0 0; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+.ibox { border: 3px solid var(--box); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: 15px; min-width: 0; }
+.ibox b { font-size: 16px; }
+.inum { width: 30px; height: 30px; border-radius: 8px; background: var(--box); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.anim .ibox { animation: fadein .5s both; animation-delay: calc(var(--k, 0) * 700ms); }
+.pour { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; margin: 16px 0; }
+.jugwrap { display: grid; justify-items: center; gap: 4px; }
+.jugtop { font-weight: 700; color: var(--muted); font-size: 14px; }
+.jug { display: flex; flex-direction: column-reverse; gap: 3px; width: 110px; height: 230px; border: 3px solid var(--ink); border-top-width: 0; border-radius: 0 0 16px 16px; padding: 4px; }
+.jug i { flex: 1; background: var(--cell); border-radius: 3px; }
+.jug i.on { background: var(--milk); box-shadow: inset 0 0 0 2px var(--milk-edge); }
+.anim .jug i.on { animation: fillm .5s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+@keyframes fillm { from { background: var(--cell); box-shadow: none; transform: scaleY(.2); } to { background: var(--milk); transform: none; } }
+.pours { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-weight: 500; }
+.pours li { display: flex; align-items: center; gap: 8px; }
+.pours .math.small { margin: 0; }
+.pours .sum { font-weight: 700; border-top: 2px solid var(--line); padding-top: 8px; }
+.anim .pours li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+.btn.play { border-color: var(--fill); background: var(--fill-soft); color: var(--ink); }
+.glines { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 12px; counter-reset: g; }
+.glines li { display: grid; gap: 4px; counter-increment: g; padding-left: 34px; position: relative; }
+.glines li::before { content: counter(g); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--tip-bg); color: var(--brand); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.gtxt { font-size: 15px; color: var(--muted); }
+.glines .math.small { margin: 0; }
+input.box { width: 56px; font: 700 20px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.frac input.box { margin: 2px 0; }
+input.box.ok { border-color: var(--good); background: var(--good-bg); }
+input.box.bad { border-color: var(--warn); background: var(--warn-bg); }
+.tips { display: grid; gap: 6px; }
+.replay:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .anim * { animation: none !important; } .strip i { transition: none; } }
+/* ---- Geometrie: ein Schritt pro Folie ---- */
+svg.geo { width: min(100%, 420px); height: auto; display: block; margin: 12px 0; overflow: visible; font-family: var(--font-body); }
+svg.geo .nw { animation: geoin .8s both; animation-delay: .7s; }
+@keyframes geoin { from { opacity: 0; } to { opacity: 1; } }
+.say { font-size: 18px; margin: 10px 0 0; max-width: 60ch; }
+.anim .say { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.anim .late { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.big { font-size: clamp(26px, 6vw, 36px); }
+.anim .steps li { animation-delay: calc(var(--k, 0) * 900ms); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 18px; align-items: start; }
+.tag { display: inline-block; border-radius: 8px; padding: 2px 8px; font-weight: 700; }
+.tag.g { background: #e2f5ea; color: #1f6b3c; } .tag.b { background: #e3ecfd; color: #0a5bd6; } .tag.r { background: #fde4e7; color: #b3202f; }
+select.box { width: auto; min-width: 150px; font: 600 16px var(--font-body); padding: 4px 6px; }
+.glines .math.small { flex-wrap: wrap; }
+/* Zusatz: gestaffeltes Einblenden und Bewegen (Schneiden, Drehen, Verschieben) */
+svg.geo .nw2 { animation: geoin .8s both; animation-delay: 1.9s; }
+svg.geo .nw3 { animation: geoin .8s both; animation-delay: 3.1s; }
+svg.geo .mv { transform-box: view-box; animation: mvk 2.2s ease-in-out 1.2s both; }
+@keyframes mvk { to { transform: var(--to); } }
+svg.geo .glow { animation: glow 1.2s ease-in-out .6s 2 both; }
+@keyframes glow { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div><span>3<hr>4</span></div></div>
+    <div>
+      <h1>Flächeninhalt von Vierecken</h1>
+      <p>Mathematik Geometrie R 7 · Die Input-Seite Schritt für Schritt erklärt</p>
+    </div>
+  </header>
+
+  <main class="card" id="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Schritte"></nav>
+    <div id="stage"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn play" id="play" type="button">▶ Automatisch abspielen</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+
+  <footer>Tipp: Mit „Automatisch abspielen“ läuft die Erklärung wie ein Video. Du kannst auch mit den Pfeiltasten ← → blättern.</footer>
+</div>
+
+<script>
+/* ---- Geodreieck wie im Mäppchen (bei allen Zeichnungen verwenden) ----
+   Lange Kante mit cm-Skala, Nullpunkt in der Mitte, Mittellinie (senkrecht zur Kante),
+   zwei Gradskalen: äußere Reihe 0° rechts, innere Reihe 0° links.
+   (x, y) = Nullpunkt, L = halbe Länge der langen Kante in px, o.u = px pro cm,
+   o.rot = Drehung in Grad, o.down = Spitze zeigt nach unten, o.deg = false: ohne Gradskalen */
+const GD_C = "#0b7fa8";
+const GD = (x, y, L, o = {}) => {
+  const C = GD_C, u = o.u || 20, f = o.down ? 1 : -1;
+  let t = `<polygon points="${-L},0 ${L},0 0,${f * L}" fill="rgba(120,200,235,.30)" stroke="${C}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  const n = Math.floor((L - 6) / u * 2);
+  for (let i = -n; i <= n; i++) {
+    const xx = i * u / 2, big = i % 2 === 0;
+    t += `<line x1="${xx}" y1="0" x2="${xx}" y2="${f * (big ? 9 : 5)}" stroke="${C}" stroke-width="1.2"/>`;
+    if (big && i !== 0 && u >= 16 && Math.abs(xx) < L - 16 && !(o.deg !== false && L >= 100 && Math.abs(Math.abs(xx) - L * .66) < 44)) t += `<text x="${xx}" y="${f * 17}" font-size="8.5" font-weight="500" fill="${C}" text-anchor="middle" dominant-baseline="middle">${Math.abs(i / 2)}</text>`;
+  }
+  t += `<text x="0" y="${f * 17}" font-size="11" font-weight="800" fill="${C}" text-anchor="middle" dominant-baseline="middle">0</text>`;
+  t += `<path d="M-6,0 A6,6 0 0 ${f < 0 ? 1 : 0} 6,0" fill="none" stroke="${C}" stroke-width="1.4"/>`;
+  t += `<line x1="0" y1="${f * 25}" x2="0" y2="${f * (L - 4)}" stroke="${C}" stroke-width="1.3"/>`;
+  if (o.deg !== false && L >= 100) {
+    const R = L * .66, sw = f < 0 ? 0 : 1;
+    t += `<path d="M${R},0 A${R},${R} 0 0 ${sw} ${-R},0" fill="none" stroke="${C}" stroke-width="1.2"/>`;
+    { const a0 = 4 * Math.PI / 180; t += `<text x="${(R - 15) * Math.cos(a0)}" y="${(R - 15) * Math.sin(a0) * f}" font-size="8.5" font-weight="800" fill="${C}" text-anchor="middle" dominant-baseline="middle">0</text><text x="${-(R - 27) * Math.cos(a0)}" y="${(R - 27) * Math.sin(a0) * f}" font-size="7.5" font-weight="700" fill="${C}" text-anchor="middle" dominant-baseline="middle">0</text>`; }
+    for (let d = 0; d <= 180; d += 5) {
+      const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a) * f, k = d % 10 ? 4 : 8;
+      t += `<line x1="${R * c}" y1="${R * s}" x2="${(R - k) * c}" y2="${(R - k) * s}" stroke="${C}" stroke-width="1.1"/>`;
+      if (d % 10 === 0 && d > 0 && d < 180) {
+        t += `<text x="${(R - 15) * c}" y="${(R - 15) * s}" font-size="8" font-weight="700" fill="${C}" text-anchor="middle" dominant-baseline="middle">${d}</text>`;
+        t += `<text x="${(R - 27) * c}" y="${(R - 27) * s}" font-size="7" font-weight="500" fill="${C}" text-anchor="middle" dominant-baseline="middle">${180 - d}</text>`;
+      }
+    }
+  }
+  return `<g class="${o.on === "new" ? "nw" : (o.cls || "")}" transform="translate(${x},${y}) rotate(${o.rot || 0})">${t}</g>`;
+};
+/* Ablesen am Geodreieck (Spitze oben, Kante waagerecht): Ring um die 0 der äußeren Reihe */
+const GDzero = (x, y, L, on = "old") => { const R = L * .66 - 15; return `<circle class="${N(on)}" cx="${x + R * .998}" cy="${y - R * .07}" r="9" fill="none" stroke="${COL.or}" stroke-width="3"/>`; };
+/* oranger Bogen auf der äußeren Reihe von 0° bis deg, Ring an der Ablesestelle */
+const GDread = (x, y, L, deg, on = "old") => { const R = L * .66 - 15, a = deg * Math.PI / 180, p = [x + R * Math.cos(a), y - R * Math.sin(a)];
+  return `<g class="${N(on)}"><path d="M${x + R},${y} A${R},${R} 0 0 0 ${p[0]},${p[1]}" fill="none" stroke="${COL.or}" stroke-width="6" stroke-linecap="round" opacity=".55"/><circle cx="${p[0]}" cy="${p[1]}" r="10" fill="none" stroke="${COL.or}" stroke-width="3"/></g>`; };
+/* SVG mit eigenem Ausschnitt (wenn das Geodreieck über den Rand ragt) */
+const svgV = (inner, x, y, w, h) => `<svg class="geo" viewBox="${x} ${y} ${w} ${h}" style="overflow:hidden" role="img" aria-label="Zeichnung">${inner}</svg>`;
+/* Winkel in Grad an Ecke V zwischen U und W (aus der Zeichnung berechnet) */
+const degAt = (V, U, W) => { const a = [U[0] - V[0], U[1] - V[1]], b = [W[0] - V[0], W[1] - V[1]]; return Math.round(Math.acos((a[0] * b[0] + a[1] * b[1]) / Math.hypot(...a) / Math.hypot(...b)) * 180 / Math.PI); };
+/* gleich lange Seiten: gleiche Farbe (statt Strichen) */
+const cside = (P, n1, n2, col, on = "old") => seg(P[n1], P[n2], on, { col, w: 7 });
+const SC = { s1: "#e07b00", s2: "#0a5bd6", s3: "#8e2bbf" };
+/* ---- Geometrie-Baukasten: SVG-Zeichnungen, nur Neues bewegt sich (Klasse nw) ---- */
+const F = (n, d, cls = "") => `<span class="frac ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const op = s => `<span class="op">${s}</span>`;
+const say = (t, k = 1) => `<p class="say" style="--k:${k}">${t}</p>`;
+const res = t => `<span class="res">${t}</span>`;
+const COL = { a: "#2f7d32", b: "#2f7d32", c: "#2f7d32", blue: "#0a5bd6", red: "#d62839", or: "#e07b00", gr: "#2f7d32", ink: "var(--ink)", mut: "#9aa0bd" };
+const N = (on) => on === "new" ? " nw" : "";
+const svg = (inner, w = 360, h = 230) => `<svg class="geo" viewBox="0 0 ${w} ${h}" role="img" aria-label="Zeichnung">${inner}</svg>`;
+const ptsStr = (P, names) => names.map(n => P[n].join(",")).join(" ");
+const cen = (P, names) => { let x = 0, y = 0; names.forEach(n => { x += P[n][0]; y += P[n][1]; }); return [x / names.length, y / names.length]; };
+/* Linienzug / Vieleck */
+const poly = (P, names, on = "old", o = {}) => `<polygon class="shape${N(on)}" points="${ptsStr(P, names)}" fill="${o.fill || "var(--fill-soft)"}" stroke="${o.col || "var(--ink)"}" stroke-width="${o.w || 3}" stroke-linejoin="round"/>`;
+const seg = (p, q, on = "old", o = {}) => `<line class="${N(on)}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${o.col || "var(--ink)"}" stroke-width="${o.w || 3}" ${o.dash ? `stroke-dasharray="${o.dash}"` : ""} stroke-linecap="round"/>`;
+const txt = (x, y, t, on = "old", o = {}) => `<text class="${N(on)}" x="${x}" y="${y}" fill="${o.col || "var(--ink)"}" font-size="${o.size || 18}" font-weight="${o.bold === false ? 500 : 800}" text-anchor="middle" dominant-baseline="middle" ${o.italic ? 'font-style="italic"' : ""}>${t}</text>`;
+const dot = (p, on = "old", o = {}) => `<circle class="${N(on)}" cx="${p[0]}" cy="${p[1]}" r="${o.r || 4.5}" fill="${o.col || "var(--ink)"}"/>`;
+/* Eckpunkt beschriften (nach außen versetzt) */
+const vlab = (P, names, n, on = "old", o = {}) => { const c = cen(P, names), p = P[n]; let dx = p[0] - c[0], dy = p[1] - c[1]; const l = Math.hypot(dx, dy) || 1; return txt(p[0] + dx / l * 18, p[1] + dy / l * 18, o.t || n, on, { col: o.col || COL.blue, size: 19 }); };
+/* Seite beschriften (Mitte, nach außen) */
+const slab = (P, names, n1, n2, t, on = "old", o = {}) => { const c = cen(P, names), m = [(P[n1][0] + P[n2][0]) / 2, (P[n1][1] + P[n2][1]) / 2]; let dx = m[0] - c[0], dy = m[1] - c[1]; const l = Math.hypot(dx, dy) || 1; return txt(m[0] + dx / l * (o.d || 16), m[1] + dy / l * (o.d || 16), t, on, { col: o.col || COL.gr, size: o.size || 18, italic: o.italic }); };
+/* Seite farbig nachziehen */
+const shl = (P, n1, n2, on = "old", o = {}) => seg(P[n1], P[n2], on, { col: o.col || COL.gr, w: o.w || 6 });
+/* Winkelbogen an Ecke v mit Nachbarn u, w */
+const arcAt = (V, U, W, on = "old", o = {}) => {
+  const r = o.r || 26, a1 = Math.atan2(U[1] - V[1], U[0] - V[0]), a2 = Math.atan2(W[1] - V[1], W[0] - V[0]);
+  const p1 = [V[0] + r * Math.cos(a1), V[1] + r * Math.sin(a1)], p2 = [V[0] + r * Math.cos(a2), V[1] + r * Math.sin(a2)];
+  let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
+  const big = o.big ? 1 : 0, sweep = (d > 0) !== !!o.big ? 1 : 0;
+  const mid = a1 + (o.big ? d - Math.sign(d) * 2 * Math.PI : d) / 2;
+  let h = `<path class="${N(on)}" d="M${V[0]},${V[1]} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} ${sweep} ${p2[0]},${p2[1]} Z" fill="${o.fill || "rgba(214,40,57,.18)"}" stroke="${o.col || COL.red}" stroke-width="2.5"/>`;
+  if (o.t) h += txt(V[0] + (r + (o.td || 15)) * Math.cos(mid), V[1] + (r + (o.td || 15)) * Math.sin(mid), o.t, on, { col: o.tcol || o.col || COL.red, size: o.ts || 17, italic: true });
+  return h;
+};
+const ang = (P, names, n, on = "old", o = {}) => { const i = names.indexOf(n), u = names[(i + names.length - 1) % names.length], w = names[(i + 1) % names.length]; return arcAt(P[n], P[u], P[w], on, o); };
+/* Rechter-Winkel-Zeichen */
+const rmarkAt = (V, U, W, on = "old", o = {}) => { const s = o.s || 18; const du = [(U[0] - V[0]), (U[1] - V[1])], dw = [(W[0] - V[0]), (W[1] - V[1])]; const lu = Math.hypot(...du), lw = Math.hypot(...dw); const a = [V[0] + du[0] / lu * s, V[1] + du[1] / lu * s], b = [V[0] + dw[0] / lw * s, V[1] + dw[1] / lw * s], c = [a[0] + dw[0] / lw * s, a[1] + dw[1] / lw * s]; const m = [V[0] + (du[0] / lu + dw[0] / lw) * s * .5, V[1] + (du[1] / lu + dw[1] / lw) * s * .5]; return `<g class="${N(on)}"><polyline points="${a.join(",")} ${c.join(",")} ${b.join(",")}" fill="rgba(214,40,57,.18)" stroke="${o.col || COL.red}" stroke-width="2.5"/><circle cx="${m[0]}" cy="${m[1]}" r="2.6" fill="${o.col || COL.red}"/></g>`; };
+const rmark = (P, names, n, on = "old", o = {}) => { const i = names.indexOf(n), u = names[(i + names.length - 1) % names.length], w = names[(i + 1) % names.length]; return rmarkAt(P[n], P[u], P[w], on, o); };
+/* Strich-Markierung für gleich lange Seiten (k Striche) */
+const tick = (P, n1, n2, k = 1, on = "old", o = {}) => { const p = P[n1], q = P[n2], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); const ux = dx / l, uy = dy / l, nx = -uy, ny = ux; let h = ""; for (let i = 0; i < k; i++) { const off = (i - (k - 1) / 2) * 7; const c = [m[0] + ux * off, m[1] + uy * off]; h += `<line x1="${c[0] - nx * 9}" y1="${c[1] - ny * 9}" x2="${c[0] + nx * 9}" y2="${c[1] + ny * 9}" stroke="${o.col || COL.red}" stroke-width="3.5" stroke-linecap="round"/>`; } return `<g class="${N(on)}">${h}</g>`; };
+/* Pfeil-Markierung für parallele Seiten (k Pfeile) */
+const parr = (P, n1, n2, k = 1, on = "old", o = {}) => { const p = P[n1], q = P[n2], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); const ux = dx / l, uy = dy / l, nx = -uy, ny = ux; let h = ""; for (let i = 0; i < k; i++) { const off = (i - (k - 1) / 2) * 9 + 4; const t = [m[0] + ux * off, m[1] + uy * off]; h += `<polyline points="${t[0] - ux * 9 + nx * 7},${t[1] - uy * 9 + ny * 7} ${t[0]},${t[1]} ${t[0] - ux * 9 - nx * 7},${t[1] - uy * 9 - ny * 7}" fill="none" stroke="${o.col || COL.blue}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`; } return `<g class="${N(on)}">${h}</g>`; };
+/* Auswahl-Kästchen für Übungen */
+const SELX = (ans, opts, label = "Auswahl") => `<select class="box sel" data-ans="${ans}" aria-label="${label}"><option value="">…</option>${opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select>`;
+const B = (ans, label = "Zahl") => `<input class="box" inputmode="numeric" autocomplete="off" data-ans="${ans}" aria-label="${label}">`;
+/* Flächeninhalt von Vierecken – ein Schritt pro Folie, mit Schneiden, Drehen, Verschieben (1 cm = 40 px) */
+const eq = (t, k = 1) => `<div class="math late" style="--k:${k}">${t}</div>`;
+const cl = (c) => c ? ` class="${c}"` : "";
+const P = (pts, o = {}) => `<polygon${cl(o.c)} ${o.st ? `style="${o.st}"` : ""} points="${pts.map(p => p.join(",")).join(" ")}" fill="${o.f || "var(--fill-soft)"}" stroke="${o.s || "var(--ink)"}" stroke-width="${o.w || 3}" ${o.d ? `stroke-dasharray="${o.d}"` : ""} stroke-linejoin="round"/>`;
+const L = (p, q, o = {}) => `<line${cl(o.c)} x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${o.s || "var(--ink)"}" stroke-width="${o.w || 3}" ${o.d ? `stroke-dasharray="${o.d}"` : ""} stroke-linecap="round"/>`;
+const T = (x, y, t, o = {}) => `<text${cl(o.c)} x="${x}" y="${y}" fill="${o.s || "var(--ink)"}" font-size="${o.z || 17}" font-weight="800" text-anchor="middle" dominant-baseline="middle">${t}</text>`;
+const RM = (x, y, dx, dy, c = "") => `<g${cl(c)}><polyline points="${x + dx * 16},${y} ${x + dx * 16},${y + dy * 16} ${x},${y + dy * 16}" fill="rgba(214,40,57,.15)" stroke="${COL.red}" stroke-width="2.5"/><circle cx="${x + dx * 8}" cy="${y + dy * 8}" r="2.4" fill="${COL.red}"/></g>`;
+const GRID = (x, y, w, h, c = "") => { let s = ""; for (let i = 1; i < w; i++) s += `<line x1="${x + i * 40}" y1="${y}" x2="${x + i * 40}" y2="${y + h * 40}" stroke="#7d8bb0" stroke-width="1.5"/>`; for (let j = 1; j < h; j++) s += `<line x1="${x}" y1="${y + j * 40}" x2="${x + w * 40}" y2="${y + j * 40}" stroke="#7d8bb0" stroke-width="1.5"/>`; return `<g${cl(c)}>${s}</g>`; };
+/* Geodreieck: lange Seite auf der Grundseite, Mittellinie bei x */
+const GEO = (x, y, s = 75, c = "") => { let t = ""; for (let i = -6; i <= 6; i++) t += `<line x1="${x + i * 11}" y1="${y}" x2="${x + i * 11}" y2="${y - (i % 2 ? 5 : 9)}" stroke="#0a5bd6" stroke-width="1.2"/>`; return `<g${cl(c)}><polygon points="${x - s},${y} ${x + s},${y} ${x},${y - s}" fill="rgba(10,91,214,.10)" stroke="#0a5bd6" stroke-width="1.6"/>${t}<line x1="${x}" y1="${y}" x2="${x}" y2="${y - s}" stroke="#0a5bd6" stroke-width="1.2" stroke-dasharray="4 3"/></g>`; };
+const OR = "rgba(224,123,0,.45)";
+/* ---------- Parallelogramm g = 6 cm, h = 3 cm ---------- */
+const PA = [[40, 190], [280, 190], [360, 70], [120, 70]];
+const gLab = (c = "") => T(160, 214, "g = 6 cm", { s: COL.blue, c });
+/* ---------- Trapez a = 8 cm, c = 4 cm, h = 3 cm ---------- */
+const TZ = [[30, 190], [350, 190], [270, 70], [110, 70]];
+/* ---------- Drachen e = 4 cm, f = 6 cm ---------- */
+const DQ = [[60, 120], [140, 200], [300, 120], [140, 40]];
+const S = (h, w = 400, hh = 235) => svg(h, w, hh);
+/* Eckpunkte A, B, C, D beschriften (Reihenfolge = Namen zu den Punkten) */
+const LBL = (pts, names) => { const P0 = {}; names.split("").forEach((n, i) => P0[n] = pts[i]); const nm = "ABCD".split(""); return nm.map(n => dot(P0[n]) + vlab(P0, nm, n)).join(""); };
+const steps = [
+  { eyebrow: "Überblick", title: "Das lernst du auf der Input-Seite", dur: 9000, html: () => `
+    <p class="lead">Wir machen aus jedem Viereck ein <b>Rechteck</b>. Beim Rechteck wissen wir schon: <b>Länge mal Breite</b>.</p>
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>Parallelogramm</b>A = g · h</div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Trapez</b>A = (a + c) : 2 · h</div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Drachenviereck</b>A = e · f : 2</div>
+    </div>` },
+  /* Parallelogramm */
+  { eyebrow: "Parallelogramm · Schritt 1", title: "Wie groß ist die Fläche?", dur: 8000, html: () => `${S(P(PA, { c: "nw" }) + LBL(PA, "ABCD"))}${say("Das ist ein Parallelogramm. Wir wollen wissen, wie viel Fläche es hat.", 1)}` },
+  { eyebrow: "Parallelogramm · Schritt 2", title: "Die Grundseite g", dur: 8000, html: () => `${S(P(PA) + LBL(PA, "ABCD") + L(PA[0], PA[1], { s: COL.blue, w: 7, c: "nw" }) + gLab("nw2"))}${say("Die untere Seite ist die <span class=\"tag b\">Grundseite g</span>. Sie ist 6 cm lang.", 1)}` },
+  { eyebrow: "Parallelogramm · Schritt 3", title: "Die Höhe mit dem Geodreieck", dur: 11000, html: () => `${S(P(PA) + LBL(PA, "ABCD") + L(PA[0], PA[1], { s: COL.blue, w: 7 }) + gLab() + GD(120, 190, 135, { u: 40, deg: false, on: "new" }) + L([120, 190], PA[3], { s: COL.red, w: 4, c: "nw2" }) + RM(120, 190, 1, -1, "nw2") + T(250, 130, "h = 3 cm", { s: COL.red, c: "nw3" }))}${say("Lege die lange Kante vom Geodreieck auf g. Schiebe es, bis die <b>Mittellinie</b> genau durch D geht.", 1)}${say("Zeichne die <span class=\"tag r\">Höhe h</span> senkrecht nach oben. Sie ist 3 cm lang.", 2)}` },
+  { eyebrow: "Parallelogramm · Schritt 4", title: "Ein Dreieck abschneiden", dur: 9000, html: () => `${S(P(PA) + LBL(PA, "ABCD") + P([[40, 190], [120, 190], [120, 70]], { f: OR, s: COL.or, c: "nw" }) + L([120, 196], [120, 64], { s: COL.or, w: 3, d: "7 5", c: "nw" }) + T(120, 214, "✂", { z: 20, c: "nw2" }) + gLab())}${say("Wir schneiden entlang der Höhe das <b>orange Dreieck</b> ab.", 1)}` },
+  { eyebrow: "Parallelogramm · Schritt 5", title: "Rechts wieder anlegen", dur: 10000, html: () => `${S(P([[120, 190], [280, 190], [360, 70], [120, 70]]) + P([[40, 190], [120, 190], [120, 70]], { f: "none", s: "#b9c3dc", w: 2, d: "6 5" }) + P([[40, 190], [120, 190], [120, 70]], { f: OR, s: COL.or, c: "mv", st: "--to: translateX(240px)" }))}${say("Das Dreieck rutscht nach rechts und passt genau in die Lücke.", 1)}` },
+  { eyebrow: "Parallelogramm · Schritt 6", title: "Jetzt ist es ein Rechteck!", dur: 10000, html: () => `${S(P([[120, 190], [360, 190], [360, 70], [120, 70]], { c: "nw" }) + L([120, 190], [360, 190], { s: COL.blue, w: 7 }) + T(240, 214, "Länge = g = 6 cm", { s: COL.blue }) + L([360, 190], [360, 70], { s: COL.red, w: 6, c: "nw2" }) + T(395, 130, "h", { s: COL.red, c: "nw2" }))}${say("Die Fläche ist gleich geblieben. Nichts ist weggekommen.", 1)}${say("Die Länge vom Rechteck ist <b>g</b>, die Breite ist <b>h</b>.", 2)}` },
+  { eyebrow: "Parallelogramm · Schritt 7", title: "Die Formel", dur: 9000, html: () => `${S(P([[120, 190], [360, 190], [360, 70], [120, 70]]) + T(240, 214, "g", { s: COL.blue }) + T(380, 130, "h", { s: COL.red }), 400, 230)}${say("Rechteck: Länge mal Breite. Hier also g mal h:", 0)}${eq("A = g · h")}` },
+  { eyebrow: "Parallelogramm · Beispiel 1", title: "Kästchen zählen", dur: 10000, html: () => `${S(P([[120, 190], [360, 190], [360, 70], [120, 70]]) + GRID(120, 70, 6, 3, "nw") + T(240, 214, "6 cm", { s: COL.blue }) + T(392, 130, "3 cm", { s: COL.red }))}${say("In eine Reihe passen <b>6 Kästchen</b> (je 1 cm²). Es gibt <b>3 Reihen</b>.", 1)}` },
+  { eyebrow: "Parallelogramm · Beispiel 2", title: "Ausrechnen", dur: 9000, html: () => `${S(P([[120, 190], [360, 190], [360, 70], [120, 70]]) + GRID(120, 70, 6, 3), 400, 210)}${eq("A = 6 cm · 3 cm", 0)}${eq(`A = ${res("18 cm²")}`, 1)}` },
+  { eyebrow: "Achtung", title: "Nimm die Höhe, nicht die schräge Seite", dur: 11000, html: () => `${S(P(PA) + LBL(PA, "ABCD") + L(PA[1], PA[2], { s: "#8a8fa8", w: 5, c: "nw" }) + T(345, 125, "✗", { s: COL.red, z: 26, c: "nw" }) + L([120, 190], PA[3], { s: COL.gr, w: 5, c: "nw2" }) + RM(120, 190, 1, -1, "nw2") + T(95, 128, "✓", { s: COL.gr, z: 26, c: "nw2" }))}${say("Die schräge Seite ist <b>länger</b> als die Höhe. Mit ihr wird das Ergebnis falsch.", 1)}${say("Die Höhe steht immer <b>senkrecht</b> (rechter Winkel).", 2)}` },
+  /* Trapez */
+  { eyebrow: "Trapez · Schritt 1", title: "Die parallelen Seiten a und c", dur: 9000, html: () => `${S(P(TZ) + LBL(TZ, "ABCD") + L(TZ[0], TZ[1], { s: COL.blue, w: 7, c: "nw" }) + T(190, 214, "a = 8 cm", { s: COL.blue, c: "nw" }) + L(TZ[3], TZ[2], { s: COL.gr, w: 7, c: "nw2" }) + T(190, 52, "c = 4 cm", { s: COL.gr, c: "nw2" }))}${say("Beim Trapez sind <span class=\"tag b\">a</span> und <span class=\"tag g\">c</span> parallel.", 1)}` },
+  { eyebrow: "Trapez · Schritt 2", title: "Die Höhe mit dem Geodreieck", dur: 10000, html: () => `${S(P(TZ) + LBL(TZ, "ABCD") + T(190, 214, "a = 8 cm", { s: COL.blue }) + T(190, 52, "c = 4 cm", { s: COL.gr }) + GD(110, 190, 135, { u: 40, deg: false, on: "new" }) + L([110, 190], TZ[3], { s: COL.red, w: 4, c: "nw2" }) + RM(110, 190, 1, -1, "nw2") + T(235, 130, "h = 3 cm", { s: COL.red, c: "nw3" }))}${say("Die <span class=\"tag r\">Höhe h</span> ist der Abstand zwischen a und c. Sie ist 3 cm.", 1)}${say("Lege die lange Kante vom Geodreieck auf a. Die <b>Mittellinie</b> geht durch D. Dort zeichnest du h.", 2)}` },
+  { eyebrow: "Trapez · Schritt 3", title: "Die Mitte der schrägen Seiten", dur: 9000, html: () => `${S(P(TZ) + LBL(TZ, "ABCD") + dot([70, 130], "new", { col: COL.or, r: 6 }) + dot([310, 130], "new", { col: COL.or, r: 6 }) + L([70, 130], [310, 130], { s: COL.or, w: 4, d: "8 6", c: "nw2" }))}${say("Markiere die <b>Mitte</b> der beiden schrägen Seiten. Verbinde die Punkte.", 1)}` },
+  { eyebrow: "Trapez · Schritt 4", title: "Zwei Ecken abschneiden", dur: 9000, html: () => `${S(P(TZ) + LBL(TZ, "ABCD") + L([70, 130], [310, 130], { s: COL.or, w: 3, d: "8 6" }) + P([[30, 190], [70, 190], [70, 130]], { f: OR, s: COL.or, c: "nw" }) + P([[350, 190], [310, 190], [310, 130]], { f: OR, s: COL.or, c: "nw" }) + L([70, 134], [70, 196], { s: COL.or, w: 3, d: "6 4", c: "nw" }) + L([310, 134], [310, 196], { s: COL.or, w: 3, d: "6 4", c: "nw" }))}${say("Wir schneiden unten links und unten rechts die <b>orangen Ecken</b> ab.", 1)}` },
+  { eyebrow: "Trapez · Schritt 5", title: "Nach oben drehen", dur: 10000, html: () => `${S(P([[70, 190], [310, 190], [310, 130], [270, 70], [110, 70], [70, 130]]) + P([[30, 190], [70, 190], [70, 130]], { f: OR, s: COL.or, c: "mv", st: "transform-origin: 70px 130px; --to: rotate(180deg)" }) + P([[350, 190], [310, 190], [310, 130]], { f: OR, s: COL.or, c: "mv", st: "transform-origin: 310px 130px; --to: rotate(-180deg)" }))}${say("Jede Ecke dreht sich um den orangen Punkt nach oben in die Lücke.", 1)}` },
+  { eyebrow: "Trapez · Schritt 6", title: "Jetzt ist es ein Rechteck!", dur: 11000, html: () => `${S(P([[70, 190], [310, 190], [310, 70], [70, 70]], { c: "nw" }) + L([70, 190], [310, 190], { s: COL.or, w: 7, c: "nw2" }) + T(190, 214, "Länge = 6 cm", { s: COL.or, c: "nw2" }) + T(362, 130, "h = 3 cm", { s: COL.red, c: "nw2" }))}${say("Die Länge liegt genau in der Mitte zwischen a und c:", 1)}${eq("(8 cm + 4 cm) : 2 = 6 cm", 2)}` },
+  { eyebrow: "Trapez · Schritt 7", title: "Die Formel", dur: 10000, html: () => `${S(P([[70, 190], [310, 190], [310, 70], [70, 70]]) + T(190, 214, "(a + c) : 2", { s: COL.or }) + T(335, 130, "h", { s: COL.red }), 400, 230)}${say("Länge mal Breite. Die Länge ist (a + c) : 2, die Breite ist h.", 0)}${eq("A = (a + c) : 2 · h")}` },
+  { eyebrow: "Trapez · Beispiel", title: "Kästchen zählen und rechnen", dur: 12000, html: () => `${S(P([[70, 190], [310, 190], [310, 70], [70, 70]]) + GRID(70, 70, 6, 3, "nw") + T(190, 214, "6 cm", { s: COL.or }) + T(352, 130, "3 cm", { s: COL.red }), 400, 225)}${eq("(8 cm + 4 cm) : 2 = 6 cm", 1)}${eq(`A = 6 cm · 3 cm = ${res("18 cm²")}`, 2)}` },
+  /* Drachen */
+  { eyebrow: "Drachenviereck · Schritt 1", title: "Die Diagonale e", dur: 8000, html: () => `${S(P(DQ) + LBL(DQ, "DABC") + L(DQ[1], DQ[3], { s: COL.red, w: 4, c: "nw" }) + T(96, 165, "e = 4 cm", { s: COL.red, z: 15, c: "nw2" }), 360, 230)}${say("Die kurze Diagonale heißt <span class=\"tag r\">e</span>. Sie ist 4 cm lang.", 1)}` },
+  { eyebrow: "Drachenviereck · Schritt 2", title: "Die Diagonale f", dur: 9000, html: () => `${S(P(DQ) + LBL(DQ, "DABC") + L(DQ[1], DQ[3], { s: COL.red, w: 4 }) + L(DQ[0], DQ[2], { s: COL.blue, w: 4, c: "nw" }) + RM(140, 120, 1, -1, "nw2") + T(230, 108, "f = 6 cm", { s: COL.blue, z: 15, c: "nw2" }), 360, 230)}${say("Die lange Diagonale heißt <span class=\"tag b\">f</span>. Sie steht senkrecht auf e.", 1)}` },
+  { eyebrow: "Drachenviereck · Schritt 3", title: "Unten zerschneiden", dur: 9000, html: () => `${S(P(DQ) + LBL(DQ, "DABC") + L(DQ[0], DQ[2], { s: COL.blue, w: 3 }) + P([[60, 120], [140, 120], [140, 200]], { f: OR, s: COL.or, c: "nw" }) + P([[140, 120], [300, 120], [140, 200]], { f: "rgba(255,200,0,.5)", s: "#c9a000", c: "nw2" }), 360, 230)}${say("Wir schneiden die untere Hälfte entlang von e in <b>zwei Dreiecke</b>.", 1)}` },
+  { eyebrow: "Drachenviereck · Schritt 4", title: "Nach oben klappen", dur: 11000, html: () => `${S(P([[60, 120], [140, 40], [300, 120]]) + P([[60, 40], [300, 40], [300, 120], [60, 120]], { f: "none", s: "#b9c3dc", w: 2, d: "6 5" }) + P([[60, 120], [140, 120], [140, 200]], { f: OR, s: COL.or, c: "mv", st: "transform-origin: 100px 160px; --to: translateY(-80px) scaleX(-1)" }) + P([[140, 120], [300, 120], [140, 200]], { f: "rgba(255,200,0,.5)", s: "#c9a000", c: "mv", st: "transform-origin: 220px 160px; --to: translateY(-80px) scaleX(-1)" }), 360, 230)}${say("Beide Dreiecke klappen nach oben in die Ecken.", 1)}` },
+  { eyebrow: "Drachenviereck · Schritt 5", title: "Jetzt ist es ein Rechteck!", dur: 11000, html: () => `${S(P([[60, 40], [300, 40], [300, 120], [60, 120]], { c: "nw" }) + L([60, 120], [300, 120], { s: COL.blue, w: 6, c: "nw2" }) + T(180, 142, "Länge = f = 6 cm", { s: COL.blue, c: "nw2" }) + L([300, 40], [300, 120], { s: COL.red, w: 6, c: "nw3" }) + T(345, 80, "e : 2", { s: COL.red, c: "nw3" }), 380, 160)}${say("Die Länge ist <b>f</b>. Die Breite ist nur die <b>halbe Diagonale e</b>: 4 cm : 2 = 2 cm.", 2)}` },
+  { eyebrow: "Drachenviereck · Schritt 6", title: "Die Formel", dur: 9000, html: () => `${S(P([[60, 40], [300, 40], [300, 120], [60, 120]]) + T(180, 142, "f", { s: COL.blue }) + T(330, 80, "e : 2", { s: COL.red }), 380, 160)}${say("Länge mal Breite: f mal die Hälfte von e. Das ist dasselbe wie:", 0)}${eq("A = e · f : 2")}` },
+  { eyebrow: "Drachenviereck · Beispiel", title: "Kästchen zählen und rechnen", dur: 12000, html: () => `${S(P([[60, 40], [300, 40], [300, 120], [60, 120]]) + GRID(60, 40, 6, 2, "nw") + T(180, 142, "6 cm", { s: COL.blue }) + T(330, 80, "2 cm", { s: COL.red }), 380, 160)}${say("12 Kästchen. Rechnen geht schneller:", 1)}${eq(`A = 4 cm · 6 cm : 2 = 24 cm² : 2 = ${res("12 cm²")}`, 2)}` },
+  { eyebrow: "Zusammenfassung", title: "Die drei Formeln", dur: 12000, html: () => `
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><b>Parallelogramm</b>A = g · h</div>
+      <div class="ibox" style="--k:1"><b>Trapez</b>A = (a + c) : 2 · h</div>
+      <div class="ibox" style="--k:2"><b>Drachenviereck</b>A = e · f : 2</div>
+    </div>
+    <p class="say" style="--k:3">Merke: Die Höhe steht immer senkrecht. Nie die schräge Seite nehmen!</p>` },
+  { eyebrow: "Probier es selbst", title: "Drei Aufgaben zum Üben", quiz: true, html: () => `
+    <p class="lead">Rechne Schritt für Schritt. Trage nur die Zahl ein.</p>
+    <div class="quiz">${tasks.map((t, i) => task(t, i)).join("")}</div>` }
+];
+const tasks = [
+  { expr: "Parallelogramm: g = 7 cm, h = 4 cm", lines: [["Rechne g · h.", `7 · 4 <span class="op">=</span> ${B(28)} cm²`]],
+    tips: ["Beim Parallelogramm gilt A = g · h.", "Setze ein: 7 · 4.", "7 · 4 = 28."], done: "Super! A = 28 cm²" },
+  { expr: "Trapez: a = 9 cm, c = 5 cm, h = 4 cm", lines: [["Rechne a + c.", `9 + 5 <span class="op">=</span> ${B(14)}`], ["Teile durch 2.", `14 : 2 <span class="op">=</span> ${B(7)}`], ["Mal die Höhe.", `7 · 4 <span class="op">=</span> ${B(28)} cm²`]],
+    tips: ["A = (a + c) : 2 · h.", "9 + 5 = 14 und 14 : 2 = 7.", "7 · 4 = 28."], done: "Super! A = 28 cm²" },
+  { expr: "Drachenviereck: e = 6 cm, f = 8 cm", lines: [["Rechne e · f.", `6 · 8 <span class="op">=</span> ${B(48)}`], ["Teile durch 2.", `48 : 2 <span class="op">=</span> ${B(24)} cm²`]],
+    tips: ["A = e · f : 2.", "6 · 8 = 48.", "48 : 2 = 24."], done: "Super! A = 24 cm²" }
+];
+function task(t, i) {
+  return `<div class="task" data-i="${i}">
+    <div class="math">${t.expr}</div>
+    <ol class="glines">${t.lines.map(([txt, m]) => `<li><span class="gtxt">${txt}</span><span class="math small">${m}</span></li>`).join("")}</ol>
+    <div class="actions"><button class="btn primary check" type="button" data-i="${i}">Prüfen</button>
+      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button></div>
+    <div class="tips" id="tips${i}"></div>
+    <div class="out" id="out${i}"></div>
+  </div>`;
+}
+
+function check(i) {
+  const box = stage.querySelector(`.task[data-i="${i}"]`), out = document.getElementById("out" + i);
+  const inputs = [...box.querySelectorAll(".box")];
+  let empty = 0, wrong = 0;
+  inputs.forEach(inp => {
+    inp.classList.remove("ok", "bad");
+    if (inp.value.trim() === "") { empty++; return; }
+    const ok = inp.tagName === "SELECT" ? inp.value === inp.dataset.ans : parseInt(inp.value, 10) === +inp.dataset.ans;
+    inp.classList.add(ok ? "ok" : "bad");
+    if (!ok) wrong++;
+  });
+  if (!wrong && !empty) out.innerHTML = `<div class="fb ok">${tasks[i].done}</div>`;
+  else if (wrong) out.innerHTML = `<div class="fb no">Die orange Kästchen stimmen noch nicht. Schau dir den Tipp an und versuch es nochmal.</div>`;
+  else out.innerHTML = `<div class="fb no">Bisher alles richtig. Fülle noch die leeren Kästchen aus.</div>`;
+}
+
+function showTip(btn) {
+  const i = +btn.dataset.i, n = +btn.dataset.n, t = tasks[i].tips;
+  if (n >= t.length) return;
+  document.getElementById("tips" + i).insertAdjacentHTML("beforeend", `<div class="hint">💡 <b>Tipp ${n + 1}:</b> ${t[n]}</div>`);
+  btn.dataset.n = n + 1;
+  if (n + 1 >= t.length) { btn.textContent = "Alle Tipps angezeigt"; btn.disabled = true; }
+  else btn.textContent = `Tipp ${n + 2} anzeigen`;
+}
+
+let cur = 0;
+const stage = document.getElementById("stage"), prog = document.getElementById("progress");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+
+function render(animate = true) {
+  const s = steps[cur];
+  stage.className = animate ? "anim" : "";
+  stage.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h2>${s.title}</h2>${s.html()}
+    ${s.quiz ? "" : `<button class="replay" type="button" id="again">Animation nochmal abspielen</button>`}`;
+  prog.innerHTML = steps.map((_, i) =>
+    `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
+  prev.disabled = cur === 0;
+  next.textContent = cur === steps.length - 1 ? "Von vorne" : "Weiter";
+  try { localStorage.setItem("flviereck73", cur); } catch (e) {}
+}
+
+function go(i) { cur = (i + steps.length) % steps.length; render(); document.getElementById("card").scrollIntoView({ block: "nearest" }); }
+
+const playBtn = document.getElementById("play");
+let timer = null;
+function schedule() {
+  clearTimeout(timer);
+  if (steps[cur].quiz) { stopPlay(); return; }
+  timer = setTimeout(() => { go(cur + 1); schedule(); }, steps[cur].dur || 10000);
+}
+function startPlay() {
+  if (steps[cur].quiz) go(0);
+  playBtn.textContent = "⏸ Pause"; playBtn.setAttribute("aria-pressed", "true");
+  render(); schedule();
+}
+function stopPlay() {
+  clearTimeout(timer); timer = null;
+  playBtn.textContent = "▶ Automatisch abspielen"; playBtn.setAttribute("aria-pressed", "false");
+}
+playBtn.addEventListener("click", () => (timer ? stopPlay() : startPlay()));
+
+prev.addEventListener("click", () => { stopPlay(); cur > 0 && go(cur - 1); });
+next.addEventListener("click", () => { stopPlay(); go(cur === steps.length - 1 ? 0 : cur + 1); });
+prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { stopPlay(); go(+b.dataset.go); } });
+stage.addEventListener("click", e => {
+  if (e.target.id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
+  const c = e.target.closest(".check"); if (c) check(+c.dataset.i);
+  const t = e.target.closest(".tip"); if (t) showTip(t);
+});
+stage.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("input, select")) check(+e.target.closest(".task").dataset.i);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select")) return;
+  if (e.key === "ArrowRight") next.click();
+  if (e.key === "ArrowLeft" && cur > 0) prev.click();
+});
+
+try { const s = parseInt(localStorage.getItem("flviereck73"), 10); if (s >= 0 && s < steps.length) cur = s; } catch (e) {}
+render();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>

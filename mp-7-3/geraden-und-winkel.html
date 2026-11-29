@@ -1,0 +1,487 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geraden und Winkel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Layout: one card in the middle, like a page of the Materialpaket. Blue header bar, step view, controls at the bottom. */
+:root {
+  --bg: #eef1fb;
+  --card: #ffffff;
+  --ink: #16193a;
+  --muted: #5a5f80;
+  --line: #d5daf0;
+  --brand: #0033ff;
+  --brand-ink: #ffffff;
+  --zaehler: #d62839;
+  --nenner: #0a5bd6;
+  --fill: #ff9f1c;
+  --fill-soft: #ffe4bf;
+  --cell: #f4f6fd;
+  --good: #1f8a4c;
+  --good-bg: #e2f5ea;
+  --warn: #b25e00;
+  --warn-bg: #fff1dc;
+  --tip-bg: #f1f3fa;
+  --box: #5aa63c;
+  --milk: #e6efff;
+  --milk-edge: #a9c2f5;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+    --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+    --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+  --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+  --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar {
+  background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center;
+  font: 800 18px/1 Georgia, serif; }
+.logo span { display: block; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted);
+  font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.progress button.done { border-color: var(--brand); color: var(--brand); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 18px; max-width: 62ch; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 30px); font-weight: 700; margin: 14px 0; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid currentColor; border-top-color: var(--ink); padding: 2px 4px 0; }
+.frac.plain .n, .frac.plain .d { color: inherit; }
+.op { color: var(--muted); font-weight: 500; }
+.res { background: var(--fill-soft); border-radius: 10px; padding: 2px 8px; }
+.z { color: var(--zaehler); } .nn { color: var(--nenner); }
+.bars { display: grid; gap: 10px; margin: 16px 0; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row .lbl { min-width: 70px; font-weight: 700; color: var(--muted); font-size: 15px; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; width: min(100%, 300px); height: 40px; border: 3px solid var(--ink); border-radius: 6px; padding: 3px; }
+.strip i { background: var(--cell); border-radius: 3px; transition: background .45s ease, transform .45s ease; }
+.strip i.on { background: var(--fill); }
+.anim .strip i.on { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 180ms); }
+@keyframes pop { from { background: var(--cell); transform: scale(.6); } to { background: var(--fill); transform: scale(1); } }
+.kg { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.grp { display: flex; gap: 4px; padding: 6px; border: 2px dashed var(--line); border-radius: 10px; }
+.grp.take { border-color: var(--fill); border-style: solid; background: var(--fill-soft); }
+.blk { width: 40px; height: 40px; border-radius: 6px; background: var(--cell); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.grp.take .blk { background: var(--fill); }
+.anim .grp.take { animation: glow .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+@keyframes glow { from { background: transparent; border-color: var(--line); } to { background: var(--fill-soft); border-color: var(--fill); } }
+.anim .grp.take .blk { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+.rule { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 14px 16px; margin: 16px 0 0; }
+.rule b { color: var(--brand); }
+.steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; opacity: 1; }
+.anim .steps li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 650ms); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.steps .txt { font-size: 15px; color: var(--muted); min-width: 0; flex: 1 1 160px; }
+.steps .math { margin: 0; font-size: clamp(20px, 4.5vw, 26px); }
+.note { color: var(--good); font-style: italic; font-size: 15px; font-weight: 500; }
+s.cut { text-decoration-thickness: 3px; text-decoration-color: var(--good); }
+sup.small, sub.small { font-size: 60%; color: var(--good); font-weight: 700; }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:focus-visible, .progress button:focus-visible, input:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.replay { background: none; border: 0; color: var(--brand); font: 600 14px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.quiz { display: grid; gap: 14px; }
+.task { border: 2px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.task .math { margin: 0; }
+.answer { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.answer input { width: 64px; font: 700 22px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.answer .barline { width: 64px; border-top: 3px solid var(--ink); }
+.answer input.n { color: var(--zaehler); } .answer input.d { color: var(--nenner); }
+.task .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fb { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.hint { font-size: 15px; color: var(--muted); }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+.math.small { font-size: clamp(18px, 4vw, 22px); margin: 6px 0 0; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+.ibox { border: 3px solid var(--box); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: 15px; min-width: 0; }
+.ibox b { font-size: 16px; }
+.inum { width: 30px; height: 30px; border-radius: 8px; background: var(--box); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.anim .ibox { animation: fadein .5s both; animation-delay: calc(var(--k, 0) * 700ms); }
+.pour { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; margin: 16px 0; }
+.jugwrap { display: grid; justify-items: center; gap: 4px; }
+.jugtop { font-weight: 700; color: var(--muted); font-size: 14px; }
+.jug { display: flex; flex-direction: column-reverse; gap: 3px; width: 110px; height: 230px; border: 3px solid var(--ink); border-top-width: 0; border-radius: 0 0 16px 16px; padding: 4px; }
+.jug i { flex: 1; background: var(--cell); border-radius: 3px; }
+.jug i.on { background: var(--milk); box-shadow: inset 0 0 0 2px var(--milk-edge); }
+.anim .jug i.on { animation: fillm .5s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+@keyframes fillm { from { background: var(--cell); box-shadow: none; transform: scaleY(.2); } to { background: var(--milk); transform: none; } }
+.pours { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-weight: 500; }
+.pours li { display: flex; align-items: center; gap: 8px; }
+.pours .math.small { margin: 0; }
+.pours .sum { font-weight: 700; border-top: 2px solid var(--line); padding-top: 8px; }
+.anim .pours li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+.btn.play { border-color: var(--fill); background: var(--fill-soft); color: var(--ink); }
+.glines { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 12px; counter-reset: g; }
+.glines li { display: grid; gap: 4px; counter-increment: g; padding-left: 34px; position: relative; }
+.glines li::before { content: counter(g); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--tip-bg); color: var(--brand); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.gtxt { font-size: 15px; color: var(--muted); }
+.glines .math.small { margin: 0; }
+input.box { width: 56px; font: 700 20px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.frac input.box { margin: 2px 0; }
+input.box.ok { border-color: var(--good); background: var(--good-bg); }
+input.box.bad { border-color: var(--warn); background: var(--warn-bg); }
+.tips { display: grid; gap: 6px; }
+.replay:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .anim * { animation: none !important; } .strip i { transition: none; } }
+/* ---- Geometrie: ein Schritt pro Folie ---- */
+svg.geo { width: min(100%, 420px); height: auto; display: block; margin: 12px 0; overflow: visible; font-family: var(--font-body); }
+svg.geo .nw { animation: geoin .8s both; animation-delay: .7s; }
+@keyframes geoin { from { opacity: 0; } to { opacity: 1; } }
+.say { font-size: 18px; margin: 10px 0 0; max-width: 60ch; }
+.anim .say { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.anim .late { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.big { font-size: clamp(26px, 6vw, 36px); }
+.anim .steps li { animation-delay: calc(var(--k, 0) * 900ms); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 18px; align-items: start; }
+.tag { display: inline-block; border-radius: 8px; padding: 2px 8px; font-weight: 700; }
+.tag.g { background: #e2f5ea; color: #1f6b3c; } .tag.b { background: #e3ecfd; color: #0a5bd6; } .tag.r { background: #fde4e7; color: #b3202f; }
+select.box { width: auto; min-width: 150px; font: 600 16px var(--font-body); padding: 4px 6px; }
+.glines .math.small { flex-wrap: wrap; }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div><span>3<hr>4</span></div></div>
+    <div>
+      <h1>Geraden und Winkel</h1>
+      <p>Mathematik Geometrie R 7 · Die Input-Seite Schritt für Schritt erklärt</p>
+    </div>
+  </header>
+
+  <main class="card" id="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Schritte"></nav>
+    <div id="stage"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn play" id="play" type="button">▶ Automatisch abspielen</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+
+  <footer>Tipp: Mit „Automatisch abspielen“ läuft die Erklärung wie ein Video. Du kannst auch mit den Pfeiltasten ← → blättern.</footer>
+</div>
+
+<script>
+/* ---- Geodreieck wie im Mäppchen (bei allen Zeichnungen verwenden) ----
+   Lange Kante mit cm-Skala, Nullpunkt in der Mitte, Mittellinie (senkrecht zur Kante),
+   zwei Gradskalen: äußere Reihe 0° rechts, innere Reihe 0° links.
+   (x, y) = Nullpunkt, L = halbe Länge der langen Kante in px, o.u = px pro cm,
+   o.rot = Drehung in Grad, o.down = Spitze zeigt nach unten, o.deg = false: ohne Gradskalen */
+const GD_C = "#0b7fa8";
+const GD = (x, y, L, o = {}) => {
+  const C = GD_C, u = o.u || 20, f = o.down ? 1 : -1;
+  let t = `<polygon points="${-L},0 ${L},0 0,${f * L}" fill="rgba(120,200,235,.30)" stroke="${C}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  const n = Math.floor((L - 6) / u * 2);
+  for (let i = -n; i <= n; i++) {
+    const xx = i * u / 2, big = i % 2 === 0;
+    t += `<line x1="${xx}" y1="0" x2="${xx}" y2="${f * (big ? 9 : 5)}" stroke="${C}" stroke-width="1.2"/>`;
+    if (big && i !== 0 && u >= 16 && Math.abs(xx) < L - 16 && !(o.deg !== false && L >= 100 && Math.abs(Math.abs(xx) - L * .66) < 44)) t += `<text x="${xx}" y="${f * 17}" font-size="8.5" font-weight="500" fill="${C}" text-anchor="middle" dominant-baseline="middle">${Math.abs(i / 2)}</text>`;
+  }
+  t += `<text x="0" y="${f * 17}" font-size="11" font-weight="800" fill="${C}" text-anchor="middle" dominant-baseline="middle">0</text>`;
+  t += `<path d="M-6,0 A6,6 0 0 ${f < 0 ? 1 : 0} 6,0" fill="none" stroke="${C}" stroke-width="1.4"/>`;
+  t += `<line x1="0" y1="${f * 25}" x2="0" y2="${f * (L - 4)}" stroke="${C}" stroke-width="1.3"/>`;
+  if (o.deg !== false && L >= 100) {
+    const R = L * .66, sw = f < 0 ? 0 : 1;
+    t += `<path d="M${R},0 A${R},${R} 0 0 ${sw} ${-R},0" fill="none" stroke="${C}" stroke-width="1.2"/>`;
+    { const a0 = 4 * Math.PI / 180; t += `<text x="${(R - 15) * Math.cos(a0)}" y="${(R - 15) * Math.sin(a0) * f}" font-size="8.5" font-weight="800" fill="${C}" text-anchor="middle" dominant-baseline="middle">0</text><text x="${-(R - 27) * Math.cos(a0)}" y="${(R - 27) * Math.sin(a0) * f}" font-size="7.5" font-weight="700" fill="${C}" text-anchor="middle" dominant-baseline="middle">0</text>`; }
+    for (let d = 0; d <= 180; d += 5) {
+      const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a) * f, k = d % 10 ? 4 : 8;
+      t += `<line x1="${R * c}" y1="${R * s}" x2="${(R - k) * c}" y2="${(R - k) * s}" stroke="${C}" stroke-width="1.1"/>`;
+      if (d % 10 === 0 && d > 0 && d < 180) {
+        t += `<text x="${(R - 15) * c}" y="${(R - 15) * s}" font-size="8" font-weight="700" fill="${C}" text-anchor="middle" dominant-baseline="middle">${d}</text>`;
+        t += `<text x="${(R - 27) * c}" y="${(R - 27) * s}" font-size="7" font-weight="500" fill="${C}" text-anchor="middle" dominant-baseline="middle">${180 - d}</text>`;
+      }
+    }
+  }
+  return `<g class="${o.on === "new" ? "nw" : (o.cls || "")}" transform="translate(${x},${y}) rotate(${o.rot || 0})">${t}</g>`;
+};
+/* Ablesen am Geodreieck (Spitze oben, Kante waagerecht): Ring um die 0 der äußeren Reihe */
+const GDzero = (x, y, L, on = "old") => { const R = L * .66 - 15; return `<circle class="${N(on)}" cx="${x + R * .998}" cy="${y - R * .07}" r="9" fill="none" stroke="${COL.or}" stroke-width="3"/>`; };
+/* oranger Bogen auf der äußeren Reihe von 0° bis deg, Ring an der Ablesestelle */
+const GDread = (x, y, L, deg, on = "old") => { const R = L * .66 - 15, a = deg * Math.PI / 180, p = [x + R * Math.cos(a), y - R * Math.sin(a)];
+  return `<g class="${N(on)}"><path d="M${x + R},${y} A${R},${R} 0 0 0 ${p[0]},${p[1]}" fill="none" stroke="${COL.or}" stroke-width="6" stroke-linecap="round" opacity=".55"/><circle cx="${p[0]}" cy="${p[1]}" r="10" fill="none" stroke="${COL.or}" stroke-width="3"/></g>`; };
+/* SVG mit eigenem Ausschnitt (wenn das Geodreieck über den Rand ragt) */
+const svgV = (inner, x, y, w, h) => `<svg class="geo" viewBox="${x} ${y} ${w} ${h}" style="overflow:hidden" role="img" aria-label="Zeichnung">${inner}</svg>`;
+/* Winkel in Grad an Ecke V zwischen U und W (aus der Zeichnung berechnet) */
+const degAt = (V, U, W) => { const a = [U[0] - V[0], U[1] - V[1]], b = [W[0] - V[0], W[1] - V[1]]; return Math.round(Math.acos((a[0] * b[0] + a[1] * b[1]) / Math.hypot(...a) / Math.hypot(...b)) * 180 / Math.PI); };
+/* gleich lange Seiten: gleiche Farbe (statt Strichen) */
+const cside = (P, n1, n2, col, on = "old") => seg(P[n1], P[n2], on, { col, w: 7 });
+const SC = { s1: "#e07b00", s2: "#0a5bd6", s3: "#8e2bbf" };
+/* ---- Geometrie-Baukasten: SVG-Zeichnungen, nur Neues bewegt sich (Klasse nw) ---- */
+const F = (n, d, cls = "") => `<span class="frac ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const op = s => `<span class="op">${s}</span>`;
+const say = (t, k = 1) => `<p class="say" style="--k:${k}">${t}</p>`;
+const res = t => `<span class="res">${t}</span>`;
+const COL = { a: "#2f7d32", b: "#2f7d32", c: "#2f7d32", blue: "#0a5bd6", red: "#d62839", or: "#e07b00", gr: "#2f7d32", ink: "var(--ink)", mut: "#9aa0bd" };
+const N = (on) => on === "new" ? " nw" : "";
+const svg = (inner, w = 360, h = 230) => `<svg class="geo" viewBox="0 0 ${w} ${h}" role="img" aria-label="Zeichnung">${inner}</svg>`;
+const ptsStr = (P, names) => names.map(n => P[n].join(",")).join(" ");
+const cen = (P, names) => { let x = 0, y = 0; names.forEach(n => { x += P[n][0]; y += P[n][1]; }); return [x / names.length, y / names.length]; };
+/* Linienzug / Vieleck */
+const poly = (P, names, on = "old", o = {}) => `<polygon class="shape${N(on)}" points="${ptsStr(P, names)}" fill="${o.fill || "var(--fill-soft)"}" stroke="${o.col || "var(--ink)"}" stroke-width="${o.w || 3}" stroke-linejoin="round"/>`;
+const seg = (p, q, on = "old", o = {}) => `<line class="${N(on)}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${o.col || "var(--ink)"}" stroke-width="${o.w || 3}" ${o.dash ? `stroke-dasharray="${o.dash}"` : ""} stroke-linecap="round"/>`;
+const txt = (x, y, t, on = "old", o = {}) => `<text class="${N(on)}" x="${x}" y="${y}" fill="${o.col || "var(--ink)"}" font-size="${o.size || 18}" font-weight="${o.bold === false ? 500 : 800}" text-anchor="middle" dominant-baseline="middle" ${o.italic ? 'font-style="italic"' : ""}>${t}</text>`;
+const dot = (p, on = "old", o = {}) => `<circle class="${N(on)}" cx="${p[0]}" cy="${p[1]}" r="${o.r || 4.5}" fill="${o.col || "var(--ink)"}"/>`;
+/* Eckpunkt beschriften (nach außen versetzt) */
+const vlab = (P, names, n, on = "old", o = {}) => { const c = cen(P, names), p = P[n]; let dx = p[0] - c[0], dy = p[1] - c[1]; const l = Math.hypot(dx, dy) || 1; return txt(p[0] + dx / l * 18, p[1] + dy / l * 18, o.t || n, on, { col: o.col || COL.blue, size: 19 }); };
+/* Seite beschriften (Mitte, nach außen) */
+const slab = (P, names, n1, n2, t, on = "old", o = {}) => { const c = cen(P, names), m = [(P[n1][0] + P[n2][0]) / 2, (P[n1][1] + P[n2][1]) / 2]; let dx = m[0] - c[0], dy = m[1] - c[1]; const l = Math.hypot(dx, dy) || 1; return txt(m[0] + dx / l * 16, m[1] + dy / l * 16, t, on, { col: o.col || COL.gr, size: o.size || 18, italic: o.italic }); };
+/* Seite farbig nachziehen */
+const shl = (P, n1, n2, on = "old", o = {}) => seg(P[n1], P[n2], on, { col: o.col || COL.gr, w: o.w || 6 });
+/* Winkelbogen an Ecke v mit Nachbarn u, w */
+const arcAt = (V, U, W, on = "old", o = {}) => {
+  const r = o.r || 26, a1 = Math.atan2(U[1] - V[1], U[0] - V[0]), a2 = Math.atan2(W[1] - V[1], W[0] - V[0]);
+  const p1 = [V[0] + r * Math.cos(a1), V[1] + r * Math.sin(a1)], p2 = [V[0] + r * Math.cos(a2), V[1] + r * Math.sin(a2)];
+  let d = a2 - a1; while (d <= -Math.PI) d += 2 * Math.PI; while (d > Math.PI) d -= 2 * Math.PI;
+  const big = o.big ? 1 : 0, sweep = (d > 0) !== !!o.big ? 1 : 0;
+  const mid = a1 + (o.big ? d - Math.sign(d) * 2 * Math.PI : d) / 2;
+  let h = `<path class="${N(on)}" d="M${V[0]},${V[1]} L${p1[0]},${p1[1]} A${r},${r} 0 ${big} ${sweep} ${p2[0]},${p2[1]} Z" fill="${o.fill || "rgba(214,40,57,.18)"}" stroke="${o.col || COL.red}" stroke-width="2.5"/>`;
+  if (o.t) h += txt(V[0] + (r + (o.td || 15)) * Math.cos(mid), V[1] + (r + (o.td || 15)) * Math.sin(mid), o.t, on, { col: o.tcol || o.col || COL.red, size: o.ts || 17, italic: true });
+  return h;
+};
+const ang = (P, names, n, on = "old", o = {}) => { const i = names.indexOf(n), u = names[(i + names.length - 1) % names.length], w = names[(i + 1) % names.length]; return arcAt(P[n], P[u], P[w], on, o); };
+/* Rechter-Winkel-Zeichen */
+const rmarkAt = (V, U, W, on = "old", o = {}) => { const s = o.s || 18; const du = [(U[0] - V[0]), (U[1] - V[1])], dw = [(W[0] - V[0]), (W[1] - V[1])]; const lu = Math.hypot(...du), lw = Math.hypot(...dw); const a = [V[0] + du[0] / lu * s, V[1] + du[1] / lu * s], b = [V[0] + dw[0] / lw * s, V[1] + dw[1] / lw * s], c = [a[0] + dw[0] / lw * s, a[1] + dw[1] / lw * s]; const m = [V[0] + (du[0] / lu + dw[0] / lw) * s * .5, V[1] + (du[1] / lu + dw[1] / lw) * s * .5]; return `<g class="${N(on)}"><polyline points="${a.join(",")} ${c.join(",")} ${b.join(",")}" fill="rgba(214,40,57,.18)" stroke="${o.col || COL.red}" stroke-width="2.5"/><circle cx="${m[0]}" cy="${m[1]}" r="2.6" fill="${o.col || COL.red}"/></g>`; };
+const rmark = (P, names, n, on = "old", o = {}) => { const i = names.indexOf(n), u = names[(i + names.length - 1) % names.length], w = names[(i + 1) % names.length]; return rmarkAt(P[n], P[u], P[w], on, o); };
+/* Strich-Markierung für gleich lange Seiten (k Striche) */
+const tick = (P, n1, n2, k = 1, on = "old", o = {}) => { const p = P[n1], q = P[n2], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); const ux = dx / l, uy = dy / l, nx = -uy, ny = ux; let h = ""; for (let i = 0; i < k; i++) { const off = (i - (k - 1) / 2) * 7; const c = [m[0] + ux * off, m[1] + uy * off]; h += `<line x1="${c[0] - nx * 9}" y1="${c[1] - ny * 9}" x2="${c[0] + nx * 9}" y2="${c[1] + ny * 9}" stroke="${o.col || COL.red}" stroke-width="3.5" stroke-linecap="round"/>`; } return `<g class="${N(on)}">${h}</g>`; };
+/* Pfeil-Markierung für parallele Seiten (k Pfeile) */
+const parr = (P, n1, n2, k = 1, on = "old", o = {}) => { const p = P[n1], q = P[n2], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); const ux = dx / l, uy = dy / l, nx = -uy, ny = ux; let h = ""; for (let i = 0; i < k; i++) { const off = (i - (k - 1) / 2) * 9 + 4; const t = [m[0] + ux * off, m[1] + uy * off]; h += `<polyline points="${t[0] - ux * 9 + nx * 7},${t[1] - uy * 9 + ny * 7} ${t[0]},${t[1]} ${t[0] - ux * 9 - nx * 7},${t[1] - uy * 9 - ny * 7}" fill="none" stroke="${o.col || COL.blue}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`; } return `<g class="${N(on)}">${h}</g>`; };
+/* Auswahl-Kästchen für Übungen */
+const SELX = (ans, opts, label = "Auswahl") => `<select class="box sel" data-ans="${ans}" aria-label="${label}"><option value="">…</option>${opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select>`;
+const B = (ans, label = "Zahl") => `<input class="box" inputmode="numeric" autocomplete="off" data-ans="${ans}" aria-label="${label}">`;
+const LB = (P, names, on = "old") => names.map(n => dot(P[n], on) + vlab(P, names, n, on)).join("");
+const S = [178, 190];
+const rayP = (deg, len = 180) => [S[0] + len * Math.cos(-deg * Math.PI / 180), S[1] + len * Math.sin(-deg * Math.PI / 180)];
+const winkel = (deg, st, o = {}) => { const s = lv => st === lv ? "new" : "old"; let h = "";
+  if (st >= 2) h += seg(S, rayP(0, 172), s(2), { col: COL.gr, w: 4 });
+  if (st >= 3) h += seg(S, rayP(deg, 170), s(3), { col: COL.or, w: 4 });
+  if (st >= 4) h += deg === 90 ? rmarkAt(S, rayP(0), rayP(90), s(4), { s: 26 }) : arcAt(S, rayP(0), rayP(deg), s(4), { r: deg >= 180 ? 28 : 40, t: o.t, td: 18, ts: 17, big: deg > 180 });
+  if (st >= 1) h += dot(S, s(1), { col: COL.red, r: 6 }) + txt(S[0] - 6, S[1] + 22, "S", s(1), { col: COL.red, size: 17 });
+  return svg(h, 360, 220); };
+/* einfaches Geodreieck: Halbkreis mit Skala */
+/* Winkel messen mit dem Geodreieck (Nullpunkt auf S, Kante auf dem ersten Schenkel) */
+const messen = (st) => { const s = lv => st === lv ? "new" : "old"; let h = "";
+  h += seg(S, rayP(0, 172), "old", { col: COL.gr, w: 4 }) + seg(S, rayP(60, 190), "old", { col: COL.or, w: 4 });
+  if (st >= 1) h += GD(S[0], S[1], 165, { on: s(1) });
+  if (st >= 2) h += GDzero(S[0], S[1], 165, s(2));
+  if (st >= 3) h += GDread(S[0], S[1], 165, 60, s(3));
+  if (st >= 4) { const R = 165 * .66 - 27, a = 60 * Math.PI / 180; h += `<g class="${N(s(4))}"><circle cx="${S[0] + R * Math.cos(a)}" cy="${S[1] - R * Math.sin(a)}" r="8" fill="none" stroke="${COL.red}" stroke-width="2.5"/><line x1="${S[0] + R * Math.cos(a) - 7}" y1="${S[1] - R * Math.sin(a) - 7}" x2="${S[0] + R * Math.cos(a) + 7}" y2="${S[1] - R * Math.sin(a) + 7}" stroke="${COL.red}" stroke-width="2.5"/></g>`; }
+  h += dot(S, "old", { col: COL.red, r: 6 }) + txt(S[0] - 6, S[1] + 22, "S", "old", { col: COL.red, size: 17 });
+  return svg(h, 360, 220); };
+/* Rechteck 4 cm × 3 cm und Quadrat 3 cm × 3 cm (1 cm = 40 px) */
+const U = 40;
+const RR = { A: [100, 180], B: [260, 180], C: [260, 60], D: [100, 60] }, QQ3 = { A: [120, 180], B: [240, 180], C: [240, 60], D: [120, 60] };
+const grid = (x, y, w, h, on = "old") => { let s = ""; for (let i = 1; i < w; i++) s += `<line x1="${x + i * U}" y1="${y}" x2="${x + i * U}" y2="${y + h * U}" stroke="#9fb0d6" stroke-width="1.5"/>`; for (let j = 1; j < h; j++) s += `<line x1="${x}" y1="${y + j * U}" x2="${x + w * U}" y2="${y + j * U}" stroke="#9fb0d6" stroke-width="1.5"/>`; return `<g class="${N(on)}">${s}</g>`; };
+const eq = (t, k = 1) => `<div class="math late" style="--k:${k}">${t}</div>`;
+/* Rechteck mit farbigen Seiten: gleiche Farbe = gleich lang */
+const rcol = (P, la, lb, on = "old") => cside(P, "A", "B", SC.s2, on) + cside(P, "C", "D", SC.s2, on) + cside(P, "B", "C", SC.s1, on) + cside(P, "D", "A", SC.s1, on)
+  + slab(P, V4, "A", "B", la, on, { col: SC.s2, size: 16, d: 20 }) + slab(P, V4, "C", "D", la, on, { col: SC.s2, size: 16, d: 20 }) + slab(P, V4, "B", "C", lb, on, { col: SC.s1, size: 16, d: 34 }) + slab(P, V4, "D", "A", lb, on, { col: SC.s1, size: 16, d: 34 });
+const qcol = (P, la, on = "old") => ["AB", "BC", "CD", "DA"].map(e => cside(P, e[0], e[1], SC.s1, on) + slab(P, V4, e[0], e[1], la, on, { col: SC.s1, size: 16, d: e === "BC" || e === "DA" ? 34 : 20 })).join("");
+const QRe = { A: [50, 190], B: [310, 190], C: [310, 70], D: [50, 70] }, QQu = { A: [110, 200], B: [250, 200], C: [250, 60], D: [110, 60] }, V4 = ["A", "B", "C", "D"];
+const g1 = [[20, 70], [340, 70]], h1 = [[20, 150], [340, 150]];
+const steps = [
+  { eyebrow: "Überblick", title: "Das wiederholst du hier", dur: 9000, html: () => `
+    <p class="lead">Für Dreiecke und Vierecke brauchst du Wissen aus Klasse 5 und 6.</p>
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>parallel und senkrecht</b>Geraden untersuchen</div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Winkel und Winkelarten</b>spitz, recht, stumpf</div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Winkel messen</b>mit dem Geodreieck</div>
+      <div class="ibox" style="--k:3"><span class="inum">4</span><b>Rechteck und Quadrat</b>ihre Eigenschaften</div>
+      <div class="ibox" style="--k:4"><span class="inum">5</span><b>Umfang und Flächeninhalt</b>von Rechteck und Quadrat</div>
+    </div>` },
+  { eyebrow: "parallel · Schritt 1", title: "Eine Gerade g", dur: 7000, html: () => `${svg(seg(...g1, "new", { col: COL.ink }) + txt(330, 52, "g", "new", { size: 20 }), 360, 200)}${say("Das ist eine Gerade. Sie heißt <b>g</b>.", 1)}` },
+  { eyebrow: "parallel · Schritt 2", title: "Eine zweite Gerade h", dur: 8000, html: () => `${svg(seg(...g1) + txt(330, 52, "g", "old", { size: 20 }) + seg(...h1, "new", { col: COL.blue }) + txt(330, 132, "h", "new", { col: COL.blue, size: 20 }), 360, 200)}${say("Darunter liegt die Gerade <b>h</b>.", 1)}` },
+  { eyebrow: "parallel · Schritt 3", title: "Überall der gleiche Abstand", dur: 11000, html: () => `${svg(seg(...g1) + txt(330, 52, "g", "old", { size: 20 }) + seg(...h1, "old", { col: COL.blue }) + txt(330, 132, "h", "old", { col: COL.blue, size: 20 }) + [70, 180, 290].map(x => seg([x, 74], [x, 146], "new", { col: COL.red, w: 2.5, dash: "6 5" })).join(""), 360, 200)}${say("Der Abstand ist <b>überall gleich</b>. Die Geraden schneiden sich nie.", 1)}${say(`g und h sind ${res("parallel")}. Kurz: g ∥ h`, 2)}` },
+  { eyebrow: "senkrecht · Schritt 1", title: "Eine Gerade g", dur: 7000, html: () => `${svg(seg([20, 120], [340, 120], "new") + txt(330, 102, "g", "new", { size: 20 }), 360, 220)}${say("Wieder eine Gerade <b>g</b>.", 1)}` },
+  { eyebrow: "senkrecht · Schritt 2", title: "Eine Gerade h kreuzt g", dur: 8000, html: () => `${svg(seg([20, 120], [340, 120]) + txt(330, 102, "g", "old", { size: 20 }) + seg([180, 10], [180, 210], "new", { col: COL.blue }) + txt(198, 22, "h", "new", { col: COL.blue, size: 20 }), 360, 220)}${say("Die Gerade <b>h</b> schneidet g.", 1)}` },
+  { eyebrow: "senkrecht · Schritt 3", title: "Ein rechter Winkel", dur: 11000, html: () => `${svg(seg([20, 120], [340, 120]) + txt(330, 102, "g", "old", { size: 20 }) + seg([180, 10], [180, 210], "old", { col: COL.blue }) + txt(198, 22, "h", "old", { col: COL.blue, size: 20 }) + rmarkAt([180, 120], [340, 120], [180, 10], "new", { s: 24 }), 360, 220)}${say("Die beiden Geraden bilden einen <b>rechten Winkel</b> (90°).", 1)}${say(`g und h sind ${res("senkrecht")} zueinander. Kurz: g ⊥ h`, 2)}` },
+  { eyebrow: "senkrecht · Schritt 4", title: "Mit dem Geodreieck prüfen", dur: 11000, html: () => `${svg(seg([20, 120], [340, 120]) + txt(330, 102, "g", "old", { size: 20 }) + seg([180, 10], [180, 210], "old", { col: COL.blue }) + txt(198, 22, "h", "old", { col: COL.blue, size: 20 }) + GD(180, 120, 100, { on: "new" }), 360, 220)}${say("Lege die lange Kante auf g. Der Nullpunkt liegt am Schnittpunkt.", 0)}${say("Die <b>Mittellinie</b> liegt genau auf h. Also ist der Winkel 90°.", 1)}` },
+  { eyebrow: "Winkel · Schritt 1", title: "Der Scheitelpunkt", dur: 8000, html: () => `${winkel(50, 1)}${say("Ein Winkel beginnt in einem Punkt. Er heißt <b>Scheitelpunkt S</b>.", 1)}` },
+  { eyebrow: "Winkel · Schritt 2", title: "Der erste Schenkel", dur: 8000, html: () => `${winkel(50, 2)}${say("Von S geht ein Strahl aus. Das ist der <b>erste Schenkel</b>.", 1)}` },
+  { eyebrow: "Winkel · Schritt 3", title: "Der zweite Schenkel", dur: 8000, html: () => `${winkel(50, 3)}${say("Ein zweiter Strahl geht von S aus. Das ist der <b>zweite Schenkel</b>.", 1)}` },
+  { eyebrow: "Winkel · Schritt 4", title: "Der Winkel", dur: 9000, html: () => `${winkel(50, 4)}${say("Der Bogen zwischen den Schenkeln zeigt den <b>Winkel</b>.", 1)}` },
+  { eyebrow: "Winkelarten · 1", title: "Der rechte Winkel", dur: 9000, html: () => `${winkel(90, 4)}${say(`Genau 90°: ${res("rechter Winkel")}.`, 1)}${say("Die Schenkel stehen senkrecht.", 2)}` },
+  { eyebrow: "Winkelarten · 2", title: "Der spitze Winkel", dur: 9000, html: () => `${winkel(40, 4, { t: "40°" })}${say(`Kleiner als 90°: ${res("spitzer Winkel")}.`, 1)}` },
+  { eyebrow: "Winkelarten · 3", title: "Der stumpfe Winkel", dur: 9000, html: () => `${winkel(130, 4, { t: "130°" })}${say(`Größer als 90° und kleiner als 180°: ${res("stumpfer Winkel")}.`, 1)}` },
+  { eyebrow: "Winkelarten · 4", title: "Der gestreckte Winkel", dur: 9000, html: () => `${svg(seg(S, rayP(0, 172), "old", { col: COL.gr, w: 4 }) + seg(S, [S[0] - 160, S[1]], "new", { col: COL.or, w: 4 }) + arcAt(S, rayP(0), [0, S[1] - 0.5], "new", { r: 34, t: "180°", td: 18 }) + dot(S, "old", { col: COL.red, r: 6 }), 360, 220)}${say(`Genau 180°, eine gerade Linie: ${res("gestreckter Winkel")}.`, 1)}` },
+  { eyebrow: "Winkel messen · Schritt 1", title: "Das Geodreieck anlegen", dur: 11000, html: () => `${messen(1)}${say("Lege den <b>Nullpunkt</b> genau auf den Scheitelpunkt S.", 0)}${say("Die lange Kante liegt auf dem <span style=\"color:#2f7d32\"><b>ersten Schenkel</b></span>.", 1)}` },
+  { eyebrow: "Winkel messen · Schritt 2", title: "Wo ist 0°?", dur: 10000, html: () => `${messen(2)}${say("Suche am ersten Schenkel die <b>0°</b>. Sie liegt auf der <b>äußeren Reihe</b>.", 0)}${say("Auf dieser Reihe liest du ab.", 1)}` },
+  { eyebrow: "Winkel messen · Schritt 3", title: "Ablesen", dur: 10000, html: () => `${messen(3)}${say("Gehe auf der äußeren Reihe von 0° bis zum <span style=\"color:#e07b00\"><b>zweiten Schenkel</b></span>.", 0)}${say(`Lies ab: Der Winkel ist ${res("60°")} groß.`, 1)}` },
+  { eyebrow: "Winkel messen · Schritt 4", title: "Achtung: nicht die andere Reihe", dur: 11000, html: () => `${messen(4)}${say("Auf der inneren Reihe steht an dieser Stelle <b>120</b>. Das ist falsch, denn dort liegt die 0° nicht am ersten Schenkel.", 0)}${say("Prüfe: Der Winkel ist spitz, also kleiner als 90°. 60° passt.", 1)}` },
+  { eyebrow: "Rechteck · Schritt 1", title: "Das Rechteck", dur: 9000, html: () => `${svg(poly(QRe, V4) + V4.map(n => rmark(QRe, V4, n, "new")).join("") + LB(QRe, V4), 360, 220)}${say("Ein Rechteck hat <b>4 rechte Winkel</b>.", 1)}` },
+  { eyebrow: "Rechteck · Schritt 2", title: "Gegenüberliegende Seiten", dur: 10000, html: () => `${svg(poly(QRe, V4) + V4.map(n => rmark(QRe, V4, n)).join("") + shl(QRe, "A", "B", "new", { col: COL.blue }) + shl(QRe, "C", "D", "new", { col: COL.blue }) + shl(QRe, "B", "C", "new", { col: COL.red }) + shl(QRe, "D", "A", "new", { col: COL.red }) + LB(QRe, V4), 360, 220)}${say("Die gegenüberliegenden Seiten sind <b>parallel</b> und <b>gleich lang</b>.", 1)}` },
+  { eyebrow: "Quadrat", title: "Das Quadrat", dur: 10000, html: () => `${svg(poly(QQu, V4) + V4.map(n => rmark(QQu, V4, n)).join("") + V4.map(n => cside(QQu, n, V4[(V4.indexOf(n) + 1) % 4], SC.s1, "new")).join("") + LB(QQu, V4), 360, 220)}${say("Ein Quadrat ist ein Rechteck mit <b>4 gleich langen Seiten</b>.", 1)}${say("Gleiche Farbe heißt: gleich lang.", 2)}` },
+  /* ---- Umfang von Rechteck und Quadrat ---- */
+  { eyebrow: "Umfang · Schritt 1", title: "Was ist der Umfang?", dur: 9000, html: () => `${svg(poly(RR, V4) + LB(RR, V4) + `<polygon class="nw" points="${ptsStr(RR, V4)}" fill="none" stroke="${COL.or}" stroke-width="6" stroke-dasharray="8 6"/>`, 360, 230)}${say("Stell dir vor, du läufst <b>einmal ganz um</b> das Rechteck herum.", 0)}${say("Die Länge deines Weges ist der <b>Umfang u</b>.", 1)}` },
+  { eyebrow: "Umfang · Schritt 2", title: "Mit dem Geodreieck messen", dur: 11000, html: () => `${svgV(poly(RR, V4) + LB(RR, V4) + cside(RR, "A", "B", SC.s2) + GD(RR.A[0], RR.A[1], 190, { u: U, down: true, deg: false, on: "new" }) + `<g class="nw3">${txt(180, 160, "4 cm", "old", { col: SC.s2, size: 17 })}</g>`, 30, 30, 330, 230)}${say("Lege die <b>0</b> vom Geodreieck genau an den Eckpunkt A.", 0)}${say("Lies am Eckpunkt B ab: Die Seite ist <b>4 cm</b> lang.", 1)}` },
+  { eyebrow: "Umfang · Schritt 3", title: "Gleiche Farbe = gleich lang", dur: 11000, html: () => `${svg(poly(RR, V4) + rcol(RR, "4 cm", "3 cm", "new") + LB(RR, V4), 360, 230)}${say("Gegenüberliegende Seiten sind gleich lang.", 0)}${say("Blau: 4 cm. Orange: 3 cm.", 1)}` },
+  { eyebrow: "Umfang · Schritt 4", title: "Alle 4 Seiten addieren", dur: 10000, html: () => `${svg(poly(RR, V4) + rcol(RR, "4 cm", "3 cm") + LB(RR, V4), 360, 230)}${eq("u = 4 cm + 3 cm + 4 cm + 3 cm", 1)}` },
+  { eyebrow: "Umfang · Schritt 5", title: "Ausrechnen", dur: 10000, html: () => `${eq("u = 4 cm + 3 cm + 4 cm + 3 cm", 0)}${eq("u = 7 cm + 7 cm", 1)}${eq(`u = ${res("14 cm")}`, 2)}` },
+  { eyebrow: "Umfang · Schritt 6", title: "Das Quadrat", dur: 10000, html: () => `${svg(poly(QQ3, V4) + qcol(QQ3, "3 cm", "new") + LB(QQ3, V4), 360, 230)}${say("Beim Quadrat sind <b>alle 4 Seiten</b> gleich lang: 3 cm.", 1)}` },
+  { eyebrow: "Umfang · Schritt 7", title: "Umfang vom Quadrat", dur: 10000, html: () => `${eq("u = 3 cm + 3 cm + 3 cm + 3 cm", 0)}${eq(`u = ${res("12 cm")}`, 1)}` },
+  /* ---- Flächeninhalt von Rechteck und Quadrat ---- */
+  { eyebrow: "Flächeninhalt · Schritt 1", title: "Was ist der Flächeninhalt?", dur: 9000, html: () => `${svg(`<rect class="nw" x="100" y="60" width="160" height="120" fill="var(--fill-soft)" stroke="var(--ink)" stroke-width="3"/>` + LB(RR, V4), 360, 230)}${say("Der <b>Flächeninhalt A</b> sagt, wie viel Platz die Figur <b>innen</b> bedeckt.", 1)}` },
+  { eyebrow: "Flächeninhalt · Schritt 2", title: "Kästchen mit 1 cm²", dur: 10000, html: () => `${svg(`<rect x="100" y="60" width="160" height="120" fill="var(--fill-soft)" stroke="var(--ink)" stroke-width="3"/>` + grid(100, 60, 4, 3, "new") + `<rect class="nw2" x="100" y="140" width="40" height="40" fill="rgba(10,91,214,.35)"/>` + LB(RR, V4), 360, 230)}${say("Jedes Kästchen ist 1 cm lang und 1 cm breit. Es hat <b>1 cm²</b>.", 1)}` },
+  { eyebrow: "Flächeninhalt · Schritt 3", title: "Kästchen zählen", dur: 10000, html: () => `${svg(`<rect x="100" y="60" width="160" height="120" fill="var(--fill-soft)" stroke="var(--ink)" stroke-width="3"/>` + grid(100, 60, 4, 3) + `<rect class="nw" x="100" y="140" width="160" height="40" fill="rgba(10,91,214,.30)"/>` + txt(180, 160, "4", "new", { col: SC.s2, size: 18 }) + LB(RR, V4), 360, 230)}${say("In einer Reihe liegen <b>4 Kästchen</b>.", 0)}${say("Es gibt <b>3 Reihen</b>.", 1)}` },
+  { eyebrow: "Flächeninhalt · Schritt 4", title: "Länge mal Breite", dur: 10000, html: () => `${eq("A = Länge · Breite", 0)}${eq("A = 4 cm · 3 cm", 1)}${eq(`A = ${res("12 cm²")}`, 2)}` },
+  { eyebrow: "Flächeninhalt · Schritt 5", title: "Das Quadrat", dur: 10000, html: () => `${svg(`<rect x="120" y="60" width="120" height="120" fill="var(--fill-soft)" stroke="var(--ink)" stroke-width="3"/>` + grid(120, 60, 3, 3, "new") + qcol(QQ3, "3 cm") + LB(QQ3, V4), 360, 230)}${eq("A = 3 cm · 3 cm", 1)}${eq(`A = ${res("9 cm²")}`, 2)}` },
+  { eyebrow: "Achtung", title: "Umfang oder Fläche?", dur: 11000, html: () => `
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><b>Umfang u</b>der Rand außen herum · alle Seiten addieren · Einheit <b>cm</b></div>
+      <div class="ibox" style="--k:1"><b>Flächeninhalt A</b>die Fläche innen · Länge mal Breite · Einheit <b>cm²</b></div>
+    </div>` },
+  { eyebrow: "Zusammenfassung", title: "Das Wichtigste", dur: 12000, html: () => `
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><b>parallel ∥</b>überall gleicher Abstand</div>
+      <div class="ibox" style="--k:1"><b>senkrecht ⊥</b>rechter Winkel, 90°</div>
+      <div class="ibox" style="--k:2"><b>Winkelarten</b>spitz &lt; 90° · recht = 90° · stumpf &gt; 90° · gestreckt = 180°</div>
+      <div class="ibox" style="--k:3"><b>Messen</b>Geodreieck: Nullpunkt auf S, Kante auf den ersten Schenkel, auf der Reihe mit 0° ablesen</div>
+      <div class="ibox" style="--k:4"><b>Umfang u</b>alle Seiten addieren · Rechteck: 4 cm + 3 cm + 4 cm + 3 cm = 14 cm</div>
+      <div class="ibox" style="--k:5"><b>Flächeninhalt A</b>Länge · Breite · Rechteck: 4 cm · 3 cm = 12 cm²</div>
+    </div>` },
+  { eyebrow: "Probier es selbst", title: "Vier Aufgaben zum Üben", quiz: true, html: () => `
+    <p class="lead">Wähle aus oder trage die Zahl ein. Es gibt drei Tipps pro Aufgabe.</p>
+    <div class="quiz">${tasks.map((t, i) => task(t, i)).join("")}</div>` }
+];
+const WK = ["spitzer Winkel", "rechter Winkel", "stumpfer Winkel", "gestreckter Winkel"];
+const tasks = [
+  { expr: "Welche Winkelart ist es?", lines: [["35°", SELX("spitzer Winkel", WK)], ["90°", SELX("rechter Winkel", WK)], ["140°", SELX("stumpfer Winkel", WK)]],
+    tips: ["Vergleiche jede Zahl mit 90°.", "Kleiner als 90°: spitz. Genau 90°: recht.", "Größer als 90° (aber kleiner als 180°): stumpf."], done: "Super! spitz, recht, stumpf." },
+  { expr: "Zwei Geraden bilden einen rechten Winkel.", lines: [["Die Geraden sind …", SELX("senkrecht", ["parallel", "senkrecht"])]],
+    tips: ["Parallele Geraden schneiden sich nie.", "Diese Geraden schneiden sich mit 90°.", "Sie sind senkrecht zueinander."], done: "Super! Sie sind senkrecht zueinander." },
+  { expr: "Rechteck und Quadrat", lines: [["Wie viele rechte Winkel hat ein Rechteck?", B(4)], ["Wie viele gleich lange Seiten hat ein Quadrat?", B(4)]],
+    tips: ["Zähle die Ecken eines Rechtecks.", "An jeder Ecke ist ein rechter Winkel.", "Beim Quadrat sind alle Seiten gleich lang: 4."], done: "Super! 4 rechte Winkel und 4 gleich lange Seiten." },
+  { expr: "Rechteck: Länge 5 cm, Breite 2 cm", lines: [["Umfang: 5 + 2 + 5 + 2", `u <span class="op">=</span> ${B(14)} cm`], ["Flächeninhalt: 5 · 2", `A <span class="op">=</span> ${B(10)} cm²`]],
+    tips: ["Umfang: alle 4 Seiten addieren. Flächeninhalt: Länge mal Breite.", "5 + 2 = 7 und 5 + 2 = 7. Also 7 + 7.", "u = 14 cm und A = 5 · 2 = 10 cm²."], done: "Super! u = 14 cm und A = 10 cm²." }
+];
+function task(t, i) {
+  return `<div class="task" data-i="${i}">
+    <div class="math">${t.expr}</div>
+    <ol class="glines">${t.lines.map(([txt, m]) => `<li><span class="gtxt">${txt}</span><span class="math small">${m}</span></li>`).join("")}</ol>
+    <div class="actions"><button class="btn primary check" type="button" data-i="${i}">Prüfen</button>
+      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button></div>
+    <div class="tips" id="tips${i}"></div>
+    <div class="out" id="out${i}"></div>
+  </div>`;
+}
+
+function check(i) {
+  const box = stage.querySelector(`.task[data-i="${i}"]`), out = document.getElementById("out" + i);
+  const inputs = [...box.querySelectorAll(".box")];
+  let empty = 0, wrong = 0;
+  inputs.forEach(inp => {
+    inp.classList.remove("ok", "bad");
+    if (inp.value.trim() === "") { empty++; return; }
+    const ok = inp.tagName === "SELECT" ? inp.value === inp.dataset.ans : parseInt(inp.value, 10) === +inp.dataset.ans;
+    inp.classList.add(ok ? "ok" : "bad");
+    if (!ok) wrong++;
+  });
+  if (!wrong && !empty) out.innerHTML = `<div class="fb ok">${tasks[i].done}</div>`;
+  else if (wrong) out.innerHTML = `<div class="fb no">Die orange Kästchen stimmen noch nicht. Schau dir den Tipp an und versuch es nochmal.</div>`;
+  else out.innerHTML = `<div class="fb no">Bisher alles richtig. Fülle noch die leeren Kästchen aus.</div>`;
+}
+
+function showTip(btn) {
+  const i = +btn.dataset.i, n = +btn.dataset.n, t = tasks[i].tips;
+  if (n >= t.length) return;
+  document.getElementById("tips" + i).insertAdjacentHTML("beforeend", `<div class="hint">💡 <b>Tipp ${n + 1}:</b> ${t[n]}</div>`);
+  btn.dataset.n = n + 1;
+  if (n + 1 >= t.length) { btn.textContent = "Alle Tipps angezeigt"; btn.disabled = true; }
+  else btn.textContent = `Tipp ${n + 2} anzeigen`;
+}
+
+let cur = 0;
+const stage = document.getElementById("stage"), prog = document.getElementById("progress");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+
+function render(animate = true) {
+  const s = steps[cur];
+  stage.className = animate ? "anim" : "";
+  stage.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h2>${s.title}</h2>${s.html()}
+    ${s.quiz ? "" : `<button class="replay" type="button" id="again">Animation nochmal abspielen</button>`}`;
+  prog.innerHTML = steps.map((_, i) =>
+    `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
+  prev.disabled = cur === 0;
+  next.textContent = cur === steps.length - 1 ? "Von vorne" : "Weiter";
+  try { localStorage.setItem("geradenwinkel-v1", cur); } catch (e) {}
+}
+
+function go(i) { cur = (i + steps.length) % steps.length; render(); document.getElementById("card").scrollIntoView({ block: "nearest" }); }
+
+const playBtn = document.getElementById("play");
+let timer = null;
+function schedule() {
+  clearTimeout(timer);
+  if (steps[cur].quiz) { stopPlay(); return; }
+  timer = setTimeout(() => { go(cur + 1); schedule(); }, steps[cur].dur || 10000);
+}
+function startPlay() {
+  if (steps[cur].quiz) go(0);
+  playBtn.textContent = "⏸ Pause"; playBtn.setAttribute("aria-pressed", "true");
+  render(); schedule();
+}
+function stopPlay() {
+  clearTimeout(timer); timer = null;
+  playBtn.textContent = "▶ Automatisch abspielen"; playBtn.setAttribute("aria-pressed", "false");
+}
+playBtn.addEventListener("click", () => (timer ? stopPlay() : startPlay()));
+
+prev.addEventListener("click", () => { stopPlay(); cur > 0 && go(cur - 1); });
+next.addEventListener("click", () => { stopPlay(); go(cur === steps.length - 1 ? 0 : cur + 1); });
+prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { stopPlay(); go(+b.dataset.go); } });
+stage.addEventListener("click", e => {
+  if (e.target.id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
+  const c = e.target.closest(".check"); if (c) check(+c.dataset.i);
+  const t = e.target.closest(".tip"); if (t) showTip(t);
+});
+stage.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("input, select")) check(+e.target.closest(".task").dataset.i);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select")) return;
+  if (e.key === "ArrowRight") next.click();
+  if (e.key === "ArrowLeft" && cur > 0) prev.click();
+});
+
+try { const s = parseInt(localStorage.getItem("geradenwinkel-v1"), 10); if (s >= 0 && s < steps.length) cur = s; } catch (e) {}
+render();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>

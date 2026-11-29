@@ -1,0 +1,396 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rationale Zahlen darstellen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Layout: one card like a page of the Materialpaket. Blue header bar, one step at a time, controls at the bottom.
+   Colors follow the book: negative numbers red, positive numbers blue. */
+:root {
+  --bg: #eef1fb; --card: #ffffff; --ink: #16193a; --muted: #5a5f80; --line: #d5daf0;
+  --brand: #0033ff; --brand-ink: #ffffff;
+  --neg: #d62839; --neg-soft: #fbe3e6; --pos: #0a5bd6; --pos-soft: #e1ecfd;
+  --xcol: #e8730c; --ycol: #3c9a2f;
+  --fill: #ff9f1c; --fill-soft: #ffe4bf; --cell: #f4f6fd;
+  --good: #1f8a4c; --good-bg: #e2f5ea; --warn: #b25e00; --warn-bg: #fff1dc; --tip-bg: #f1f3fa; --box: #5aa63c;
+  --q1: #dceafe; --q2: #fbe0ea; --q3: #fde3dc; --q4: #e7e2f6; --grid: #c9cfe6;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260; --brand: #2f5bff; --brand-ink: #ffffff;
+    --neg: #ff6b78; --neg-soft: #3d1a22; --pos: #6ea8ff; --pos-soft: #172a4a; --xcol: #ffa04d; --ycol: #6fd35e;
+    --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10;
+    --tip-bg: #20244a; --box: #4f9a35; --q1: #1d2c4d; --q2: #3a1f30; --q3: #3d2620; --q4: #2a2545; --grid: #3a406e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260; --brand: #2f5bff; --brand-ink: #ffffff;
+  --neg: #ff6b78; --neg-soft: #3d1a22; --pos: #6ea8ff; --pos-soft: #172a4a; --xcol: #ffa04d; --ycol: #6fd35e;
+  --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10;
+  --tip-bg: #20244a; --box: #4f9a35; --q1: #1d2c4d; --q2: #3a1f30; --q3: #3d2620; --q4: #2a2545; --grid: #3a406e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; }
+.wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar { background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 16px; }
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center; font: 800 17px/1 Georgia, serif; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted); font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.progress button.done { border-color: var(--brand); color: var(--brand); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 14px; max-width: 62ch; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 30px); font-weight: 700; margin: 12px 0; font-variant-numeric: tabular-nums; }
+.math.small { font-size: clamp(18px, 4vw, 22px); margin: 4px 0; }
+.op { color: var(--muted); font-weight: 500; }
+.res { background: var(--fill-soft); border-radius: 10px; padding: 2px 8px; }
+.n { color: var(--neg); } .p { color: var(--pos); } .xc { color: var(--xcol); } .yc { color: var(--ycol); } .g { color: var(--good); }
+.rz { color: var(--good); font-weight: 700; } .vz { color: #6a3fc8; font-weight: 700; }
+.figure { overflow-x: auto; margin: 10px 0; }
+svg.nl, svg.cs { display: block; width: 100%; max-width: 680px; height: auto; }
+svg.cs { max-width: 400px; }
+svg text { font-family: var(--font-body); font-weight: 700; }
+.anim .pop { animation: popin .45s both; animation-delay: calc(var(--k, 0) * 700ms + 200ms); transform-box: fill-box; transform-origin: center; }
+@keyframes popin { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.anim .draw { stroke-dasharray: 1000; animation: draw 1s both ease-out; animation-delay: calc(var(--k, 0) * 700ms + 200ms); }
+@keyframes draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.anim .fade { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 700ms + 200ms); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rule { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 14px 16px; margin: 16px 0 0; }
+.rule b { color: var(--brand); }
+.steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.anim .steps li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms + 200ms); }
+.steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.steps .txt { font-size: 16px; min-width: 0; flex: 1 1 200px; }
+.steps .math { margin: 0; font-size: clamp(20px, 4.5vw, 26px); }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+.ibox { border: 3px solid var(--box); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: 15px; min-width: 0; }
+.ibox b { font-size: 16px; }
+.inum { width: 30px; height: 30px; border-radius: 8px; background: var(--box); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.anim .ibox { animation: fadein .5s both; animation-delay: calc(var(--k, 0) * 700ms); }
+.tbl { border-collapse: collapse; margin: 10px 0; font-size: 20px; font-weight: 700; }
+.tbl td, .tbl th { border: 2px solid var(--line); padding: 4px 12px; text-align: center; min-width: 40px; }
+.tbl th { background: var(--tip-bg); font-size: 15px; }
+.tbl .hl { background: var(--fill-soft); }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn.play { border-color: var(--fill); background: var(--fill-soft); color: var(--ink); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:focus-visible, .progress button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.replay { background: none; border: 0; color: var(--brand); font: 600 14px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.replay:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.quiz { display: grid; gap: 14px; }
+.task { border: 2px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.task .math { margin: 0; }
+.glines { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 12px; counter-reset: g; }
+.glines li { display: grid; gap: 4px; counter-increment: g; padding-left: 34px; position: relative; }
+.glines li::before { content: counter(g); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--tip-bg); color: var(--brand); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.gtxt { font-size: 15px; color: var(--muted); }
+input.box, select.box { width: 72px; font: 700 20px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+select.box { width: 64px; }
+input.box.ok, select.box.ok { border-color: var(--good); background: var(--good-bg); }
+input.box.bad, select.box.bad { border-color: var(--warn); background: var(--warn-bg); }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fb { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.hint { font-size: 15px; color: var(--muted); }
+.tips { display: grid; gap: 6px; }
+.kbd { font-size: 14px; color: var(--muted); }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .anim * { animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div>±</div></div>
+    <div>
+      <h1>Rationale Zahlen darstellen und vergleichen</h1>
+      <p>Mathematik Zahlen R 7 · Die Input-Seite Schritt für Schritt erklärt</p>
+    </div>
+  </header>
+  <main class="card" id="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Schritte"></nav>
+    <div id="stage"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn play" id="play" type="button">▶ Automatisch abspielen</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+  <footer>Tipp: Mit „Automatisch abspielen“ läuft die Erklärung wie ein Video. Mit den Pfeiltasten ← → kannst du blättern. Minus kannst du mit der Taste „-“ eintippen.</footer>
+</div>
+<script>
+// ---------- Helfer ----------
+const fmt = (v, plus = false) => (v < 0 ? "−" : (plus && v > 0 ? "+" : "")) + String(Math.round(Math.abs(v) * 100) / 100).replace(".", ",");
+const col = v => (v < 0 ? "var(--neg)" : v > 0 ? "var(--pos)" : "var(--ink)");
+const N = (v, plus = false) => `<span class="${v < 0 ? "n" : v > 0 ? "p" : ""}">${fmt(v, plus)}</span>`;
+const OP = s => `<span class="op">${s}</span>`;
+
+// Zahlengerade: o = {min, max, step, minor, labelEvery, zones, marks:[{v,t,k,c}], hops:[{a,b,k,t,c,up}], aria}
+function NL(o) {
+  const W = 680, P = 34, min = o.min, max = o.max, step = o.step || 1;
+  const hasHops = (o.hops || []).length > 0;
+  const y = hasHops ? 120 : 70, H = y + 50;
+  const X = v => P + (v - min) / (max - min) * (W - 2 * P);
+  let s = `<svg class="nl" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria || "Zahlengerade"}">`;
+  if (o.zones) {
+    s += `<rect x="${X(min) - 8}" y="${y - 22}" width="${X(0) - X(min) + 8}" height="44" rx="6" fill="var(--neg-soft)"/>`;
+    s += `<rect x="${X(0)}" y="${y - 22}" width="${X(max) - X(0) + 8}" height="44" rx="6" fill="var(--pos-soft)"/>`;
+  }
+  s += `<line x1="${X(min) - 12}" y1="${y}" x2="${X(max) + 20}" y2="${y}" stroke="var(--ink)" stroke-width="3"/>`;
+  s += `<polygon points="${X(max) + 28},${y} ${X(max) + 16},${y - 7} ${X(max) + 16},${y + 7}" fill="var(--ink)"/>`;
+  if (o.minor) for (let v = min; v <= max + 1e-9; v += step / o.minor)
+    s += `<line x1="${X(v)}" y1="${y - 6}" x2="${X(v)}" y2="${y + 6}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  const le = o.labelEvery || step;
+  for (let v = min; v <= max + 1e-9; v += step) {
+    const vv = Math.round(v * 100) / 100;
+    s += `<line x1="${X(vv)}" y1="${y - 11}" x2="${X(vv)}" y2="${y + 11}" stroke="var(--ink)" stroke-width="2.5"/>`;
+    const lab = o.show ? o.show.some(x => Math.abs(x - vv) < 1e-9) : Math.abs(Math.round(vv / le) * le - vv) < 1e-9;
+    if (lab)
+      s += `<text x="${X(vv)}" y="${y + 34}" text-anchor="middle" font-size="20" fill="${o.plain ? "var(--ink)" : col(vv)}">${fmt(vv)}</text>`;
+  }
+  // Zahlen, die erst am Ende aufgedeckt werden (orange hinterlegt)
+  (o.reveal || []).forEach(r => {
+    const w = 14 + String(fmt(r.v)).length * 12;
+    s += `<g class="pop" style="--k:${r.k || 0}"><rect x="${X(r.v) - w / 2}" y="${y + 15}" width="${w}" height="27" rx="7" fill="var(--fill-soft)" stroke="var(--fill)" stroke-width="2"/>`;
+    s += `<text x="${X(r.v)}" y="${y + 35}" text-anchor="middle" font-size="20" fill="var(--ink)">${fmt(r.v)}</text></g>`;
+  });
+  (o.hops || []).forEach(h => {
+    const xa = X(h.a), xb = X(h.b), mid = (xa + xb) / 2, hh = Math.min(70, 18 + Math.abs(xb - xa) * 0.25);
+    const c = h.c || (h.b > h.a ? "var(--pos)" : "var(--neg)");
+    const cy = y - 2 * hh;
+    s += `<path class="draw" style="--k:${h.k || 0}" d="M${xa},${y - 4} Q${mid},${cy} ${xb},${y - 4}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
+    const dx = xb - mid, dy = (y - 4) - cy, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const tipx = xb, tipy = y - 4, bx = tipx - ux * 14, by = tipy - uy * 14;
+    s += `<polygon class="pop" style="--k:${(h.k || 0) + 1}" points="${tipx},${tipy} ${bx - uy * 7},${by + ux * 7} ${bx + uy * 7},${by - ux * 7}" fill="${c}"/>`;
+    if (h.t) s += `<text class="pop" style="--k:${(h.k || 0) + 1}" x="${mid}" y="${y - hh - 8}" text-anchor="middle" font-size="18" fill="${c}">${h.t}</text>`;
+  });
+  (o.marks || []).forEach(m => {
+    const x = X(m.v), c = m.c || col(m.v);
+    s += `<g class="pop" style="--k:${m.k || 0}"><circle cx="${x}" cy="${y}" r="8" fill="${c}"/>`;
+    if (m.t) s += `<text x="${x}" y="${y - 18}" text-anchor="middle" font-size="18" fill="${c}">${m.t}</text>`;
+    s += `</g>`;
+  });
+  return `<div class="figure">${s}</svg></div>`;
+}
+
+// Koordinatensystem -4..4: o = {quad:true, pts:[{x,y,t,k,walk}], aria}
+function CS(o) {
+  const S = 40, P = 30, R = 4, W = 2 * P + 2 * R * S;
+  const X = v => P + (v + R) * S, Y = v => P + (R - v) * S;
+  let s = `<svg class="cs" viewBox="0 0 ${W} ${W}" role="img" aria-label="${o.aria || "Koordinatensystem"}">`;
+  if (o.quad) {
+    s += `<rect x="${X(0)}" y="${Y(R)}" width="${R * S}" height="${R * S}" fill="var(--q1)"/>`;
+    s += `<rect x="${X(-R)}" y="${Y(R)}" width="${R * S}" height="${R * S}" fill="var(--q2)"/>`;
+    s += `<rect x="${X(-R)}" y="${Y(0)}" width="${R * S}" height="${R * S}" fill="var(--q3)"/>`;
+    s += `<rect x="${X(0)}" y="${Y(0)}" width="${R * S}" height="${R * S}" fill="var(--q4)"/>`;
+    const ql = [["I.", 2.6, 3.4], ["II.", -2.6, 3.4], ["III.", -2.6, -3.6], ["IV.", 2.6, -3.6]];
+    ql.forEach(([t, qx, qy], i) => s += `<text class="pop" style="--k:${i}" x="${X(qx)}" y="${Y(qy)}" text-anchor="middle" font-size="18" fill="var(--muted)">${t} Quadrant</text>`);
+  }
+  for (let v = -R; v <= R; v++) {
+    s += `<line x1="${X(v)}" y1="${Y(R)}" x2="${X(v)}" y2="${Y(-R)}" stroke="var(--grid)" stroke-width="1"/>`;
+    s += `<line x1="${X(-R)}" y1="${Y(v)}" x2="${X(R)}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+  }
+  s += `<line x1="${X(-R) - 6}" y1="${Y(0)}" x2="${X(R) + 14}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="2.5"/>`;
+  s += `<polygon points="${X(R) + 22},${Y(0)} ${X(R) + 10},${Y(0) - 6} ${X(R) + 10},${Y(0) + 6}" fill="var(--ink)"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(-R) + 6}" x2="${X(0)}" y2="${Y(R) - 14}" stroke="var(--ink)" stroke-width="2.5"/>`;
+  s += `<polygon points="${X(0)},${Y(R) - 22} ${X(0) - 6},${Y(R) - 10} ${X(0) + 6},${Y(R) - 10}" fill="var(--ink)"/>`;
+  s += `<text x="${X(R) + 18}" y="${Y(0) + 26}" font-size="18" fill="var(--xcol)">x</text><text x="${X(0) + 10}" y="${Y(R) - 10}" font-size="18" fill="var(--ycol)">y</text>`;
+  for (let v = -R; v <= R; v++) if (v) {
+    s += `<text x="${X(v)}" y="${Y(0) + 20}" text-anchor="middle" font-size="14" fill="${col(v)}">${fmt(v)}</text>`;
+    s += `<text x="${X(0) - 8}" y="${Y(v) + 5}" text-anchor="end" font-size="14" fill="${col(v)}">${fmt(v)}</text>`;
+  }
+  s += `<text x="${X(0) - 8}" y="${Y(0) + 20}" text-anchor="end" font-size="14" fill="var(--ink)">0</text>`;
+  (o.pts || []).forEach(p => {
+    let k = p.k || 0;
+    if (p.walk) {
+      s += `<line class="draw" style="--k:${k}" x1="${X(0)}" y1="${Y(0)}" x2="${X(p.x)}" y2="${Y(0)}" stroke="var(--xcol)" stroke-width="5" stroke-linecap="round"/>`;
+      s += `<line class="draw" style="--k:${k + 1.5}" x1="${X(p.x)}" y1="${Y(0)}" x2="${X(p.x)}" y2="${Y(p.y)}" stroke="var(--ycol)" stroke-width="5" stroke-linecap="round"/>`;
+      k += 3;
+    }
+    s += `<g class="pop" style="--k:${k}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="7" fill="var(--ink)"/>`;
+    if (p.t) s += `<text x="${X(p.x) + (p.x < 0 ? -10 : 10)}" y="${Y(p.y) - 10}" text-anchor="${p.x < 0 ? "end" : "start"}" font-size="17" fill="var(--ink)">${p.t}</text>`;
+    s += `</g>`;
+  });
+  return `<div class="figure">${s}</svg></div>`;
+}
+
+// Eingabefelder für die Übungen
+const B = (ans, label = "Zahl") => `<input class="box" inputmode="text" autocomplete="off" spellcheck="false" data-ans="${ans}" aria-label="${label}">`;
+const SEL = (ans) => `<select class="box" data-ans="${ans}" aria-label="Zeichen wählen"><option value="">?</option><option>&lt;</option><option>&gt;</option><option>=</option></select>`;
+const norm = s => s.trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(",", ".").replace(/^\+/, "");
+
+function task(t, i) {
+  return `<div class="task" data-i="${i}">
+    <div class="math">${t.expr}</div>
+    ${t.fig || ""}
+    <ol class="glines">${t.lines.map(([txt, m]) => `<li><span class="gtxt">${txt}</span><span class="math small">${m}</span></li>`).join("")}</ol>
+    <div class="actions"><button class="btn primary check" type="button" data-i="${i}">Prüfen</button>
+      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button></div>
+    <div class="tips" id="tips${i}"></div>
+    <div class="out" id="out${i}"></div>
+  </div>`;
+}
+function check(i) {
+  const box = stage.querySelector(`.task[data-i="${i}"]`), out = document.getElementById("out" + i);
+  let empty = 0, wrong = 0;
+  box.querySelectorAll(".box").forEach(inp => {
+    inp.classList.remove("ok", "bad");
+    const v = inp.value.trim();
+    if (v === "") { empty++; return; }
+    const a = inp.dataset.ans;
+    const one = a1 => inp.tagName === "SELECT" ? v === a1 : (isNaN(parseFloat(norm(a1))) ? norm(v).toLowerCase() === norm(a1).toLowerCase() : parseFloat(norm(v)) === parseFloat(norm(a1)) && /^[-+]?\d+([.,]\d+)?$/.test(norm(v)));
+    const ok = a.split("|").some(one);
+    inp.classList.add(ok ? "ok" : "bad");
+    if (!ok) wrong++;
+  });
+  if (!wrong && !empty) out.innerHTML = `<div class="fb ok">${tasks[i].done}</div>`;
+  else if (wrong) out.innerHTML = `<div class="fb no">Die orangen Felder stimmen noch nicht. Schau dir einen Tipp an und versuch es nochmal.</div>`;
+  else out.innerHTML = `<div class="fb no">Bisher alles richtig. Fülle noch die leeren Felder aus.</div>`;
+}
+function showTip(btn) {
+  const i = +btn.dataset.i, n = +btn.dataset.n, t = tasks[i].tips;
+  if (n >= t.length) return;
+  document.getElementById("tips" + i).insertAdjacentHTML("beforeend", `<div class="hint">💡 <b>Tipp ${n + 1}:</b> ${t[n]}</div>`);
+  btn.dataset.n = n + 1;
+  if (n + 1 >= t.length) { btn.textContent = "Alle Tipps angezeigt"; btn.disabled = true; }
+  else btn.textContent = `Tipp ${n + 2} anzeigen`;
+}
+
+const STORE_KEY = "rz-darstellen";
+const steps = [
+  { eyebrow: "Überblick", title: "Das lernst du auf der Input-Seite", dur: 9000, html: () => `
+    <p class="lead">Auf der Input-Seite stehen zwei Wissenskästen. Wir gehen sie Schritt für Schritt durch.</p>
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>Die Zahlengerade</b>Negative und positive Zahlen auf einer Linie.</div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Zahlen ablesen</b>Welche Zahl steht an der Markierung?</div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Zahlen vergleichen</b>Welche Zahl ist kleiner?</div>
+      <div class="ibox" style="--k:3"><span class="inum">4</span><b>Gegenzahl und Betrag</b>${N(-3)} und ${N(3)} gehören zusammen.</div>
+    </div>` },
+  { eyebrow: "Wissenskasten 1 · Die Zahlengerade", title: "Vom Zahlenstrahl zur Zahlengeraden", dur: 12000, html: () => `
+    <p class="lead">Den Zahlenstrahl kennst du schon. Er beginnt bei 0.</p>
+    ${NL({ min: 0, max: 5, plain: true })}
+    <p class="lead fade" style="--k:1">Jetzt verlängern wir ihn nach <b>links</b>. So entsteht die <b>Zahlengerade</b>.</p>
+    <div class="fade" style="--k:2">${NL({ min: -5, max: 5, zones: true })}</div>
+    <ol class="steps">
+      <li style="--k:3"><span class="num">1</span><span class="txt">Links von der 0 stehen die <span class="n"><b>negativen Zahlen</b></span>. Sie haben ein Minus: ${N(-1)}, ${N(-2)}, ${N(-3)} …</span></li>
+      <li style="--k:4"><span class="num">2</span><span class="txt">Rechts von der 0 stehen die <span class="p"><b>positiven Zahlen</b></span>. Das Plus darfst du weglassen: ${N(1, true)} = ${N(1)}</span></li>
+      <li style="--k:5"><span class="num">3</span><span class="txt">Die 0 ist weder positiv noch negativ.</span></li>
+    </ol>` },
+  { eyebrow: "Wissenskasten 1 · Ein Beispiel", title: "Luca misst die Temperatur", dur: 13000, html: () => `
+    <p class="lead">Luca liest jeden Morgen das Thermometer ab. Es gibt auch Temperaturen <b>unter 0 °C</b>. Die tragen wir links von der 0 ein.</p>
+    ${NL({ min: -3, max: 3, minor: 10, zones: true, marks: [{ v: -2.7, t: "Do", k: 0 }, { v: -1.6, t: "Mi", k: 1 }, { v: -1, t: "Fr", k: 2 }, { v: -0.3, t: "Di", k: 3 }, { v: 0.5, t: "Mo", k: 4 }, { v: 1.3, t: "Sa", k: 5 }, { v: 2.4, t: "So", k: 6 }] })}
+    <ol class="steps">
+      <li style="--k:7"><span class="num">1</span><span class="txt">Am weitesten <b>links</b> liegt der Donnerstag mit ${N(-2.7)} °C. Das war der <b>kälteste</b> Tag.</span></li>
+      <li style="--k:8"><span class="num">2</span><span class="txt">Am weitesten <b>rechts</b> liegt der Sonntag mit ${N(2.4, true)} °C. Das war der <b>wärmste</b> Tag.</span></li>
+    </ol>
+    <div class="rule"><b>Merke:</b> Brüche und Dezimalzahlen mit Minus oder Plus heißen zusammen <b>rationale Zahlen</b>.</div>` },
+  { eyebrow: "Wissenskasten 1 · Ablesen", title: `Welche Zahl ist hier markiert?`, dur: 15000, html: () => `
+    ${NL({ min: -3, max: 0, minor: 10, marks: [{ v: -2.6, t: "?", k: 0 }], hops: [{ a: -2, b: -2.6, k: 3, t: "6 kleine Striche" }] })}
+    <ol class="steps">
+      <li style="--k:0"><span class="num">1</span><span class="txt">Die Markierung liegt <b>links von der 0</b>. Also bekommt die Zahl ein <span class="n">Minus</span>.</span></li>
+      <li style="--k:1"><span class="num">2</span><span class="txt">Sie liegt zwischen ${N(-2)} und ${N(-3)}.</span></li>
+      <li style="--k:2"><span class="num">3</span><span class="txt">Zwischen zwei großen Strichen sind 10 kleine Striche. Ein kleiner Strich ist also 0,1.</span></li>
+      <li style="--k:3"><span class="num">4</span><span class="txt">Starte bei ${N(-2)} und zähle nach links: 6 kleine Striche.</span>
+        <span class="math">${N(-2)} ${OP("und")} 0,6 weiter links ${OP("=")} <span class="res">${N(-2.6)}</span></span></li>
+    </ol>` },
+  { eyebrow: "Wissenskasten 1 · Vergleichen", title: "Welche Zahl ist kleiner?", dur: 15000, html: () => `
+    ${NL({ min: -3, max: 3, zones: true, marks: [{ v: -2.7, t: "−2,7", k: 0 }, { v: -2, t: "−2", k: 1 }, { v: 1, t: "1", k: 2 }, { v: 1.3, t: "1,3", k: 3 }] })}
+    <ol class="steps">
+      <li style="--k:1"><span class="num">1</span><span class="txt">Nach <b>links</b> werden die Zahlen <b>kleiner</b>. Nach <b>rechts</b> werden sie <b>größer</b>.</span></li>
+      <li style="--k:2"><span class="num">2</span><span class="txt">${N(-2.7)} liegt links von ${N(-2)}. Also ist ${N(-2.7)} kleiner.</span>
+        <span class="math">${N(-3)} ${OP("&lt;")} ${N(-2.7)} ${OP("&lt;")} ${N(-2)}</span></li>
+      <li style="--k:3"><span class="num">3</span><span class="txt">${N(1.3)} liegt zwischen 1 und 2.</span>
+        <span class="math">${N(1)} ${OP("&lt;")} ${N(1.3, true)} ${OP("&lt;")} ${N(2)}</span></li>
+    </ol>
+    <div class="rule"><b>Achtung:</b> ${N(-5)} ist kleiner als ${N(-2)}, obwohl 5 größer ist als 2. Bei negativen Zahlen gilt: Je weiter weg von der 0, desto kleiner.</div>` },
+  { eyebrow: "Wissenskasten 2 · Gegenzahl und Betrag", title: "Gleich weit weg von der Null", dur: 15000, html: () => `
+    ${NL({ min: -4, max: 4, zones: true, marks: [{ v: -3, t: "−3", k: 2 }, { v: 3, t: "+3", k: 2 }], hops: [{ a: 0, b: -3, k: 0, t: "3 Schritte" }, { a: 0, b: 3, k: 0, t: "3 Schritte" }] })}
+    <ol class="steps">
+      <li style="--k:2"><span class="num">1</span><span class="txt">${N(-3)} und ${N(3, true)} unterscheiden sich nur durch das Vorzeichen. Sie heißen <b>Gegenzahlen</b>.</span></li>
+      <li style="--k:3"><span class="num">2</span><span class="txt">Beide sind <b>3 Schritte</b> von der 0 entfernt. Diesen Abstand nennt man <b>Betrag</b>.</span></li>
+      <li style="--k:4"><span class="num">3</span><span class="txt">Den Betrag bekommst du, wenn du das Vorzeichen weglässt.</span>
+        <span class="math">|${N(-3)}| ${OP("=")} <span class="res">3</span> &nbsp; |${N(3, true)}| ${OP("=")} <span class="res">3</span></span></li>
+    </ol>` },
+  { eyebrow: "Zusammenfassung", title: "Das Wichtigste von der Input-Seite", dur: 12000, html: () => `
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>Zahlengerade</b>Links von 0: negativ (Minus). Rechts von 0: positiv.</div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Ablesen</b>Erst: links oder rechts von 0? Dann: zwischen welchen Zahlen? Dann Striche zählen.</div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Vergleichen</b>Weiter links ist kleiner. ${N(-5)} &lt; ${N(-2)}</div>
+      <div class="ibox" style="--k:3"><span class="inum">4</span><b>Gegenzahl und Betrag</b>Gegenzahl von ${N(4)} ist ${N(-4)}. Betrag von ${N(-4)} ist 4.</div>
+    </div>` },
+  { eyebrow: "Probier es selbst", title: "Drei Aufgaben zum Üben", quiz: true, html: () => `
+    <p class="lead">Trage deine Antworten in die Felder ein. Minus tippst du mit der Taste „-“. Wenn du nicht weiterkommst, hol dir einen Tipp.</p>
+    <div class="quiz">${tasks.map((t, i) => task(t, i)).join("")}</div>` }
+];
+const tasks = [
+  { expr: "Welche Zahl ist A?",
+    fig: NL({ min: -2, max: 2, minor: 2, zones: true, marks: [{ v: -1.5, t: "A" }] }),
+    lines: [["A liegt links von der 0. Welches Vorzeichen hat die Zahl? (+ oder -)", B("-", "Vorzeichen")],
+            ["A liegt genau in der Mitte zwischen −2 und −1. Welche Zahl ist A?", `A ${OP("=")} ${B("-1.5", "A")}`]],
+    tips: ["Links von der 0 stehen die negativen Zahlen. Sie haben ein Minus.", "Die Mitte zwischen 1 und 2 ist 1,5.", "A ist −1,5. Tippe: -1,5"],
+    done: "Super! A ist −1,5." },
+  { expr: "Setze &lt;, &gt; oder = ein.",
+    lines: [["Liegt −4 links oder rechts von 1?", `${N(-4)} ${SEL("<")} ${N(1)}`],
+            ["Welche Zahl liegt weiter links?", `${N(-2)} ${SEL(">")} ${N(-5)}`],
+            ["Negativ oder positiv?", `${N(-0.5)} ${SEL("<")} ${N(0.3)}`]],
+    tips: ["Weiter links heißt kleiner. Die Spitze von &lt; zeigt auf die kleinere Zahl.", "−5 ist weiter weg von der 0 als −2. Also liegt −5 weiter links.", "Jede negative Zahl ist kleiner als jede positive Zahl."],
+    done: "Super! Du hast alles richtig verglichen." },
+  { expr: "Gegenzahl und Betrag",
+    lines: [["Die Gegenzahl von 6 ist …", `${B("-6", "Gegenzahl von 6")}`],
+            ["Der Betrag von −6 ist …", `|${N(-6)}| ${OP("=")} ${B("6", "Betrag")}`],
+            ["Die Gegenzahl von −2,5 ist …", `${B("2.5", "Gegenzahl von −2,5")}`]],
+    tips: ["Für die Gegenzahl änderst du nur das Vorzeichen.", "Für den Betrag lässt du das Vorzeichen weg.", "Gegenzahl von −2,5 ist +2,5. Du kannst 2,5 eintippen."],
+    done: "Super! Gegenzahl: Vorzeichen tauschen. Betrag: Vorzeichen weglassen." }
+];
+let cur = 0;
+const stage = document.getElementById("stage"), prog = document.getElementById("progress");
+const prev = document.getElementById("prev"), next = document.getElementById("next"), playBtn = document.getElementById("play");
+function render(animate = true) {
+  const s = steps[cur];
+  stage.className = animate ? "anim" : "";
+  stage.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h2>${s.title}</h2>${s.html()}
+    ${s.quiz ? "" : `<button class="replay" type="button" id="again">Animation nochmal abspielen</button>`}`;
+  prog.innerHTML = steps.map((_, i) => `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
+  prev.disabled = cur === 0;
+  next.textContent = cur === steps.length - 1 ? "Von vorne" : "Weiter";
+  try { localStorage.setItem(STORE_KEY, cur); } catch (e) {}
+}
+function go(i) { cur = (i + steps.length) % steps.length; render(); document.getElementById("card").scrollIntoView({ block: "nearest" }); }
+let timer = null;
+function schedule() { clearTimeout(timer); if (steps[cur].quiz) { stopPlay(); return; } timer = setTimeout(() => { go(cur + 1); schedule(); }, steps[cur].dur || 11000); }
+function startPlay() { if (steps[cur].quiz) go(0); playBtn.textContent = "⏸ Pause"; playBtn.setAttribute("aria-pressed", "true"); render(); schedule(); }
+function stopPlay() { clearTimeout(timer); timer = null; playBtn.textContent = "▶ Automatisch abspielen"; playBtn.setAttribute("aria-pressed", "false"); }
+playBtn.addEventListener("click", () => (timer ? stopPlay() : startPlay()));
+prev.addEventListener("click", () => { stopPlay(); cur > 0 && go(cur - 1); });
+next.addEventListener("click", () => { stopPlay(); go(cur === steps.length - 1 ? 0 : cur + 1); });
+prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { stopPlay(); go(+b.dataset.go); } });
+stage.addEventListener("click", e => {
+  if (e.target.id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
+  const c = e.target.closest(".check"); if (c) check(+c.dataset.i);
+  const t = e.target.closest(".tip"); if (t) showTip(t);
+});
+stage.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) check(+e.target.closest(".task").dataset.i); });
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select")) return;
+  if (e.key === "ArrowRight") next.click();
+  if (e.key === "ArrowLeft" && cur > 0) prev.click();
+});
+try { const s = parseInt(localStorage.getItem(STORE_KEY), 10); if (s >= 0 && s < steps.length) cur = s; } catch (e) {}
+render();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>

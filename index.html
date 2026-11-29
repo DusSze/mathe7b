@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe 7B</title>
+<meta name="theme-color" content="#1f5fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#5d6577;--line:#e2e5ee;--accent:#1f5fbf;--anim:#0f8a5f;--gn:#c2410c;--check:#7c3aed;}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--text:#e8ebf2;--muted:#9aa3b5;--line:#2a3144;--accent:#6ea2ff;--anim:#3ccf98;--gn:#ff9a5c;--check:#b18cff;}}
+  :root[data-theme="dark"]{--bg:#12151c;--card:#1b2030;--text:#e8ebf2;--muted:#9aa3b5;--line:#2a3144;--accent:#6ea2ff;--anim:#3ccf98;--gn:#ff9a5c;--check:#b18cff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:var(--accent);color:#fff;padding:20px 16px 18px}
+  header h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  input[type=search]{width:100%;padding:12px 14px;font-size:1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+  .filter{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+  .filter button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font-size:.95rem;cursor:pointer}
+  .filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  details.mp{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}
+  details.mp>summary{list-style:none;cursor:pointer;padding:16px;font-weight:700;font-size:1.1rem;display:flex;justify-content:space-between;gap:8px}
+  details.mp>summary::-webkit-details-marker{display:none}
+  details.mp>summary::after{content:"▸";color:var(--muted);transition:transform .2s}
+  details.mp[open]>summary::after{transform:rotate(90deg)}
+  .kap{padding:0 16px 14px}
+  .kap h3{margin:10px 0 6px;font-size:.95rem;color:var(--muted);font-weight:600}
+  a.item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;text-decoration:none;color:var(--text);min-height:52px}
+  a.item:hover{border-color:var(--accent)}
+  .tag{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:6px;color:#fff;flex:none}
+  .tag.erklaer{background:var(--anim)}.tag.gn{background:var(--gn)}.tag.check{background:var(--check)}
+  .tag{min-width:92px;text-align:center}
+  .leer{color:var(--muted);text-align:center;padding:40px 0}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px 16px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mathe 7B</h1>
+  <p>Erklärseiten, Schnell-Checks und Gelingensnachweise zu den Materialpaketen</p>
+</header>
+<main>
+  <input type="search" id="suche" placeholder="Suchen, z. B. Brüche, Dreiecke …" aria-label="Suchen">
+  <div class="filter" role="group" aria-label="Filter">
+    <button data-f="alle" aria-pressed="true">Alle</button>
+    <button data-f="erklaer" aria-pressed="false">Erklärseiten</button>
+    <button data-f="check" aria-pressed="false">Schnell-Checks</button>
+    <button data-f="gn" aria-pressed="false">Gelingensnachweise</button>
+  </div>
+  <div id="liste"></div>
+</main>
+<footer><a href="qr.html">QR-Codes für Lehrkräfte</a></footer>
+<script src="inhalte.js"></script>
+<script>
+  const liste = document.getElementById('liste');
+  const suche = document.getElementById('suche');
+  let filter = 'alle';
+  const LABEL = {erklaer:'Erklärseite', check:'Schnell-Check', gn:'GN'};
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function zeichne(){
+    const q = suche.value.trim().toLowerCase();
+    let html = '';
+    for (const mp of (window.INHALTE || [])) {
+      let kapHtml = '';
+      for (const k of mp.kapitel) {
+        const items = k.eintraege.filter(e =>
+          (filter === 'alle' || e.typ === filter) &&
+          (!q || (mp.thema + ' ' + k.titel + ' ' + e.titel).toLowerCase().includes(q)));
+        if (!items.length) continue;
+        kapHtml += `<div class="kap"><h3>${k.nr ? esc(k.nr) + ' · ' : ''}${esc(k.titel)}</h3>` + items.map(e =>
+          `<a class="item" href="${esc(e.datei)}"><span class="tag ${e.typ}">${LABEL[e.typ] || e.typ}</span><span>${esc(e.titel)}</span></a>`).join('') + '</div>';
+      }
+      if (kapHtml) html += `<details class="mp" ${q ? 'open' : ''}><summary>MP ${esc(mp.mp)} · ${esc(mp.thema)}</summary>${kapHtml}</details>`;
+    }
+    liste.innerHTML = html || '<p class="leer">Noch keine Inhalte gefunden.</p>';
+    const offen = liste.querySelectorAll('details.mp');
+    if (offen.length === 1) offen[0].open = true;
+  }
+  suche.addEventListener('input', zeichne);
+  document.querySelectorAll('.filter button').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('.filter button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    zeichne();
+  }));
+  zeichne();
+</script>
+</body>
+</html>

@@ -1,0 +1,787 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelingensnachweis 7.2 Mindest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #eef1fb; --card: #ffffff; --ink: #16193a; --muted: #5a5f80; --line: #d5daf0;
+  --brand: #0033ff; --brand-ink: #ffffff; --zaehler: #d62839; --nenner: #0a5bd6;
+  --fill: #ff9f1c; --fill-soft: #ffe4bf; --cell: #f4f6fd;
+  --good: #1f8a4c; --good-bg: #e2f5ea; --warn: #b25e00; --warn-bg: #fff1dc; --bad: #c0392b; --bad-bg: #fde6e3;
+  --tip-bg: #f1f3fa; --red: #e30613;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a;
+    --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --bad: #ff8a7a; --bad-bg: #3d1a16; --tip-bg: #20244a; --red: #ff5a63;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a;
+  --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --bad: #ff8a7a; --bad-bg: #3d1a16; --tip-bg: #20244a; --red: #ff5a63;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar { background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 16px; }
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center; font: 800 18px/1 Georgia, serif; }
+.logo span { display: block; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar .ttl { flex: 1; min-width: 0; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.badge { display: inline-block; background: var(--red); color: #fff; border-radius: 6px; padding: 0 8px; font-weight: 700; font-size: 13px; margin-left: 4px; }
+.timer { flex: none; background: rgba(255,255,255,.18); border-radius: 10px; padding: 6px 10px; font: 700 20px var(--font-body); font-variant-numeric: tabular-nums; text-align: center; min-width: 78px; }
+.timer small { display: block; font-size: 11px; font-weight: 500; opacity: .85; }
+.timer.low { background: var(--fill); color: #16193a; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted); font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { outline: 3px solid var(--brand); outline-offset: 2px; }
+.progress button.ok1 { background: var(--good); border-color: var(--good); color: #fff; }
+.progress button.help { background: var(--fill); border-color: var(--fill); color: #16193a; }
+.progress button.sol { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 16px; max-width: 62ch; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid var(--ink); padding: 2px 4px 0; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 28px); font-weight: 700; margin: 0; }
+.op { color: var(--muted); font-weight: 500; }
+.items { display: grid; gap: 14px; margin: 8px 0 4px; }
+.item { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.item .lbl { font-weight: 700; color: var(--muted); min-width: 26px; }
+.item.ok { border-color: var(--good); background: var(--good-bg); }
+.item.no { border-color: var(--warn); background: var(--warn-bg); }
+.story { background: var(--tip-bg); border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; font-size: 18px; }
+.ans { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.ans .barline { width: 64px; border-top: 3px solid var(--ink); }
+input.box { width: 64px; font: 700 22px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+input.box.n { color: var(--zaehler); } input.box.d { color: var(--nenner); }
+input.box.wide { width: 88px; }
+.unit { font-size: 22px; font-weight: 700; }
+input:focus-visible, .btn:focus-visible, .progress button:focus-visible, .link:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn.go { background: var(--good); border-color: var(--good); color: #fff; }
+.btn:disabled { opacity: .35; cursor: default; }
+.link { background: none; border: 0; color: var(--brand); font: 600 15px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.fb { font-size: 16px; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.tips { display: grid; gap: 8px; margin-top: 10px; }
+.hint { background: var(--tip-bg); border-left: 5px solid var(--fill); border-radius: 8px; padding: 8px 12px; font-size: 16px; }
+.hint .math { font-size: 20px; display: inline-flex; vertical-align: middle; }
+.sol { border: 2px dashed var(--bad); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.sol h3 { margin: 0 0 6px; font-size: 16px; color: var(--bad); }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.steps .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.steps .txt { font-size: 15px; color: var(--muted); flex: 1 1 150px; min-width: 0; }
+.steps .math { font-size: clamp(19px, 4.4vw, 24px); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pop { animation: pop .5s both; }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+.rules { display: grid; gap: 10px; margin: 6px 0 18px; padding: 0; list-style: none; counter-reset: r; }
+.rules li { counter-increment: r; padding-left: 38px; position: relative; }
+.rules li::before { content: counter(r); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; background: var(--c); border: 2px solid var(--b, var(--c)); }
+label.name { display: grid; gap: 4px; font-weight: 700; max-width: 360px; margin-bottom: 16px; }
+label.name input { font: 500 18px var(--font-body); padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.timeup { background: var(--fill-soft); border-radius: 10px; padding: 10px 14px; font-weight: 600; margin-bottom: 12px; }
+table.res { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 16px; }
+table.res th, table.res td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.res th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.pill.ok1 { background: var(--good-bg); color: var(--good); }
+.pill.help { background: var(--fill-soft); color: var(--warn); }
+.pill.sol { background: var(--bad-bg); color: var(--bad); }
+.pill.open { background: var(--tip-bg); color: var(--muted); }
+.score { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 8px 0 6px; }
+.meter { flex: 1 1 220px; height: 22px; background: var(--cell); border-radius: 999px; overflow: hidden; border: 2px solid var(--line); }
+.meter i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 999px; transition: width 1.4s ease; }
+.big { font: 800 clamp(30px, 7vw, 44px)/1 var(--font-display); }
+.todo { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 12px 16px; margin-top: 8px; }
+.todo ul { margin: 6px 0 0; padding-left: 20px; }
+.stamp { font-size: 14px; color: var(--muted); margin-top: 14px; }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print { header.bar .timer, .controls, .progress { display: none; } body { background: #fff; } }
+.fb.pts { background: var(--tip-bg); color: var(--ink); }
+.cap { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.grade { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-radius: 14px; padding: 16px 18px; border: 3px solid; }
+.grade.pass { background: var(--good-bg); border-color: var(--good); }
+.grade.fail { background: var(--bad-bg); border-color: var(--bad); }
+.grade .gl, .grade .gr { display: grid; gap: 2px; }
+.grade .gr { text-align: right; }
+.grade .note { font: 800 clamp(22px, 5vw, 30px)/1.1 var(--font-display); }
+.grade .pf { font-weight: 700; font-size: 18px; }
+.grade.pass .pf { color: var(--good); } .grade.fail .pf { color: var(--bad); }
+.meter { display: block; margin: 8px 0 4px; }
+h3.sub { font-family: var(--font-display); font-size: 22px; margin: 22px 0 4px; }
+.tw { overflow-x: auto; }
+table.ov td { vertical-align: middle; }
+table.ov .math { font-size: 18px; gap: 4px 6px; }
+table.ov .frac { font-size: 17px; }
+table.ov td.nr { font-weight: 700; color: var(--muted); }
+table.ov td.pt { white-space: nowrap; font-weight: 700; }
+table.ov tr.ok1 td.pt { color: var(--good); } table.ov tr.help td.pt { color: var(--warn); } table.ov tr.sol td.pt { color: var(--bad); }
+.sym { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; }
+.sym.ok1 { background: var(--good-bg); } .sym.help { background: var(--fill-soft); } .sym.sol { background: var(--bad-bg); } .sym.open { background: var(--tip-bg); }
+table.key tr.me td { background: var(--fill-soft); font-weight: 700; }
+.aw { position: relative; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; border-radius: 10px; padding: 2px 4px; vertical-align: middle; }
+.aw .ans { flex: none; }
+.awcap { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 1.2; color: var(--muted); font-weight: 600; white-space: nowrap; text-align: center; }
+.awcap .frac { font-size: 11px; }
+.awcap .frac .d { border-top-width: 1.5px; padding-top: 0; }
+.item { align-items: center; row-gap: 14px; }
+.item.hascap { padding-bottom: 34px; }
+.item .math { margin: 0; }
+.item .lbl { align-self: center; }
+.item > .op { align-self: center; }
+.aw.ok input.box { border-color: var(--good); background: var(--good-bg); }
+.aw.no input.box { border-color: var(--warn); background: var(--warn-bg); }
+.tzcards { display: grid; gap: 12px; margin: 8px 0; }
+.tzcard { border: 2px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 300ms); }
+.tzcard.help { border-left-color: var(--fill); }
+.tzcard.sol, .tzcard.open { border-left-color: var(--bad); }
+.tzhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tzpts { font-weight: 700; color: var(--muted); font-size: 14px; }
+.tzrule { background: var(--tip-bg); border-radius: 8px; padding: 6px 10px; font-size: 15px; }
+.tzdo { font-size: 15px; }
+.strong { background: var(--good-bg); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+.strong ul { margin: 4px 0 0; padding-left: 4px; list-style: none; }
+.item.kz { margin-left: 28px; border-style: dashed; background: var(--tip-bg); }
+.item.kz .kzt { font-weight: 700; color: var(--muted); }
+.item.kz.done input.box { border-color: var(--good); background: var(--good-bg); }
+.item.kz + .item.kz { margin-top: -6px; }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div><span>3<hr>4</span></div></div>
+    <div class="ttl">
+      <h1>Gelingensnachweis</h1>
+      <p>Mathematik Bruchrechnen R 7 · Brüche multiplizieren und dividieren <span class="badge" style="background:#f39200">Mindeststandard</span></p>
+    </div>
+    <div class="timer" id="timer" hidden><span id="clock">15:00</span><small>Minuten</small></div>
+  </header>
+
+  <main class="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Aufgaben" hidden></nav>
+    <div id="stage"></div>
+    <div class="controls" id="controls" hidden>
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+
+  <footer>Rechne zuerst im Heft. Trage dann dein Ergebnis ein und drücke „Prüfen“.</footer>
+</div>
+
+<script>
+const F = (n, d) => `<span class="frac"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const M = (s) => `<span class="math">${s}</span>`;
+const X = `<span class="op">·</span>`, D = `<span class="op">:</span>`, E = `<span class="op">=</span>`;
+
+const TZ = [
+  { name: "Ich kann eine natürliche Zahl mit einem Bruch multiplizieren.", input: "INPUT Brüche mit natürlichen Zahlen multiplizieren", ab: "AB 3" },
+  { name: "Ich kann den Bruchteil von einer Größe berechnen.", input: "INPUT Brüche mit natürlichen Zahlen multiplizieren", ab: "AB 3" },
+  { name: "Ich kann zwei Brüche miteinander multiplizieren.", input: "INPUT Brüche multiplizieren", ab: "AB 5" },
+  { name: "Ich kann den Kehrwert von Brüchen und von natürlichen Zahlen bilden.", input: "INPUT Brüche dividieren", ab: "AB 7" },
+  { name: "Ich kann natürliche Zahlen und Brüche miteinander dividieren.", input: "INPUT Brüche dividieren", ab: "AB 7" },
+  { name: "Wiederholung: Kürzen, Erweitern und Fehler finden", input: "", ab: "AB 2 Noch fit", rep: true }
+];
+
+// a: {t:'frac', n, d} oder {t:'num', v, unit}
+const UNG = "ungekürzt", GEK = "gekürzt";
+const TXT = (s) => `<span class="op" style="font-size:22px">${s}</span>`;
+// Aufbau: je Teilziel erst die Rechenaufgabe (Kalkül), dann eine Textaufgabe mit genau dieser Rechnung.
+/* ---- Zufall: Bei jedem Start (und bei „Nochmal von vorn“) entstehen neue Zahlen und Namen. ---- */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const P = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const SH = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const NAMES = ["Lena", "Ali", "Emre", "Sophie", "Noah", "Elif", "Ben", "Lara", "Yusuf", "Hannah", "Can", "Amira", "Luca", "Zeynep", "Finn", "Leonie", "Jonas", "Ayla", "Mats", "Nele", "Deniz", "Paul", "Sara", "Milan", "Ronja", "Ilyas", "Emma"];
+let nameBag = [];
+const NM = () => { if (!nameBag.length) nameBag = SH(NAMES); return nameBag.pop(); };
+const gg = (a, b) => (b ? gg(b, a % b) : Math.abs(a));
+const fr = (n, d) => ({ t: "frac", n: n / gg(n, d), d: d / gg(n, d) });
+/* gekürzter Bruch, ggf. als gemischte Zahl für den Antwortsatz */
+const FX = (n, d) => { const g = gg(n, d); n /= g; d /= g; if (d === 1) return String(n); if (n > d) return `${F(n, d)}, also ${Math.floor(n / d)}${F(n % d, d)}`; return F(n, d); };
+/* Lösungszeile(n) zum Kürzen: ein Schritt mit dem größten gemeinsamen Teiler */
+const kz = (pre, n, d) => { const g = gg(n, d); if (g === 1) return []; const rows = [[`${pre}durch ${g} kürzen`, M(`${F(n, d)} ${E} ${F(n / g, d / g)}`)]]; if (d / g === 1) rows.push([`${pre}Nenner 1 heißt: ganze Zahl`, M(`${F(n / g, 1)} ${E} ${n / g}`)]); return rows; };
+/* zufälliger echter Bruch z/n, vollständig gekürzt */
+const prop = (n1, n2, z1 = 1) => { let z, n; do { n = R(n1, n2); z = R(z1, n - 1); } while (gg(z, n) !== 1); return [z, n]; };
+const UNITPIZZA = [
+  { o: "Pizza", t: "Die Pizza", s: (n, k, z, d) => `${k} Kinder essen jeweils ${F(z, d)} Pizza.<br><b>Wie viel Pizza essen sie zusammen?</b>`, u: "Pizza", ant: (r) => `Sie essen zusammen ${r} Pizza.` },
+  { o: "Kuchen", t: "Der Kuchen", s: (n, k, z, d) => `${n} verteilt einen Kuchen. ${k} Kinder bekommen jeweils ${F(z, d)} vom Kuchen.<br><b>Wie viel vom Kuchen ist verteilt?</b>`, u: "vom Kuchen", ant: (r) => `Es sind ${r} vom Kuchen verteilt.` },
+  { o: "Schokolade", t: "Die Schokolade", s: (n, k, z, d) => `${n} isst an ${k} Tagen jeweils ${F(z, d)} einer Tafel Schokolade.<br><b>Wie viel Schokolade isst ${n} insgesamt?</b>`, u: "Tafel", ant: (r) => `Es sind insgesamt ${r} Tafel.` },
+  { o: "Saft", t: "Die Gläser", s: (n, k, z, d) => `${n} füllt ${k} Gläser mit jeweils ${F(z, d)} l Saft.<br><b>Wie viel Liter Saft braucht ${n}?</b>`, u: "l", ant: (r) => `Es werden ${r} l Saft gebraucht.` }
+];
+const GROUPS = [
+  { s: (N, z, d) => `In der Klasse sind ${N} Kinder. ${F(z, d)} der Kinder haben ein Haustier.<br><b>Wie viele Kinder haben ein Haustier?</b>`, ant: (x) => `${x} Kinder haben ein Haustier.` },
+  { s: (N, z, d) => `In der Klasse sind ${N} Kinder. ${F(z, d)} der Kinder kommen mit dem Fahrrad zur Schule.<br><b>Wie viele Kinder kommen mit dem Fahrrad?</b>`, ant: (x) => `${x} Kinder kommen mit dem Fahrrad.` },
+  { s: (N, z, d) => `Im Sportverein sind ${N} Kinder. ${F(z, d)} davon spielen Fußball.<br><b>Wie viele Kinder spielen Fußball?</b>`, ant: (x) => `${x} Kinder spielen Fußball.` },
+  { s: (N, z, d) => `Bei einem Ausflug fahren ${N} Kinder mit. ${F(z, d)} der Kinder nehmen ein Pausenbrot mit.<br><b>Wie viele Kinder haben ein Pausenbrot dabei?</b>`, ant: (x) => `${x} Kinder haben ein Pausenbrot dabei.` }
+];
+function makeTasks() {
+  nameBag = [];
+  const T = [];
+  /* 1 Bruch mal Zahl (ohne Kürzen) */
+  { let k1, z1, n1; do { [z1, n1] = prop(4, 9); k1 = R(2, 4); } while (k1 * z1 >= n1 || gg(k1 * z1, n1) !== 1);
+    let k2, n2; do { n2 = R(3, 9); k2 = R(2, 4); } while (k2 >= n2 || gg(k2, n2) !== 1 || (n2 === n1 && k2 === k1));
+    T.push({ tz: 0, title: "Bruch mal Zahl", lead: "Berechne. Nur der Zähler wird mal genommen.",
+      items: [
+        { q: M(`${k1} ${X} ${F(z1, n1)} ${E}`), a: fr(k1 * z1, n1) },
+        { q: M(`${k2} ${X} ${F(1, n2)} ${E}`), a: fr(k2, n2) }
+      ],
+      tips: [
+        "Du rechnest nur den <b>Zähler</b> mal die Zahl. Der <b>Nenner bleibt gleich</b>.",
+        `Bei a): ${M(`${k1} ${X} ${F(z1, n1)} ${E} ${F(`${k1} · ${z1}`, n1)}`)}`,
+        `Bei b): ${M(`${k2} ${X} ${F(1, n2)} ${E} ${F(`${k2} · 1`, n2)}`)}`
+      ],
+      sol: [
+        [`a) Zähler mal ${k1}, Nenner bleibt`, M(`${k1} ${X} ${F(z1, n1)} ${E} ${F(`${k1} · ${z1}`, n1)}`)],
+        ["a) ausrechnen", M(`${F(`${k1} · ${z1}`, n1)} ${E} ${F(k1 * z1, n1)}`)],
+        [`b) Zähler mal ${k2}, Nenner bleibt`, M(`${k2} ${X} ${F(1, n2)} ${E} ${F(`${k2} · 1`, n2)}`)],
+        ["b) ausrechnen", M(`${F(`${k2} · 1`, n2)} ${E} ${F(k2, n2)}`)]
+      ] }); }
+  /* 2 Textaufgabe Bruch mal Zahl */
+  { const o = P(UNITPIZZA), nm = NM(); let k, z, d; do { [z, d] = prop(3, 9); k = R(2, 5); } while (k * z >= d || gg(k * z, d) !== 1);
+    T.push({ tz: 0, title: o.t, lead: "Lies genau. Rechne wie in Aufgabe 1: Bruch mal Zahl.",
+      story: o.s(nm, k, z, d),
+      items: [{ q: TXT(`${k} · ${F(z, d)} =`), a: { ...fr(k * z, d), unit: o.u } }],
+      tips: [`${k}-mal ${F(z, d)}. Das heißt: ${M(`${k} ${X} ${F(z, d)}`)}`, `Nur den Zähler mal ${k}. Der Nenner bleibt ${d}.`, `${M(`${k} ${X} ${F(z, d)} ${E} ${F(`${k} · ${z}`, d)}`)}`],
+      sol: [
+        [`${k}-mal ${z}/${d}`, M(`${k} ${X} ${F(z, d)}`)],
+        ["Zähler mal " + k + ", Nenner bleibt", M(`${k} ${X} ${F(z, d)} ${E} ${F(`${k} · ${z}`, d)}`)],
+        ["ausrechnen", M(`${F(`${k} · ${z}`, d)} ${E} ${F(k * z, d)}`)],
+        ["Antwort", o.ant(F(k * z, d))]
+      ] }); }
+  /* 3 Bruchteil einer Größe */
+  { const n1 = R(2, 6), m1 = R(2, 6), u1 = P(["kg", "m", "l"]); let z2, n2; [z2, n2] = prop(3, 6, 2); const m2 = R(2, 5), u2 = P(["€", "kg", "km"]);
+    T.push({ tz: 1, title: "Bruchteil einer Größe", lead: "Berechne den Bruchteil.",
+      items: [
+        { q: M(`${F(1, n1)} von ${n1 * m1} ${u1} ${E}`), a: { t: "num", v: m1, unit: u1 } },
+        { q: M(`${F(z2, n2)} von ${n2 * m2} ${u2}:`), a: { t: "num", v: z2 * m2, unit: u2 } }
+      ],
+      tips: ["Erst durch den <b>Nenner</b> teilen, dann mal den <b>Zähler</b> rechnen.", `a) ${n1 * m1} ${u1} : ${n1} = ?`, `b) ${n2 * m2} ${u2} : ${n2} = ${m2} ${u2}. Dann ${m2} ${u2} · ${z2} = ?`],
+      sol: [
+        [`a) durch den Nenner ${n1}`, M(`${n1 * m1} ${u1} : ${n1} ${E} ${m1} ${u1}`)],
+        [`b) durch den Nenner ${n2}`, M(`${n2 * m2} ${u2} : ${n2} ${E} ${m2} ${u2}`)],
+        [`b) mal den Zähler ${z2}`, M(`${m2} ${u2} ${X} ${z2} ${E} ${z2 * m2} ${u2}`)]
+      ] }); }
+  /* 4 Textaufgabe Bruchteil */
+  { const g = P(GROUPS); let z, n, m; do { [z, n] = prop(3, 6, 2); m = R(3, 8); } while (n * m < 12 || n * m > 32);
+    T.push({ tz: 1, title: "Wie viele Kinder?", lead: "Lies genau. Rechne wie in Aufgabe 3: erst durch den Nenner, dann mal den Zähler.",
+      story: g.s(n * m, z, n),
+      items: [{ q: TXT(`${F(z, n)} von ${n * m}:`), a: { t: "num", v: z * m, unit: "Kinder" } }],
+      tips: [`Gesucht ist ${F(z, n)} von ${n * m} Kindern. Erst durch den <b>Nenner</b>, dann mal den <b>Zähler</b>.`, `${n * m} : ${n} = ${m}. Ein ${n}-tel sind ${m} Kinder.`, `Dann ${z} · ${m} = ?`],
+      sol: [[`durch den Nenner ${n}`, M(`${n * m} : ${n} ${E} ${m}`)], [`mal den Zähler ${z}`, M(`${m} ${X} ${z} ${E} ${z * m}`)], ["Antwort", g.ant(z * m)]] }); }
+  /* 5 Bruch mal Bruch (ohne Kürzen) */
+  { const a = R(2, 5); let b; do { b = R(2, 6); } while (b === a);
+    let z1, n1, z2, n2; do { [z1, n1] = prop(3, 7); [z2, n2] = prop(3, 7); } while (gg(z1 * z2, n1 * n2) !== 1 || z1 * z2 === 1);
+    T.push({ tz: 2, title: "Bruch mal Bruch", lead: "Zähler mal Zähler und Nenner mal Nenner.",
+      items: [
+        { q: M(`${F(1, a)} ${X} ${F(1, b)} ${E}`), a: fr(1, a * b) },
+        { q: M(`${F(z1, n1)} ${X} ${F(z2, n2)} ${E}`), a: fr(z1 * z2, n1 * n2) }
+      ],
+      tips: ["<b>Zähler mal Zähler</b> und <b>Nenner mal Nenner</b>.", `Bei a): ${M(`${F(1, a)} ${X} ${F(1, b)} ${E} ${F("1 · 1", `${a} · ${b}`)}`)}`, `Bei b): ${M(`${F(z1, n1)} ${X} ${F(z2, n2)} ${E} ${F(`${z1} · ${z2}`, `${n1} · ${n2}`)}`)}`],
+      sol: [
+        ["a) Zähler mal Zähler, Nenner mal Nenner", M(`${F(1, a)} ${X} ${F(1, b)} ${E} ${F("1 · 1", `${a} · ${b}`)}`)],
+        ["a) ausrechnen", M(`${F("1 · 1", `${a} · ${b}`)} ${E} ${F(1, a * b)}`)],
+        ["b) Zähler mal Zähler, Nenner mal Nenner", M(`${F(z1, n1)} ${X} ${F(z2, n2)} ${E} ${F(`${z1} · ${z2}`, `${n1} · ${n2}`)}`)],
+        ["b) ausrechnen", M(`${F(`${z1} · ${z2}`, `${n1} · ${n2}`)} ${E} ${F(z1 * z2, n1 * n2)}`)]
+      ] }); }
+  /* 6 Textaufgabe „davon“ */
+  { const pick = () => { let z1, n1, z2, n2; do { [z1, n1] = prop(2, 5); [z2, n2] = prop(2, 5); } while (gg(z1 * z2, n1 * n2) !== 1); return [z1, n1, z2, n2]; };
+    const [a1, b1, a2, b2] = pick(), [c1, d1, c2, d2] = pick(), n1 = NM(), n2 = NM();
+    T.push({ tz: 2, title: "Pizza und Beet", lead: "Lies genau. Rechne wie in Aufgabe 5: „davon“ heißt mal.",
+      story: `a) ${F(a2, b2)} einer Pizza sind mit Salami belegt. Davon isst ${n1} ${F(a1, b1)}. <b>Welchen Teil der ganzen Pizza isst ${n1}?</b><br>b) Auf ${F(c2, d2)} eines Beetes wachsen Blumen. ${F(c1, d1)} davon pflanzt ${n2}. <b>Welchen Teil des Beetes pflanzt ${n2}?</b>`,
+      items: [
+        { q: TXT(`${F(a1, b1)} · ${F(a2, b2)} =`), a: { ...fr(a1 * a2, b1 * b2), unit: "der Pizza" } },
+        { q: TXT(`${F(c1, d1)} · ${F(c2, d2)} =`), a: { ...fr(c1 * c2, d1 * d2), unit: "des Beetes" } }
+      ],
+      tips: [`„${F(a1, b1)} davon“ heißt: ${M(`${F(a1, b1)} ${X} ${F(a2, b2)}`)}`, "<b>Zähler mal Zähler</b> und <b>Nenner mal Nenner</b>.", `Bei b): ${M(`${F(c1, d1)} ${X} ${F(c2, d2)} ${E} ${F(`${c1} · ${c2}`, `${d1} · ${d2}`)}`)}`],
+      sol: [
+        ["a) „davon“ heißt mal", M(`${F(a1, b1)} ${X} ${F(a2, b2)}`)],
+        ["a) Zähler mal Zähler, Nenner mal Nenner", M(`${F(`${a1} · ${a2}`, `${b1} · ${b2}`)} ${E} ${F(a1 * a2, b1 * b2)}`)],
+        ["b) „davon“ heißt mal", M(`${F(c1, d1)} ${X} ${F(c2, d2)}`)],
+        ["b) Zähler mal Zähler, Nenner mal Nenner", M(`${F(`${c1} · ${c2}`, `${d1} · ${d2}`)} ${E} ${F(c1 * c2, d1 * d2)}`)],
+        ["Antwort", `${n1} isst ${F(a1 * a2, b1 * b2)} der Pizza. ${n2} pflanzt ${F(c1 * c2, d1 * d2)} des Beetes.`]
+      ] }); }
+  /* 7 Kehrwert */
+  { const [z, n] = prop(3, 9, 2), m = R(2, 9);
+    T.push({ tz: 3, title: "Kehrwert", lead: "Gib den Kehrwert an: Zähler und Nenner tauschen.",
+      items: [
+        { q: M(`Kehrwert von ${F(z, n)}:`), a: { t: "frac", n: n, d: z, raw: true } },
+        { q: M(`Kehrwert von ${F(1, m)}:`), a: { t: "frac", n: m, d: 1, raw: true, int: true } }
+      ],
+      tips: ["Beim Kehrwert <b>tauschen Zähler und Nenner</b> die Plätze.", "Der Zähler wird zum Nenner. Der Nenner wird zum Zähler.", `Der Kehrwert von ${F(1, m)} ist ${F(m, 1)}. Du kannst ${m} oben und 1 unten eintragen.`],
+      sol: [["a) Zähler und Nenner tauschen", M(`${F(z, n)} → ${F(n, z)}`)], ["b) Zähler und Nenner tauschen", M(`${F(1, m)} → ${F(m, 1)}`)], ["b) Nenner 1 heißt: ganze Zahl", M(`${F(m, 1)} ${E} ${m}`)]] }); }
+  /* 8 Wie oft passt es hinein? */
+  { const a = R(3, 8); let b; do { b = R(4, 12); } while (b === a); const nm = NM();
+    T.push({ tz: 3, title: "Wie oft passt es hinein?", lead: "Lies genau. Denke an den Kehrwert aus Aufgabe 7.",
+      story: `a) ${nm} füllt 1 l Saft in Gläser. In jedes Glas passt ${F(1, a)} l. <b>Wie viele Gläser kann ${nm} füllen?</b><br>b) Eine Torte wird in Stücke geschnitten. Jedes Stück ist ${F(1, b)} der Torte. <b>Wie viele Stücke gibt es?</b>`,
+      items: [{ q: TXT("Gläser:"), a: { t: "num", v: a, unit: "Gläser" } }, { q: TXT("Stücke:"), a: { t: "num", v: b, unit: "Stücke" } }],
+      tips: ["Wie oft passt ein Bruch in 1 Ganzes? Das ist sein <b>Kehrwert</b>.", `Der Kehrwert von ${F(1, a)} ist ${F(a, 1)}, also ${a}.`, `Der Kehrwert von ${F(1, b)} ist ${F(b, 1)}, also ${b}.`],
+      sol: [[`a) Kehrwert von 1/${a}`, M(`${F(1, a)} → ${F(a, 1)} ${E} ${a}`)], [`b) Kehrwert von 1/${b}`, M(`${F(1, b)} → ${F(b, 1)} ${E} ${b}`)], ["Antwort", `${nm} füllt ${a} Gläser. Es gibt ${b} Tortenstücke.`]] }); }
+  /* 9 Dividieren */
+  { let z, n, m; do { [z, n] = prop(3, 7); m = R(2, 6); } while (gg(z * m, n) !== 1 || m === n);
+    let k, w, d; do { k = R(2, 3); [w, d] = prop(3, 9); } while (k * w >= d);
+    const zz = k * w;
+    T.push({ tz: 4, title: "Dividieren", lead: "Rechne mal den Kehrwert. Kürze, wenn es geht.",
+      items: [
+        { q: M(`${F(z, n)} ${D} ${F(1, m)} ${E}`), a: fr(z * m, n) },
+        { q: M(`${F(zz, d)} ${D} ${k} ${E}`), a: fr(w, d) }
+      ],
+      tips: ["Teilen heißt: <b>mal den Kehrwert</b> rechnen.", `${M(`${F(z, n)} ${D} ${F(1, m)} ${E} ${F(z, n)} ${X} ${F(m, 1)}`)} &nbsp; und &nbsp; ${M(`${F(zz, d)} ${D} ${k} ${E} ${F(zz, d)} ${X} ${F(1, k)}`)}`, `Bei b) kommt ${F(zz, d * k)} heraus. Kürze durch ${k}!`],
+      sol: [
+        [`a) mal den Kehrwert von 1/${m}`, M(`${F(z, n)} ${D} ${F(1, m)} ${E} ${F(z, n)} ${X} ${F(m, 1)}`)],
+        ["a) Zähler mal Zähler, Nenner mal Nenner", M(`${F(`${z} · ${m}`, `${n} · 1`)} ${E} ${F(z * m, n)}`)],
+        [`b) mal den Kehrwert von ${k}`, M(`${F(zz, d)} ${D} ${k} ${E} ${F(zz, d)} ${X} ${F(1, k)}`)],
+        ["b) Zähler mal Zähler, Nenner mal Nenner", M(`${F(`${zz} · 1`, `${d} · ${k}`)} ${E} ${F(zz, d * k)}`)],
+        ...kz("b) ", zz, d * k)
+      ] }); }
+  /* 10 Textaufgabe Dividieren */
+  { const L = R(2, 5), m = R(2, 4); let k, w, d; do { k = R(2, 4); [w, d] = prop(3, 6); } while (k * w >= d * 2 || k * w > 9); const zz = k * w, nm = NM();
+    T.push({ tz: 4, title: "Saft und Band", lead: "Lies genau. Rechne wie in Aufgabe 9: mal den Kehrwert.",
+      story: `a) ${L} Liter Saft werden in Flaschen gefüllt. In jede Flasche passt ${F(1, m)} l. <b>Wie viele Flaschen werden voll?</b><br>b) ${nm} hat ein Band, das ${F(zz, d)} m lang ist. Es wird in ${k} gleich lange Stücke geschnitten. <b>Wie lang ist ein Stück?</b>`,
+      items: [
+        { q: TXT(`${L} : ${F(1, m)} =`), a: { t: "num", v: L * m, unit: "Flaschen" } },
+        { q: TXT(`${F(zz, d)} : ${k} =`), a: { ...fr(w, d), unit: "m" } }
+      ],
+      tips: ["Beide Aufgaben sind <b>Divisionen</b>. Teilen heißt: mal den Kehrwert.", `Bei a): ${M(`${L} ${D} ${F(1, m)} ${E} ${L} ${X} ${m}`)}`, `Bei b): ${M(`${F(zz, d)} ${D} ${k} ${E} ${F(zz, d)} ${X} ${F(1, k)} ${E} ${F(zz, d * k)}`)} Jetzt durch ${k} kürzen!`],
+      sol: [
+        [`a) Wie oft passt 1/${m} in ${L}?`, M(`${L} ${D} ${F(1, m)}`)],
+        ["a) mal den Kehrwert", M(`${L} ${X} ${F(m, 1)} ${E} ${L} ${X} ${m} ${E} ${L * m}`)],
+        [`b) in ${k} Teile teilen`, M(`${F(zz, d)} ${D} ${k}`)],
+        [`b) mal den Kehrwert von ${k}`, M(`${F(zz, d)} ${X} ${F(1, k)} ${E} ${F(`${zz} · 1`, `${d} · ${k}`)} ${E} ${F(zz, d * k)}`)],
+        ...kz("b) ", zz, d * k),
+        ["Antwort", `${L * m} Flaschen werden voll. Ein Stück ist ${FX(w, d)} m lang.`]
+      ] }); }
+  /* 11 Wiederholung: Kürzen und Erweitern */
+  { let z, n, k; do { [z, n] = prop(2, 5); k = R(2, 4); } while (n * k > 20);
+    let z2, n2, e; do { [z2, n2] = prop(2, 5); e = R(2, 4); } while ((z2 === z && n2 === n) || n2 * e > 20);
+    T.push({ tz: 5, title: "Kürzen und Erweitern", lead: "Kürze so weit wie möglich. Erweitere auf den angegebenen Nenner.",
+      items: [
+        { q: M(`${F(z * k, n * k)} ${E}`), a: fr(z * k, n * k), cap: "Kürze so weit wie möglich." },
+        { q: M(`${F(z2, n2)} ${E}`), a: { t: "frac", n: z2 * e, d: n2 * e, raw: true, ext: true }, cap: `Erweitere auf den Nenner ${n2 * e}.` }
+      ],
+      tips: ["<b>Kürzen:</b> Zähler und Nenner durch dieselbe Zahl teilen. <b>Erweitern:</b> Zähler und Nenner mit derselben Zahl malnehmen.", `Bei a): Durch welche Zahl kannst du ${z * k} und ${n * k} teilen? Probiere ${k}.`, `Bei b): ${n2} · ${e} = ${n2 * e}. Also auch den Zähler mal ${e}.`],
+      sol: [
+        [`a) Zähler und Nenner durch ${k} teilen`, M(`${F(z * k, n * k)} ${E} ${F(z, n)}`)],
+        [`b) ${n2} mal ${e} ergibt ${n2 * e}`, M(`${F(z2, n2)} ${E} ${F(`${z2} · ${e}`, `${n2} · ${e}`)} ${E} ${F(z2 * e, n2 * e)}`)]
+      ] }); }
+  /* 12 Fehler finden */
+  { let k, z, n; do { [z, n] = prop(3, 7); k = R(2, 4); } while (gg(k * z, n) !== 1);
+    let a1, b1, m; do { [a1, b1] = prop(2, 6); m = R(2, 4); } while (a1 * m === b1);
+    const n1 = NM(), n2 = NM();
+    T.push({ tz: 5, title: "Fehler finden", lead: "In jeder Rechnung steckt ein Fehler. Finde ihn und rechne richtig. Kürze, wenn es geht.",
+      story: `a) ${n1} rechnet: ${M(`${k} ${X} ${F(z, n)} ${E} ${F(k * z, k * n)}`)}<br>b) ${n2} rechnet: ${M(`${F(a1, b1)} ${D} ${F(1, m)} ${E} ${F(b1, a1)} ${X} ${F(1, m)}`)}`,
+      items: [
+        { q: TXT(`Richtig: ${k} · ${F(z, n)} =`), a: fr(k * z, n) },
+        { q: TXT(`Richtig: ${F(a1, b1)} : ${F(1, m)} =`), a: fr(a1 * m, b1) }
+      ],
+      tips: [`Bei a): Bei Zahl mal Bruch wird <b>nur der Zähler</b> mal genommen. Der Nenner bleibt ${n}.`, `Bei b): Man nimmt den Kehrwert vom <b>zweiten Bruch</b> (hinter dem :). Der erste Bruch bleibt.`, `${M(`${F(a1, b1)} ${D} ${F(1, m)} ${E} ${F(a1, b1)} ${X} ${F(m, 1)}`)}`],
+      sol: [
+        [`a) Fehler: ${n1} hat auch den Nenner mal ${k} genommen`, M(`${k} ${X} ${F(z, n)} ${E} ${F(`${k} · ${z}`, n)} ${E} ${F(k * z, n)}`)],
+        [`b) Fehler: ${n2} hat den Kehrwert vom ersten Bruch genommen`, M(`${F(a1, b1)} ${D} ${F(1, m)} ${E} ${F(a1, b1)} ${X} ${F(m, 1)} ${E} ${F(a1 * m, b1)}`)],
+        ...kz("b) ", a1 * m, b1)
+      ] }); }
+  return T;
+}
+let TASKS = makeTasks();
+// Notenschlüssel Jahrgang 7: Mittelwert aus Grundkurs und Erweiterungskurs (Klausuren Mathematik)
+const BANDS = [
+  { n: 1, g: "sehr gut", min: 85 },
+  { n: 2, g: "gut", min: 69 },
+  { n: 3, g: "befriedigend", min: 53 },
+  { n: 4, g: "ausreichend", min: 37.5 },
+  { n: 5, g: "mangelhaft", min: 19 },
+  { n: 6, g: "ungenügend", min: 0 }
+];
+const PER_ITEM = 2;
+// Merkregeln zu den Teilzielen (gleiche Reihenfolge wie TZ)
+const RULES = [
+  "Zahl mal Bruch: Nur den Zähler mit der Zahl malnehmen. Der Nenner bleibt gleich. Danach kürzen.",
+  "Bruchteil einer Größe: Erst durch den Nenner teilen, dann mal den Zähler rechnen.",
+  "Bruch mal Bruch: Zähler mal Zähler und Nenner mal Nenner. Danach kürzen.",
+  "Kehrwert: Zähler und Nenner tauschen. Eine Zahl erst als Bruch schreiben, zum Beispiel 7 = 7/1.",
+  "Dividieren: Durch einen Bruch teilen heißt mal den Kehrwert rechnen. Danach kürzen.",
+  "Kürzen: Zähler und Nenner durch dieselbe Zahl teilen. Erweitern: Zähler und Nenner mit derselben Zahl malnehmen. Fehler finden: Rechne Schritt für Schritt nach und prüfe jede Merkregel."
+];
+const NEXT_HINT = /Mindest/.test(document.title) ? "Probiere jetzt den Gelingensnachweis im Regelstandard." : "Probiere zur Übung noch Aufgaben aus dem Expertenstandard.";
+const newSt = () => TASKS.map(() => ({ tips: 0, tries: 0, solShown: false, solved: false, vals: {}, pts: null, first: null, pend: {}, kzTry: {}, cap: 2 }));
+const S = { cur: -1, name: "", st: newSt(), end: 0, timerId: null, timeUp: false };
+const stage = document.getElementById("stage"), prog = document.getElementById("progress"), ctr = document.getElementById("controls");
+const prevB = document.getElementById("prev"), nextB = document.getElementById("next");
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const num = (s) => { s = String(s || "").trim().replace(",", "."); return s === "" || isNaN(+s) ? null : +s; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const maxOf = (i) => TASKS[i].items.length * PER_ITEM;
+const ptsOf = (i) => (S.st[i].pts ? sum(S.st[i].pts) : 0);
+const MAX = TASKS.reduce((s, t) => s + t.items.length * PER_ITEM, 0);
+const fmtPct = (p) => String(Math.round(p * 10) / 10).replace(".", ",");
+
+function startTimer() {
+  S.end = Date.now() + 15 * 60 * 1000;
+  document.getElementById("timer").hidden = false;
+  const tick = () => {
+    const left = Math.max(0, S.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+    document.getElementById("clock").textContent = `${m}:${String(s).padStart(2, "0")}`;
+    document.getElementById("timer").classList.toggle("low", left < 3 * 60000);
+    if (left === 0 && !S.timeUp) { S.timeUp = true; clearInterval(S.timerId); if (S.cur >= 0 && S.cur < TASKS.length) render(); }
+  };
+  tick(); S.timerId = setInterval(tick, 1000);
+}
+
+function renderStart() {
+  prog.hidden = true; ctr.hidden = true;
+  stage.innerHTML = `
+    <p class="eyebrow">Selbstständige Überprüfung · ca. 15 Minuten</p>
+    <h2>Kannst du Brüche multiplizieren und dividieren?</h2>
+    <p class="lead">Hier prüfst du selbst, ob du die Teilziele von Paket 7.2 schon sicher kannst. Es gibt ${TASKS.length} Aufgaben und insgesamt <b>${MAX} Punkte</b>.</p>
+    <ol class="rules">
+      <li>Lege dein <b>Heft</b> und einen <b>Stift</b> bereit. Rechne jede Aufgabe zuerst im Heft.</li>
+      <li>Trage dein Ergebnis in die Kästchen ein. <span style="color:var(--zaehler);font-weight:700">Zähler oben</span>, <span style="color:var(--nenner);font-weight:700">Nenner unten</span>. Kürze immer vollständig.</li>
+      <li>Drücke <b>„Prüfen“</b>. <b>Gezählt wird nur dein erstes Prüfen.</b> Jede Teilaufgabe gibt bis zu 2 Punkte:
+        richtig = 2 Punkte, Ergebnis stimmt, aber noch nicht vollständig gekürzt = 1 Punkt, falsch = 0 Punkte.</li>
+      <li>Danach darfst du weiter üben: nochmal rechnen, <b>Tipps</b> ansehen, Lösung ansehen. Ein Tipp <b>vor</b> dem ersten Prüfen kostet Punkte (dann höchstens 1 Punkt pro Teilaufgabe).</li>
+      <li>🎲 <b>Jedes Mal neue Aufgaben:</b> Bei jedem Start bekommst du andere Zahlen und Namen. Du kannst den Gelingensnachweis also so oft machen, wie du willst, und dich immer wieder überprüfen.</li>
+      <li>Am Ende siehst du deine Punkte, eine <b>ungefähre Note</b> und ob du <b>bestanden</b> hättest (ab Note 4). Du siehst auch, was richtig und was falsch war. <b>Zeige die Auswertung deiner Lehrkraft.</b></li>
+    </ol>
+    <div class="legend">
+      <span style="--c:var(--good)">volle Punkte</span>
+      <span style="--c:var(--fill)">Teilpunkte</span>
+      <span style="--c:var(--bad-bg);--b:var(--bad)">0 Punkte</span>
+    </div>
+    <label class="name">Dein Name <input id="nm" autocomplete="off" placeholder="Vorname" value="${esc(S.name)}"></label>
+    <button class="btn go" id="go" type="button">Los geht's (die Zeit läuft)</button>`;
+  document.getElementById("go").onclick = () => { S.name = document.getElementById("nm").value.trim(); startTimer(); go(0); };
+}
+
+function ansHTML(a, key, v) {
+  const val = (k) => esc(v[key + k] ?? "");
+  if (a.t === "num") return `<input class="box wide" inputmode="decimal" data-k="${key}v" value="${val("v")}" aria-label="Ergebnis"> <span class="unit">${a.unit || ""}</span>`;
+  return `<span class="ans"><input class="box n" inputmode="numeric" data-k="${key}n" value="${val("n")}" aria-label="Zähler"><span class="barline"></span><input class="box d" inputmode="numeric" data-k="${key}d" value="${val("d")}" aria-label="Nenner"></span>${a.unit ? ` <span class="unit">${a.unit}</span>` : ""}${a.after ? ` <span class="math">${a.after}</span>` : ""}`;
+}
+
+function dotClass(i) {
+  const st = S.st[i];
+  if (st.pts === null) return st.solShown ? "sol" : "";
+  const p = ptsOf(i);
+  return p === maxOf(i) ? "ok1" : p > 0 ? "help" : "sol";
+}
+
+function renderProgress() {
+  prog.hidden = false;
+  prog.innerHTML = TASKS.map((t, i) => `<button type="button" data-i="${i}" class="${dotClass(i)}" ${i === S.cur ? 'aria-current="step"' : ""} aria-label="Aufgabe ${i + 1}">${i + 1}</button>`).join("")
+    + `<button type="button" data-i="${TASKS.length}" ${S.cur === TASKS.length ? 'aria-current="step"' : ""} aria-label="Auswertung" style="width:auto;padding:0 10px;border-radius:16px">Auswertung</button>`;
+  prog.querySelectorAll("button").forEach((b) => b.onclick = () => go(+b.dataset.i));
+}
+
+function render() {
+  if (S.cur === TASKS.length) return renderEnd();
+  const t = TASKS[S.cur], st = S.st[S.cur], locked = st.solved || st.solShown;
+  renderProgress(); ctr.hidden = false;
+  prevB.disabled = S.cur === 0;
+  nextB.textContent = S.cur === TASKS.length - 1 ? "Zur Auswertung" : "Weiter";
+  const letters = "abc";
+  stage.innerHTML = `
+    ${S.timeUp ? `<div class="timeup">⏰ Die 15 Minuten sind um. Mach diese Aufgabe fertig und geh dann zur Auswertung.</div>` : ""}
+    <p class="eyebrow">Aufgabe ${S.cur + 1} von ${TASKS.length} · ${TZ[t.tz].rep ? "Wiederholung" : "Teilziel " + (t.tz + 1)} · ${maxOf(S.cur)} Punkte</p>
+    <h2>${t.title}</h2>
+    <p class="lead">${t.lead}</p>
+    ${t.story ? `<div class="story">${t.story}</div>` : ""}
+    <div class="items">
+      ${itemsHTML(t, st)}
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="chk" type="button" ${locked ? "disabled" : ""}>${st.pts === null ? "Prüfen" : "Nochmal prüfen"}</button>
+      <button class="link" id="tip" type="button" ${locked || st.tips >= t.tips.length ? "disabled" : ""}>${st.tips >= t.tips.length ? "Alle Tipps angezeigt" : `Tipp ${st.tips + 1} anzeigen`}</button>
+      ${!locked && (st.tips >= t.tips.length || st.tries >= 2) ? `<button class="link" id="showsol" type="button">Lösung ansehen</button>` : ""}
+    </div>
+    ${st.pts === null && !locked ? `<p class="cap">Gezählt wird dein erstes Prüfen.${st.tips > 0 ? " Du hast schon einen Tipp genommen: höchstens 1 Punkt pro Teilaufgabe." : ""}</p>` : ""}
+    <div id="fb">${st.pts !== null && !locked ? `<div class="fb pts">Deine Punkte für diese Aufgabe: <b>${ptsOf(S.cur)} von ${maxOf(S.cur)}</b>. Jetzt kannst du in Ruhe weiter üben.</div>` : ""}</div>
+    <div class="tips">${t.tips.slice(0, st.tips).map((h, k) => `<div class="hint">💡 <b>Tipp ${k + 1}:</b> ${h}</div>`).join("")}</div>
+    ${st.solShown ? solHTML(t) : ""}`;
+  stage.querySelectorAll("input").forEach((inp) => {
+    if (locked) inp.disabled = true;
+    inp.oninput = () => { st.vals[inp.dataset.k] = inp.value; };
+    inp.onkeydown = (e) => { if (e.key === "Enter") check(); };
+  });
+  stage.querySelectorAll(".item.kz.done input").forEach((inp) => { inp.disabled = true; });
+  if (locked) { if (st.solved) { markItems(true); const ko = {}; Object.keys(st.pend).forEach((j) => { ko[j] = "ok"; }); markKz(ko); } showDone(); }
+  document.getElementById("chk").onclick = check;
+  document.getElementById("tip").onclick = () => { st.tips++; render(); const h = stage.querySelectorAll(".hint"); h[h.length - 1]?.classList.add("pop"); };
+  const ss = document.getElementById("showsol");
+  if (ss) ss.onclick = () => {
+    if (st.pts === null) { st.pts = t.items.map(() => 0); st.first = t.items.map(() => null); }
+    st.solShown = true; render();
+  };
+  if (!locked) stage.querySelector("input")?.focus({ preventScroll: true });
+}
+
+// Teilantworten mit cont:true stehen in derselben Zeile wie die vorige (z. B. erst ungekürzt, dann gekürzt)
+function rowsOf(t) {
+  const rows = [];
+  t.items.forEach((it, j) => { if (it.cont && rows.length) rows[rows.length - 1].push(j); else rows.push([j]); });
+  return rows;
+}
+function itemsHTML(t, st) {
+  const rows = rowsOf(t), letters = "abc";
+  return rows.map((r, ri) => `<div class="item${r.some((j) => t.items[j].cap) ? " hascap" : ""}" id="row${ri}">${rows.length > 1 ? `<span class="lbl">${letters[ri]})</span>` : ""}${r.map((j, k) => {
+    const it = t.items[j];
+    return (k ? ` <span class="math"><span class="op">${it.sep || "="}</span></span> ` : `${it.q} `)
+      + `<span class="aw" id="it${j}">${ansHTML(it.a, "i" + j, st.vals)}${it.cap ? `<span class="awcap">${it.cap}</span>` : ""}</span>`;
+  }).join("")}</div>${r.filter((j) => st.pend[j]).map((j) => kzHTML(t, st, j)).join("")}`).join("");
+}
+// Kürz-Zeile: das eigene, noch nicht vollständig gekürzte Ergebnis wird übernommen und weiter gekürzt
+// Es können mehrere Kürz-Zeilen nacheinander entstehen, bis vollständig gekürzt ist.
+function kzHTML(t, st, j) {
+  const steps = st.pend[j], u = t.items[j].a.unit, last = steps.length - 1;
+  return steps.map((pv, s) => `<div class="item kz${s < last ? " done" : ""}" id="kzrow${j}_${s}"><span class="kzt">✂️ Kürze weiter:</span> <span class="math">${F(pv.n, pv.d)} <span class="op">=</span></span> <span class="aw" id="kw${j}_${s}">${ansHTML({ t: "frac", unit: u }, `k${j}_${s}`, st.vals)}</span></div>`).join("");
+}
+
+function solHTML(t) {
+  return `<div class="sol"><h3>So geht's, Schritt für Schritt</h3><ol class="steps">${t.sol.map((s, k) => `<li style="--k:${k}"><span class="num">${k + 1}</span><span class="txt">${s[0]}</span>${s[1].startsWith("<span class=\"math") ? s[1] : `<span>${s[1]}</span>`}</li>`).join("")}</ol></div>`;
+}
+
+function judge(a, v, key) {
+  if (a.t === "num") { const x = num(v[key + "v"]); return x === null ? "empty" : Math.abs(x - a.v) < 1e-9 ? "ok" : "wrong"; }
+  const n = num(v[key + "n"]); let d = num(v[key + "d"]);
+  if (a.int && n !== null && d === null) d = 1;
+  if (n === null || d === null) return "empty";
+  if (d === 0 || !Number.isInteger(n) || !Number.isInteger(d)) return "wrong";
+  if (n * a.d !== d * a.n) return "wrong";
+  if (a.raw) return n === a.n && d === a.d ? "ok" : "notraw";
+  return gcd(n, d) === 1 ? "ok" : "kuerzen";
+}
+
+function fmtAns(a, v, key) {
+  if (a.t === "num") { const x = String(v[key + "v"] ?? "").trim(); return x === "" ? "–" : `${esc(x)} ${a.unit || ""}`; }
+  const n = String(v[key + "n"] ?? "").trim(), d = String(v[key + "d"] ?? "").trim();
+  if (n === "" && d === "") return "–";
+  return (d === "" ? esc(n) : F(esc(n), esc(d))) + (a.unit ? " " + a.unit : "");
+}
+function fmtSol(a) {
+  if (a.t === "num") return `${String(a.v).replace(".", ",")} ${a.unit || ""}`;
+  if (a.int && !a.raw) return String(a.n / a.d);
+  return F(a.n, a.d) + (a.int ? ` = ${a.n / a.d}` : "") + (a.unit ? " " + a.unit : "");
+}
+
+function markItems(allOk, res) {
+  const t = TASKS[S.cur];
+  t.items.forEach((it, j) => {
+    const el = document.getElementById("it" + j);
+    el.classList.remove("ok", "no");
+    if (allOk || res[j] === "ok") el.classList.add("ok"); else if (res[j] !== "empty") el.classList.add("no");
+  });
+  rowsOf(t).forEach((r, ri) => {
+    const row = document.getElementById("row" + ri);
+    row.classList.remove("ok", "no");
+    if (allOk || r.every((j) => res[j] === "ok")) row.classList.add("ok");
+    else if (r.some((j) => res[j] !== "ok" && res[j] !== "empty")) row.classList.add("no");
+  });
+}
+
+function showDone() {
+  const st = S.st[S.cur], p = ptsOf(S.cur), m = maxOf(S.cur);
+  let txt;
+  if (st.solved && p === m) txt = `Super! Alles richtig. 🎉 <b>${p} von ${m} Punkten.</b>`;
+  else if (st.solved) txt = `Richtig! Jetzt hast du es geschafft. 👍 Beim ersten Prüfen gab es <b>${p} von ${m} Punkten</b>.`;
+  else txt = `Schau dir die Lösung genau an und schreibe sie ins Heft. Punkte: <b>${p} von ${m}</b>.`;
+  document.getElementById("fb").innerHTML = `<div class="fb ${st.solved ? "ok" : "no"} pop">${txt}</div>`;
+}
+
+function markKz(kres) {
+  const st = S.st[S.cur];
+  Object.keys(kres).forEach((j) => {
+    const s = st.pend[j].length - 1;
+    const el = document.getElementById(`kw${j}_${s}`), row = document.getElementById(`kzrow${j}_${s}`);
+    if (!el) return;
+    el.classList.remove("ok", "no"); row.classList.remove("ok", "no");
+    if (kres[j] === "ok") { el.classList.add("ok"); row.classList.add("ok"); } else if (kres[j] !== "empty") { el.classList.add("no"); row.classList.add("no"); }
+  });
+}
+
+function check() {
+  const t = TASKS[S.cur], st = S.st[S.cur];
+  const res = t.items.map((it, j) => judge(it.a, st.vals, "i" + j));
+  // Kürz-Zeilen, die schon vor diesem Prüfen da waren
+  const kres = {}, kkey = (j) => `k${j}_${st.pend[j].length - 1}`;
+  Object.keys(st.pend).forEach((j) => { if (res[j] !== "ok") kres[j] = judge(t.items[j].a, st.vals, kkey(j)); });
+  if (res.some((r) => r === "empty") || Object.values(kres).some((r) => r === "empty")) {
+    markItems(false, res); markKz(kres);
+    document.getElementById("fb").innerHTML = `<div class="fb no pop">Fülle zuerst alle Kästchen aus.</div>`; return;
+  }
+  st.tries++;
+  let first = false, newKz = false;
+  if (st.pts === null) {
+    first = true;
+    st.cap = st.tips > 0 ? 1 : 2;
+    st.pts = res.map((r) => (r === "ok" ? st.cap : r === "kuerzen" || r === "notraw" ? 1 : 0));
+    st.first = t.items.map((it, j) => ({ txt: fmtAns(it.a, st.vals, "i" + j), r: res[j] }));
+  }
+  // Richtiges, aber nicht vollständig gekürztes Ergebnis: in eine neue Zeile übernehmen
+  let moreKz = false;
+  t.items.forEach((it, j) => {
+    if (res[j] === "kuerzen" && !st.pend[j]) {
+      st.pend[j] = [{ n: num(st.vals["i" + j + "n"]), d: num(st.vals["i" + j + "d"]) ?? 1 }];
+      newKz = true;
+    }
+  });
+  // Kürz-Zeilen auswerten: noch nicht fertig gekürzt → nächste Zeile; falsch gekürzt → keine volle Punktzahl mehr
+  Object.keys(kres).forEach((j) => {
+    const fromFirst = st.first[j] && st.first[j].r === "kuerzen";
+    if (kres[j] === "wrong") st.kzTry[j] = "bad";
+    if (kres[j] === "kuerzen") {
+      const k = kkey(j);
+      st.pend[j].push({ n: num(st.vals[k + "n"]), d: num(st.vals[k + "d"]) });
+      moreKz = true;
+    }
+    if (kres[j] === "ok" && fromFirst && st.kzTry[j] !== "bad") st.pts[j] = st.cap;
+  });
+  const eff = res.map((r, j) => (r === "ok" || kres[j] === "ok" ? "ok" : r));
+  if (eff.every((r) => r === "ok")) { st.solved = true; render(); return; }
+  render();
+  markItems(false, eff); markKz(kres);
+  let msg;
+  const rawStep = t.items.some((it, j) => res[j] === "notraw" && it.a.step);
+  if (newKz) msg = "Dein Ergebnis stimmt! ✂️ <b>Hier kannst du aber noch weiter kürzen.</b> Dein Ergebnis steht in der neuen Zeile darunter. Kürze dort weiter.";
+  else if (moreKz) msg = "Gut, schon weiter gekürzt! ✂️ <b>Das kannst du aber noch weiter kürzen.</b> Dein Ergebnis steht in der nächsten Zeile. Kürze dort weiter, bis es nicht mehr geht.";
+  else if (Object.values(kres).includes("wrong")) msg = "Beim Kürzen ist etwas schiefgegangen. Teile <b>Zähler und Nenner durch dieselbe Zahl</b>.";
+  else if (res.includes("kuerzen")) msg = "Fast! Dein Ergebnis stimmt. <b>Hier kannst du aber noch weiter kürzen.</b> Kürze so lange, bis es nicht mehr geht.";
+  else if (rawStep) msg = "Der Wert stimmt. Im <b>ersten Kästchen</b> soll aber das Ergebnis <b>noch ohne Kürzen</b> stehen. Gekürzt wird erst im zweiten Kästchen.";
+  else if (t.items.some((it, j) => res[j] === "notraw" && it.a.ext)) msg = "Der Wert stimmt, aber du sollst genau auf den <b>angegebenen Nenner</b> erweitern. Nimm Zähler und Nenner mit derselben Zahl mal.";
+  else if (res.includes("notraw")) msg = "Der Wert stimmt, aber beim Kehrwert sollst du nur <b>Zähler und Nenner tauschen</b>.";
+  else msg = "Die orange markierten Ergebnisse stimmen noch nicht. Rechne im Heft nach oder hol dir einen Tipp.";
+  const p = ptsOf(S.cur), m = maxOf(S.cur);
+  const extra = newKz || moreKz ? `<br>Wenn du richtig bis zum Ende kürzt, bekommst du die volle Punktzahl.`
+    : first ? `<br><b>Punkte: ${p} von ${m}.</b> Du kannst jetzt weiter üben, die Punkte bleiben so.` : `<br>Deine Punkte: ${p} von ${m}.`;
+  document.getElementById("fb").innerHTML = `<div class="fb no pop">${msg}${extra}</div>`;
+}
+
+function bandOf(pct) { return BANDS.find((b) => pct >= b.min - 1e-9); }
+
+function renderEnd() {
+  renderProgress(); ctr.hidden = false; prevB.disabled = false; nextB.textContent = "Nochmal von vorn";
+  clearInterval(S.timerId);
+  const got = TASKS.reduce((s, t, i) => s + ptsOf(i), 0);
+  const pct = got / MAX * 100, band = bandOf(pct), passed = band.n <= 4;
+  const verdict = {
+    1: "Sehr gut! Du kannst das Thema sicher. 🎉",
+    2: "Gut! Du kannst fast alles. Schau dir deine Fehler unten noch einmal an.",
+    3: "Befriedigend. Das Wichtigste sitzt. Mit etwas Übung wirst du noch besser.",
+    4: "Ausreichend: knapp bestanden. Arbeite die markierten Teilziele noch einmal durch.",
+    5: "Noch nicht bestanden. Wiederhole die markierten Teilziele und versuche es danach noch einmal.",
+    6: "Noch nicht bestanden. Wiederhole die Inputs und Arbeitsblätter unten und versuche es danach noch einmal."
+  }[band.n];
+  // Notenschlüssel in Punkten
+  const rows = BANDS.map((b, k) => {
+    const lo = Math.ceil(b.min / 100 * MAX - 1e-9);
+    const hi = k === 0 ? MAX : Math.ceil(BANDS[k - 1].min / 100 * MAX - 1e-9) - 1;
+    return { b, lo, hi };
+  });
+  // Teilziele
+  const perTZ = TZ.map((z, k) => {
+    const idx = TASKS.map((t, i) => (t.tz === k ? i : -1)).filter((i) => i >= 0);
+    const g = sum(idx.map(ptsOf)), m = sum(idx.map(maxOf));
+    const open = idx.every((i) => S.st[i].pts === null);
+    const q = g / m;
+    const level = open ? "open" : q >= 0.85 ? "ok1" : q >= 0.5 ? "help" : "sol";
+    return { z, idx, g, m, level };
+  });
+  const label = { ok1: "Kann ich sicher", help: "Fast sicher", sol: "Muss ich noch üben", open: "Nicht bearbeitet" };
+  const todo = perTZ.filter((p) => p.level !== "ok1");
+  const letters = "abc";
+  const nrOf = (i, j) => { const rows = rowsOf(TASKS[i]); const ri = rows.findIndex((r) => r.includes(j)); return `${i + 1}${rows.length > 1 ? letters[ri] : ""}`; };
+  // Rückmeldung pro Teilziel: was üben, mit Merkregel und Material
+  const fbCards = todo.map((p, k) => {
+    const wrong = [...new Set(p.idx.flatMap((i) => TASKS[i].items.map((it, j) => (S.st[i].pts && S.st[i].pts[j] < PER_ITEM) || !S.st[i].pts ? nrOf(i, j) : null).filter(Boolean)))];
+    const rule = RULES[TZ.indexOf(p.z)] || "";
+    return `<div class="tzcard ${p.level}" style="--k:${k}">
+      <div class="tzhead"><span class="pill ${p.level}">${label[p.level]}</span><span class="tzpts">${p.g}/${p.m} Punkte</span></div>
+      <b>${p.z.name}</b>
+      ${wrong.length ? `<div class="cap">Noch nicht richtig: Aufgabe ${wrong.join(", ")}</div>` : ""}
+      <div class="tzrule">📌 ${rule}</div>
+      ${p.z.rep ? `<div class="tzdo">👉 Übe Kürzen und Erweitern im <b>${p.z.ab}</b>. Schau dir bei Fehlern die Merkregeln der anderen Teilziele noch einmal an.</div>` : `<div class="tzdo">👉 Schau dir den <b>${p.z.input}</b> an (zuerst die Animation über den QR-Code) und übe danach im <b>${p.z.ab}</b>.</div>`}
+    </div>`;
+  }).join("");
+  const kuerzFehler = TASKS.reduce((s, t, i) => s + (S.st[i].first || []).filter((f, j) => f && (f.r === "kuerzen" || (f.r === "notraw" && t.items[j].a.step))).length, 0);
+  const strong = perTZ.filter((p) => p.level === "ok1");
+  const ov = TASKS.map((t, i) => { const rows = rowsOf(t); return t.items.map((it, j) => {
+    const ri = rows.findIndex((r) => r.includes(j));
+    const st = S.st[i], f = st.first ? st.first[j] : null, p = st.pts ? st.pts[j] : 0;
+    const sym = !st.pts ? "–" : p === PER_ITEM ? "✔" : p > 0 ? "◐" : "✘";
+    const cls = !st.pts ? "open" : p === PER_ITEM ? "ok1" : p > 0 ? "help" : "sol";
+    const note = !f ? (st.solShown ? "Lösung angesehen" : "nicht bearbeitet") : f.r === "kuerzen" ? (p === PER_ITEM ? "in der Kürz-Zeile richtig weitergekürzt" : "nicht vollständig gekürzt") : f.r === "notraw" ? (it.a.step ? "schon gekürzt" : it.a.ext ? "falscher Nenner" : "nicht getauscht") : st.tips && p === 1 && f.r === "ok" ? "mit Tipp" : "";
+    const aufg = it.cont ? `<span class="cap">↳ ${it.cap || "gekürzt"}</span>`
+      : (t.story ? t.title : it.q.replace(/<span class="op">=<\/span>\s*<\/span>$/, "</span>")) + (it.cap ? ` <div class="cap">${it.cap}</div>` : "");
+    return `<tr class="${cls}"><td class="nr">${i + 1}${rows.length > 1 ? letters[ri] : ""}</td><td class="aufg">${aufg}</td><td>${f ? f.txt : "–"}${note ? `<div class="cap">${note}</div>` : ""}</td><td>${fmtSol(it.a)}</td><td class="pt"><span class="sym ${cls}">${sym}</span> ${p}/${PER_ITEM}</td></tr>`;
+  }).join(""); }).join("");
+  const usedMin = S.end ? Math.min(15, Math.round((15 * 60000 - Math.max(0, S.end - Date.now())) / 60000)) : 0;
+  stage.innerHTML = `
+    <p class="eyebrow">Auswertung${S.name ? " von " + esc(S.name) : ""}</p>
+    <div class="grade ${passed ? "pass" : "fail"} pop">
+      <div class="gl"><span class="big">${got} / ${MAX}</span><span class="cap">Punkte · ${fmtPct(pct)} %</span></div>
+      <div class="gr"><span class="note">${band.g} (${band.n})</span><span class="pf">${passed ? "✔ Bestanden" : "✘ Noch nicht bestanden"}</span></div>
+    </div>
+    <h2 style="margin-top:14px">${verdict}</h2>
+    <span class="meter"><i id="mtr"></i></span>
+    <p class="cap">Ungefähre Note nach dem Notenschlüssel für Klassenarbeiten in Klasse 7. Bestanden ist ab Note 4 (ausreichend).</p>
+
+    <h3 class="sub">${todo.length ? "Das solltest du dir noch einmal anschauen" : "Alle Teilziele sicher!"}</h3>
+    ${todo.length ? `<div class="tzcards">${fbCards}</div>` : `<div class="todo"><b>Super!</b> Du kannst alle Teilziele sicher. ${NEXT_HINT}</div>`}
+    ${kuerzFehler ? `<div class="todo">✂️ <b>Tipp zum Kürzen:</b> Bei ${kuerzFehler} ${kuerzFehler === 1 ? "Teilaufgabe" : "Teilaufgaben"} hat das Kürzen nicht gepasst. Teile Zähler und Nenner durch dieselbe Zahl. Probiere 2, 3, 5 … so lange, bis es nicht mehr geht.</div>` : ""}
+    ${strong.length && todo.length ? `<div class="strong"><b>Das kannst du schon sicher:</b><ul>${strong.map((p) => `<li>✔ ${p.z.name}</li>`).join("")}</ul></div>` : ""}
+
+    <h3 class="sub">Deine Aufgaben im Überblick</h3>
+    <div class="tw"><table class="res ov">
+      <thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig ist</th><th>Punkte</th></tr></thead>
+      <tbody>${ov}</tbody>
+    </table></div>
+
+    <h3 class="sub">Deine Teilziele</h3>
+    <div class="tw"><table class="res">
+      <thead><tr><th>Teilziel</th><th>Punkte</th><th>Ergebnis</th></tr></thead>
+      <tbody>${perTZ.map((p) => `<tr><td>${p.z.name}</td><td>${p.g}/${p.m}</td><td><span class="pill ${p.level}">${label[p.level]}</span></td></tr>`).join("")}</tbody>
+    </table></div>
+
+    <h3 class="sub">Notenschlüssel</h3>
+    <div class="tw"><table class="res key">
+      <thead><tr><th>Note</th><th>Prozent</th><th>Punkte</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr class="${r.b.n === band.n ? "me" : ""}"><td>${r.b.g} (${r.b.n})</td><td>ab ${fmtPct(r.b.min)} %</td><td>${r.lo}–${r.hi}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="stamp">Bearbeitet am ${new Date().toLocaleDateString("de-DE")} · Zeit: ca. ${usedMin} min · Zeige diese Seite deiner Lehrkraft.</p>`;
+  requestAnimationFrame(() => setTimeout(() => { const m = document.getElementById("mtr"); if (m) m.style.width = pct + "%"; }, 60));
+}
+
+function go(i) { S.cur = Math.max(0, Math.min(TASKS.length, i)); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+prevB.onclick = () => go(S.cur - 1);
+nextB.onclick = () => {
+  if (S.cur === TASKS.length) { TASKS = makeTasks(); S.st = newSt(); S.timeUp = false; clearInterval(S.timerId); document.getElementById("timer").hidden = true; S.cur = -1; renderStart(); return; }
+  go(S.cur + 1);
+};
+renderStart();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>

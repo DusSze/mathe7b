@@ -1,0 +1,601 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brüche multiplizieren</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Layout: one card in the middle, like a page of the Materialpaket. Blue header bar, step view, controls at the bottom. */
+:root {
+  --bg: #eef1fb;
+  --card: #ffffff;
+  --ink: #16193a;
+  --muted: #5a5f80;
+  --line: #d5daf0;
+  --brand: #0033ff;
+  --brand-ink: #ffffff;
+  --zaehler: #d62839;
+  --nenner: #0a5bd6;
+  --fill: #ff9f1c;
+  --fill-soft: #ffe4bf;
+  --cell: #f4f6fd;
+  --good: #1f8a4c;
+  --good-bg: #e2f5ea;
+  --warn: #b25e00;
+  --warn-bg: #fff1dc;
+  --tip-bg: #f1f3fa;
+  --box: #5aa63c;
+  --milk: #e6efff;
+  --milk-edge: #a9c2f5;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+    --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+    --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+  --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+  --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar {
+  background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center;
+  font: 800 18px/1 Georgia, serif; }
+.logo span { display: block; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted);
+  font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.progress button.done { border-color: var(--brand); color: var(--brand); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 18px; max-width: 62ch; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 30px); font-weight: 700; margin: 14px 0; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid currentColor; border-top-color: var(--ink); padding: 2px 4px 0; }
+.frac.plain .n, .frac.plain .d { color: inherit; }
+.op { color: var(--muted); font-weight: 500; }
+.res { background: var(--fill-soft); border-radius: 10px; padding: 2px 8px; }
+.z { color: var(--zaehler); } .nn { color: var(--nenner); }
+.bars { display: grid; gap: 10px; margin: 16px 0; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row .lbl { min-width: 70px; font-weight: 700; color: var(--muted); font-size: 15px; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; width: min(100%, 300px); height: 40px; border: 3px solid var(--ink); border-radius: 6px; padding: 3px; }
+.strip i { background: var(--cell); border-radius: 3px; transition: background .45s ease, transform .45s ease; }
+.strip i.on { background: var(--fill); }
+.anim .strip i.on { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 180ms); }
+@keyframes pop { from { background: var(--cell); transform: scale(.6); } to { background: var(--fill); transform: scale(1); } }
+.kg { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.grp { display: flex; gap: 4px; padding: 6px; border: 2px dashed var(--line); border-radius: 10px; }
+.grp.take { border-color: var(--fill); border-style: solid; background: var(--fill-soft); }
+.blk { width: 40px; height: 40px; border-radius: 6px; background: var(--cell); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.grp.take .blk { background: var(--fill); }
+.anim .grp.take { animation: glow .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+@keyframes glow { from { background: transparent; border-color: var(--line); } to { background: var(--fill-soft); border-color: var(--fill); } }
+.anim .grp.take .blk { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+.rule { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 14px 16px; margin: 16px 0 0; }
+.rule b { color: var(--brand); }
+.steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; opacity: 1; }
+.anim .steps li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 650ms); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.steps .txt { font-size: 15px; color: var(--muted); min-width: 0; flex: 1 1 160px; }
+.steps .math { margin: 0; font-size: clamp(20px, 4.5vw, 26px); }
+.note { color: var(--good); font-style: italic; font-size: 15px; font-weight: 500; }
+s.cut { text-decoration-thickness: 3px; text-decoration-color: var(--good); }
+sup.small, sub.small { font-size: 60%; color: var(--good); font-weight: 700; }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:focus-visible, .progress button:focus-visible, input:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.replay { background: none; border: 0; color: var(--brand); font: 600 14px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.quiz { display: grid; gap: 14px; }
+.task { border: 2px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.task .math { margin: 0; }
+.answer { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.answer input { width: 64px; font: 700 22px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.answer .barline { width: 64px; border-top: 3px solid var(--ink); }
+.answer input.n { color: var(--zaehler); } .answer input.d { color: var(--nenner); }
+.task .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fb { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.hint { font-size: 15px; color: var(--muted); }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+.math.small { font-size: clamp(18px, 4vw, 22px); margin: 6px 0 0; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+.ibox { border: 3px solid var(--box); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: 15px; min-width: 0; }
+.ibox b { font-size: 16px; }
+.inum { width: 30px; height: 30px; border-radius: 8px; background: var(--box); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.anim .ibox { animation: fadein .5s both; animation-delay: calc(var(--k, 0) * 700ms); }
+.pour { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; margin: 16px 0; }
+.jugwrap { display: grid; justify-items: center; gap: 4px; }
+.jugtop { font-weight: 700; color: var(--muted); font-size: 14px; }
+.jug { display: flex; flex-direction: column-reverse; gap: 3px; width: 110px; height: 230px; border: 3px solid var(--ink); border-top-width: 0; border-radius: 0 0 16px 16px; padding: 4px; }
+.jug i { flex: 1; background: var(--cell); border-radius: 3px; }
+.jug i.on { background: var(--milk); box-shadow: inset 0 0 0 2px var(--milk-edge); }
+.anim .jug i.on { animation: fillm .5s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+@keyframes fillm { from { background: var(--cell); box-shadow: none; transform: scaleY(.2); } to { background: var(--milk); transform: none; } }
+.pours { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-weight: 500; }
+.pours li { display: flex; align-items: center; gap: 8px; }
+.pours .math.small { margin: 0; }
+.pours .sum { font-weight: 700; border-top: 2px solid var(--line); padding-top: 8px; }
+.anim .pours li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+.btn.play { border-color: var(--fill); background: var(--fill-soft); color: var(--ink); }
+.glines { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 12px; counter-reset: g; }
+.glines li { display: grid; gap: 4px; counter-increment: g; padding-left: 34px; position: relative; }
+.glines li::before { content: counter(g); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--tip-bg); color: var(--brand); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.gtxt { font-size: 15px; color: var(--muted); }
+.glines .math.small { margin: 0; }
+input.box { width: 56px; font: 700 20px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.frac input.box { margin: 2px 0; }
+input.box.ok { border-color: var(--good); background: var(--good-bg); }
+input.box.bad { border-color: var(--warn); background: var(--warn-bg); }
+.tips { display: grid; gap: 6px; }
+.replay:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .anim * { animation: none !important; } .strip i { transition: none; } }
+/* ---- v2: ein neuer Schritt pro Folie. Was schon da war, steht still; nur das Neue bewegt sich. ---- */
+.area { position: relative; width: min(100%, 360px); height: 200px; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; margin: 16px 0; background: var(--cell); }
+.area .cols { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.area .cols i { background: var(--cell); }
+.area .cols.div i { border-right: 2px solid var(--ink); }
+.area .cols.div i:last-child { border-right: 0; }
+.area .cols i.on { background: var(--fill-soft); }
+.area .hl { position: absolute; left: 0; right: 0; border-top: 3px dashed var(--nenner); }
+.area .rowsel { position: absolute; left: 0; right: 0; top: 0; background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(10, 91, 214, .32) 7px 10px); }
+.area .both { position: absolute; left: 0; top: 0; background: rgba(255, 159, 28, .55); outline: 4px solid var(--zaehler); outline-offset: -4px; }
+.area .nums { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--c), 1fr); grid-template-rows: repeat(var(--r), 1fr); }
+.area .nums b { display: grid; place-items: center; font: 800 24px var(--font-display); color: var(--ink); }
+.area .nums b.in { color: var(--zaehler); }
+.anim .area .cols.newc i.on { animation: colA .6s both; animation-delay: calc(.6s + var(--k, 0) * 450ms); }
+@keyframes colA { from { background: var(--cell); } }
+.anim .area .new { animation: fadeo .7s both; animation-delay: .6s; }
+.anim .area .nums.new b { animation: popn .35s both; animation-delay: calc(.7s + var(--k, 0) * 500ms); }
+@keyframes fadeo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popn { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.say { font-size: 18px; margin: 10px 0 0; max-width: 60ch; }
+.anim .say { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.late { }
+.anim .late { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.big { font-size: clamp(26px, 6vw, 36px); }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.cmp > div { border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+.cmp h3 { margin: 0 0 6px; font-size: 16px; }
+.anim .cmp > div { animation: fadein .5s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.cap { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+/* Streifen: alte Teile ohne Bewegung */
+.anim .strip i.on.old { animation: none; }
+.strip i.on.alt { background: #8fb6f2; }
+.anim .strip i.on.alt { animation-name: popalt; }
+@keyframes popalt { from { background: var(--cell); transform: scale(.6); } to { background: #8fb6f2; transform: scale(1); } }
+.anim .strip i.on.new2 { animation-delay: calc(.6s + var(--k, 0) * 450ms); }
+.strip i { display: grid; place-items: center; font: 800 16px var(--font-display); color: var(--ink); font-style: normal; }
+.hrs { display: grid; gap: 6px; margin: 12px 0; }
+.hrs .row .lbl { min-width: 84px; }
+.strip.q { height: 34px; width: min(100%, 250px); }
+.flip { display: inline-flex; align-items: center; gap: 14px; }
+.flip .arrow { font-size: 30px; color: var(--muted); }
+.anim .flip .arrow { animation: fadein .45s both; animation-delay: 900ms; }
+.anim .flip .fb2 { animation: fadein .45s both; animation-delay: 1800ms; }
+.anim .steps li { animation-delay: calc(var(--k, 0) * 900ms); }
+.g { color: var(--good); font-weight: 800; }
+.math .g { margin-right: 2px; }
+.road { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.road span { border: 2px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 15px; color: var(--muted); }
+.road span.on { border-color: var(--brand); color: var(--brand); font-weight: 700; background: var(--tip-bg); }
+.road span.ok { border-color: var(--good); color: var(--good); }
+.chain { display: grid; gap: 10px; margin: 8px 0; }
+.chain > div { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.chain .cap { font-size: 15px; font-weight: 700; color: var(--brand); }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div><span>3<hr>4</span></div></div>
+    <div>
+      <h1>Brüche multiplizieren</h1>
+      <p>Mathematik Bruchrechnen R 7 · Die Input-Seite Schritt für Schritt erklärt</p>
+    </div>
+  </header>
+
+  <main class="card" id="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Schritte"></nav>
+    <div id="stage"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn play" id="play" type="button">▶ Automatisch abspielen</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+
+  <footer>Tipp: Mit „Automatisch abspielen“ läuft die Erklärung wie ein Video. Du kannst auch mit den Pfeiltasten ← → blättern.</footer>
+</div>
+
+<script>
+const F = (n, d, cls = "") => `<span class="frac ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const cut = (a, b) => `<s class="cut">${a}</s><sup class="small">${b}</sup>`;
+const op = s => `<span class="op">${s}</span>`;
+/* Ein Satz pro Zeile, erscheint nacheinander */
+const G = g => `<span class="g">${g}</span>`;
+const road = n => `<div class="road"><span class="${n === 1 ? "on" : "ok"}">${n > 1 ? "✓ " : ""}Schritt 1: Umwandeln</span><span class="${n === 2 ? "on" : ""}">Schritt 2: Multiplizieren</span></div>`;
+const say = (t, k = 1) => `<p class="say" style="--k:${k}">${t}</p>`;
+const res = t => `<span class="res">${t}</span>`;
+/* Flächenmodell in Stufen:
+   1 = nur das Ganze, 2 = Spalten + färben, 3 = waagerechte Linien, 4 = Reihen auswählen,
+   5 = Überschneidung zählen, 6 = alle Kästchen zählen. Nur die aktuelle Stufe bewegt sich (still = gar nichts bewegt sich). */
+const area = (c, r, ca, rb, stage, still = false) => {
+  const nw = lv => (!still && lv === stage) ? " new" : "";
+  let h = `<div class="area" style="--c:${c};--r:${r}" role="img" aria-label="Rechteck, Schritt ${stage}">`;
+  h += `<div class="cols${stage >= 2 ? " div" : ""}${(!still && stage === 2) ? " newc" : ""}">${Array.from({ length: c }, (_, i) => `<i class="${stage >= 2 && i < ca ? "on" : ""}" style="--k:${i}"></i>`).join("")}</div>`;
+  if (stage >= 3) for (let y = 1; y < r; y++) h += `<span class="hl${nw(3)}" style="top:calc(${y / r * 100}% - 1px)"></span>`;
+  if (stage >= 4) h += `<div class="rowsel${nw(4)}" style="height:${rb / r * 100}%"></div>`;
+  if (stage >= 5) h += `<div class="both${nw(5)}" style="width:${ca / c * 100}%;height:${rb / r * 100}%"></div>`;
+  if (stage >= 5) {
+    let k = 0, cells = "";
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) {
+      const inside = x < ca && y < rb;
+      if (stage === 5) cells += inside ? `<b class="in" style="--k:${k++}">${k}</b>` : "<b></b>";
+      else cells += `<b class="${inside ? "in" : ""}" style="--k:${k++}">${k}</b>`;
+    }
+    h += `<div class="nums${(!still && stage >= 5) ? " new" : ""}">${cells}</div>`;
+  }
+  return h + "</div>";
+};
+/* Streifen: parts Teile, on gefärbt, ab newFrom neu (bewegt), davor still */
+const strip = (parts, on, newFrom = 0) =>
+  `<div class="strip">${Array.from({ length: parts }, (_, i) =>
+    `<i class="${i < on ? "on" : ""} ${i < on && i < newFrom ? "old" : "new2"}" style="--k:${Math.max(0, i - newFrom)}"></i>`).join("")}</div>`;
+/* 6 Stunden zu je 4 Vierteln. Gruppe = 3 Viertel = 1 Schulstunde.
+   shown: so viele Gruppen gefärbt; newFrom: ab dieser Gruppe bewegt; nums: Gruppennummer in die Kästchen */
+const hours = (shown, newFrom, nums = false) => `<div class="hrs">${Array.from({ length: 6 }, (_, h) =>
+  `<div class="row"><span class="lbl">${h + 1}. Stunde</span><div class="strip q">${Array.from({ length: 4 }, (_, j) => {
+    const g = Math.floor((h * 4 + j) / 3);
+    const on = g < shown;
+    const cls = on ? `on ${g % 2 ? "alt" : ""} ${g < newFrom ? "old" : "new2"}` : "";
+    return `<i class="${cls}" style="--k:${Math.max(0, g - newFrom) * 3 + (h * 4 + j) % 3}">${on && nums ? g + 1 : ""}</i>`;
+  }).join("")}</div></div>`).join("")}</div>`;
+const flip = (n, d) => `<span class="flip"><span class="fa">${F(n, d)}</span><span class="arrow">⇄</span><span class="fb2">${F(d, n)}</span></span>`;
+const steps = [
+  { eyebrow: "Überblick", title: "Das lernst du auf der Input-Seite", dur: 9000, html: () => `
+    <p class="lead">Auf der Input-Seite stehen drei Infokästen. Wir gehen sie Schritt für Schritt durch.</p>
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>Zwei Brüche multiplizieren</b><span class="math small">${F(1, 2)} · ${F(3, 4)} ${op("=")} ?</span></div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Gemischte Zahlen multiplizieren</b><span class="math small">1${F(2, 3)} · ${F(1, 2)} ${op("=")} ?</span></div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Zuerst kürzen, dann multiplizieren</b><span class="math small">${F(1, 2)} · ${F(2, 5)} ${op("=")} ?</span></div>
+    </div>` },
+
+  /* ---------- Infokasten 1: Hälfte von 3/4 kg, ein Schritt pro Folie ---------- */
+  { eyebrow: "Infokasten 1 · Schritt 1", title: "Das ist 1 kg Mehl", dur: 8000, html: () => `
+    <p class="lead">Marie und Ecrin brauchen die <b>Hälfte</b> von ${F(3, 4)} kg Mehl. Wir rechnen mit einem Bild.</p>
+    ${area(4, 2, 3, 1, 1)}
+    ${say("Das Rechteck ist <b>1 kg</b>. Es ist ein Ganzes.", 1)}` },
+  { eyebrow: "Infokasten 1 · Schritt 2", title: `Zuerst zeigen wir ${F(3, 4, "plain")} kg`, dur: 10000, html: () => `
+    ${area(4, 2, 3, 1, 2)}
+    ${say("Wir teilen das Rechteck in <span class=\"nn\">4 gleiche Spalten</span>.", 0)}
+    ${say("Wir färben <span class=\"z\">3 Spalten</span> orange. Das sind " + F(3, 4, "plain") + " kg.", 3)}` },
+  { eyebrow: "Infokasten 1 · Schritt 3", title: "Jetzt halbieren wir", dur: 9000, html: () => `
+    ${area(4, 2, 3, 1, 3)}
+    ${say("Wir brauchen die <b>Hälfte</b>.", 0)}
+    ${say("Darum teilen wir das Rechteck <b>waagerecht</b> in <b>2 gleiche Reihen</b>.", 1)}` },
+  { eyebrow: "Infokasten 1 · Schritt 4", title: "Wir nehmen eine Reihe", dur: 9000, html: () => `
+    ${area(4, 2, 3, 1, 4)}
+    ${say("Die Hälfte ist <b>eine von zwei Reihen</b>.", 0)}
+    ${say("Wir nehmen die <b>obere Reihe</b>. Sie ist blau gestreift.", 1)}` },
+  { eyebrow: "Infokasten 1 · Schritt 5", title: "Wo ist orange und blau?", dur: 10000, html: () => `
+    ${area(4, 2, 3, 1, 5)}
+    ${say("Wo orange und blau zusammen sind, ist es rot umrandet.", 0)}
+    ${say("Zähle diese Kästchen: 1, 2, 3. Das sind <b>3 Kästchen</b>.", 3)}` },
+  { eyebrow: "Infokasten 1 · Schritt 6", title: "Wie viele Kästchen hat das Ganze?", dur: 12000, html: () => `
+    ${area(4, 2, 3, 1, 6)}
+    ${say("Jetzt zählen wir <b>alle</b> Kästchen: 8.", 4)}
+    ${say(`3 von 8 Kästchen. Die Hälfte von ${F(3, 4, "plain")} kg sind <span class="math small">${res(F(3, 8) + " kg")}</span>`, 6)}` },
+  { eyebrow: "Infokasten 1 · Die Regel 1", title: "Ohne Bild: ein Bruchstrich", dur: 9000, html: () => `
+    <div class="math big">${F(1, 2)} · ${F(3, 4)}</div>
+    ${say("„Die Hälfte von“ heißt: " + F(1, 2, "plain") + " <b>mal</b>.", 0)}
+    ${say("Schreibe beide Brüche auf <b>einen</b> Bruchstrich:", 1)}
+    <div class="math late" style="--k:2">${F("1 · 3", "2 · 4")}</div>` },
+  { eyebrow: "Infokasten 1 · Die Regel 2", title: "Oben mal oben, unten mal unten", dur: 11000, html: () => `
+    <div class="math big">${F("1 · 3", "2 · 4")}</div>
+    ${say("<span class=\"z\">Zähler mal Zähler</span>: 1 · 3 = 3.", 0)}
+    ${say("<span class=\"nn\">Nenner mal Nenner</span>: 2 · 4 = 8.", 1)}
+    <div class="math late" style="--k:2">${res(F(3, 8) + " kg")}</div>
+    <div class="rule late" style="--k:3"><b>Antwortsatz:</b> Marie und Ecrin brauchen ${F(3, 8, "plain")} kg Mehl.</div>` },
+
+  /* ---------- Noch ein Beispiel: 2/3 von 4/5 ---------- */
+  { eyebrow: "Beispiel · Schritt 1", title: `${F(4, 5, "plain")} zeigen`, dur: 10000, html: () => `
+    <p class="lead">Wir rechnen ${F(2, 3)} von ${F(4, 5)}.</p>
+    ${area(5, 3, 4, 2, 2)}
+    ${say("<span class=\"nn\">5 Spalten</span>. Davon färben wir <span class=\"z\">4</span>.", 1)}` },
+  { eyebrow: "Beispiel · Schritt 2", title: "In 3 Reihen teilen", dur: 8000, html: () => `
+    ${area(5, 3, 4, 2, 3)}
+    ${say("Wir suchen Drittel. Darum teilen wir waagerecht in <b>3 gleiche Reihen</b>.", 0)}` },
+  { eyebrow: "Beispiel · Schritt 3", title: "2 Reihen nehmen", dur: 8000, html: () => `
+    ${area(5, 3, 4, 2, 4)}
+    ${say(F(2, 3, "plain") + " heißt: Wir nehmen <b>2 von 3 Reihen</b>.", 0)}` },
+  { eyebrow: "Beispiel · Schritt 4", title: "Rot umrandet zählen", dur: 11000, html: () => `
+    ${area(5, 3, 4, 2, 5)}
+    ${say("Zähle die rot umrandeten Kästchen: <b>8</b>.", 5)}` },
+  { eyebrow: "Beispiel · Schritt 5", title: "Alle Kästchen zählen", dur: 14000, html: () => `
+    ${area(5, 3, 4, 2, 6)}
+    ${say("Alle Kästchen: <b>15</b>.", 8)}
+    ${say(`Mit der Regel: <span class="math small">${F(2, 3)} · ${F(4, 5)} ${op("=")} ${F("2 · 4", "3 · 5")} ${op("=")} ${res(F(8, 15))}</span>`, 10)}` },
+
+  /* ---------- Infokasten 1, zweite Info: gemischte Zahlen (2 Schritte: umwandeln, dann multiplizieren) ---------- */
+  { eyebrow: "Gemischte Zahlen · Überblick", title: "Zwei Schritte", dur: 12000, html: () => `
+    <p class="lead">Im Infokasten steht: <b>Wandle zuerst</b> die gemischte Zahl in einen unechten Bruch um. <b>Multipliziere dann.</b></p>
+    <div class="rule late" style="--k:1"><b>Schritt 1: Umwandeln</b><br><span class="math small">${G(1)}${F(2, 3)} ${op("→")} ${F(5, 3)}</span></div>
+    <div class="rule late" style="--k:2"><b>Schritt 2: Multiplizieren</b><br><span class="math small">${F(5, 3)} · ${F(1, 2)} ${op("=")} ${F(5, 6)}</span></div>` },
+  { eyebrow: "Gemischte Zahlen · Schritt 1 · Teil 1", title: `Was bedeutet ${G(1)}${F(2, 3, "plain")}?`, dur: 11000, html: () => `
+    ${road(1)}
+    <div class="math big">${G(1)}${F(2, 3)}</div>
+    ${say(`Die <span class="g">1</span> heißt: <b>1 Ganzes</b>.`, 1)}
+    ${say(`${F(2, 3, "plain")} heißt: <b>2 Drittel</b> kommen dazu.`, 2)}
+    <div class="math late" style="--k:3">${G(1)}${F(2, 3)} ${op("=")} <span class="g">1</span> ${op("+")} ${F(2, 3)}</div>` },
+  { eyebrow: "Gemischte Zahlen · Schritt 1 · Teil 2", title: "1 Ganzes in Dritteln", dur: 9000, html: () => `
+    ${road(1)}
+    <div class="bars"><div class="row"><span class="lbl">1 Ganzes</span>${strip(3, 3, 0)}<span class="math small">${F(3, 3)}</span></div></div>
+    ${say(`1 Ganzes hat <span class="nn">3 Drittel</span>. Also: <span class="g">1</span> ${op("=")} ${F(3, 3, "plain")}`, 1)}` },
+  { eyebrow: "Gemischte Zahlen · Schritt 1 · Teil 3", title: `Dazu kommen ${F(2, 3, "plain")}`, dur: 11000, html: () => `
+    ${road(1)}
+    <div class="bars">
+      <div class="row"><span class="lbl">1 Ganzes</span>${strip(3, 3, 3)}<span class="math small">${F(3, 3)}</span></div>
+      <div class="row"><span class="lbl">dazu</span>${strip(3, 2, 0)}<span class="math small">${F(2, 3)}</span></div>
+    </div>
+    ${say("Zähle alle orangen Teile: 3 Drittel + 2 Drittel = <b>5 Drittel</b>.", 2)}
+    <div class="math late" style="--k:3">${F(3, 3)} ${op("+")} ${F(2, 3)} ${op("=")} ${res(F(5, 3))}</div>` },
+  { eyebrow: "Gemischte Zahlen · Schritt 1 · Teil 4", title: `${F(5, 3, "plain")} ist ein unechter Bruch`, dur: 9000, html: () => `
+    ${road(1)}
+    <div class="math big">${G(1)}${F(2, 3)} ${op("=")} ${F(5, 3)}</div>
+    ${say(`Bei ${F(5, 3, "plain")} ist der <span class="z">Zähler 5</span> größer als der <span class="nn">Nenner 3</span>.`, 1)}
+    ${say("So einen Bruch nennt man <b>unechten Bruch</b>.", 2)}` },
+  { eyebrow: "Gemischte Zahlen · Schritt 2 · Teil 1", title: "Den Bruch einsetzen", dur: 11000, html: () => `
+    ${road(2)}
+    <div class="math big">${G(1)}${F(2, 3)} · ${F(1, 2)}</div>
+    ${say(`Statt ${G(1)}${F(2, 3, "plain")} schreiben wir ${F(5, 3, "plain")}. Der zweite Bruch bleibt gleich.`, 1)}
+    <div class="math late" style="--k:2">${F(5, 3)} · ${F(1, 2)}</div>` },
+  { eyebrow: "Gemischte Zahlen · Schritt 2 · Teil 2", title: "Ein Bruchstrich", dur: 9000, html: () => `
+    ${road(2)}
+    <div class="math big">${F(5, 3)} · ${F(1, 2)}</div>
+    ${say("Jetzt rechnen wir wie bei zwei Brüchen. Schreibe alles auf <b>einen</b> Bruchstrich:", 1)}
+    <div class="math late" style="--k:2">${F("5 · 1", "3 · 2")}</div>` },
+  { eyebrow: "Gemischte Zahlen · Schritt 2 · Teil 3", title: "Ausrechnen", dur: 11000, html: () => `
+    ${road(2)}
+    <div class="math big">${F("5 · 1", "3 · 2")}</div>
+    ${say(`<span class="z">Zähler mal Zähler</span>: 5 · 1 = 5.`, 1)}
+    ${say(`<span class="nn">Nenner mal Nenner</span>: 3 · 2 = 6.`, 2)}
+    <div class="math late" style="--k:3">${res(F(5, 6))}</div>` },
+  /* ---------- Ein Beispiel mit beiden Schritten ---------- */
+  { eyebrow: "Gemischte Zahlen · Beispiel · Schritt 1", title: `Beispiel: ${G(2)}${F(1, 5, "plain")} · ${F(1, 3, "plain")}`, dur: 12000, html: () => `
+    ${road(1)}
+    <div class="math">${G(2)}${F(1, 5)} · ${F(1, 3)}</div>
+    <div class="bars">
+      <div class="row late" style="--k:1"><span class="lbl">1. Ganzes</span>${strip(5, 5, 5)}<span class="math small">${F(5, 5)}</span></div>
+      <div class="row late" style="--k:1"><span class="lbl">2. Ganzes</span>${strip(5, 5, 5)}<span class="math small">${F(5, 5)}</span></div>
+    </div>
+    ${say(`Überlege: Wie viele Fünftel hat <span class="g">1 Ganzes</span>? 5 Fünftel. <span class="g">2 Ganze</span> haben <b>10 Fünftel</b>.`, 2)}` },
+  { eyebrow: "Gemischte Zahlen · Beispiel · Schritt 1", title: `Dazu kommt ${F(1, 5, "plain")}`, dur: 11000, html: () => `
+    ${road(1)}
+    <div class="bars">
+      <div class="row"><span class="lbl">1. Ganzes</span>${strip(5, 5, 5)}<span class="math small">${F(5, 5)}</span></div>
+      <div class="row"><span class="lbl">2. Ganzes</span>${strip(5, 5, 5)}<span class="math small">${F(5, 5)}</span></div>
+      <div class="row"><span class="lbl">dazu</span>${strip(5, 1, 0)}<span class="math small">${F(1, 5)}</span></div>
+    </div>
+    ${say("10 Fünftel + 1 Fünftel = <b>11 Fünftel</b>.", 2)}
+    <div class="math late" style="--k:3">${G(2)}${F(1, 5)} ${op("=")} ${res(F(11, 5))}</div>` },
+  { eyebrow: "Gemischte Zahlen · Beispiel · Schritt 2", title: "Jetzt multiplizieren", dur: 14000, html: () => `
+    ${road(2)}
+    <div class="chain">
+      <div class="late" style="--k:0"><span class="math small">${G(2)}${F(1, 5)} · ${F(1, 3)}</span><span class="cap">Aufgabe</span></div>
+      <div class="late" style="--k:1"><span class="math small">${op("=")} ${F(11, 5)} · ${F(1, 3)}</span><span class="cap">① umgewandelt</span></div>
+      <div class="late" style="--k:2"><span class="math small">${op("=")} ${F("11 · 1", "5 · 3")}</span><span class="cap">② ein Bruchstrich</span></div>
+      <div class="late" style="--k:3"><span class="math small">${op("=")} ${res(F(11, 15))}</span><span class="cap">③ ausrechnen</span></div>
+    </div>` },
+
+  /* ---------- Infokasten 3: zuerst kürzen ---------- */
+  { eyebrow: "Infokasten 3 · Schritt 1", title: "Noch nicht ausrechnen!", dur: 9000, html: () => `
+    <p class="lead">Die Hälfte von ${F(2, 5)} kg Zucker.</p>
+    <div class="math big">${F(1, 2)} · ${F(2, 5)}</div>
+    ${say("Schreibe beide Brüche auf einen Bruchstrich:", 1)}
+    <div class="math late" style="--k:2">${F("1 · 2", "2 · 5")}</div>` },
+  { eyebrow: "Infokasten 3 · Schritt 2", title: "Kürzen: oben und unten", dur: 11000, html: () => `
+    <div class="math big">${F("1 · 2", "2 · 5")}</div>
+    ${say("Oben steht eine <b>2</b>. Unten steht eine <b>2</b>.", 0)}
+    ${say("Beide teilen wir durch 2. Das ergibt 1.", 1)}
+    <div class="math late" style="--k:2">${F(`1 · ${cut(2, 1)}`, `${cut(2, 1)} · 5`)} <span class="note">2 und 2 durch 2</span></div>` },
+  { eyebrow: "Infokasten 3 · Schritt 3", title: "Jetzt ausrechnen", dur: 10000, html: () => `
+    <div class="math big">${F("1 · 1", "1 · 5")}</div>
+    ${say("Oben: 1 · 1 = 1. Unten: 1 · 5 = 5.", 0)}
+    <div class="math late" style="--k:1">${res(F(1, 5) + " kg")}</div>
+    <div class="rule late" style="--k:2"><b>Antwortsatz:</b> Es wird ${F(1, 5, "plain")} kg Zucker benötigt.</div>` },
+  { eyebrow: "Weiteres Beispiel · Schritt 1", title: `${F(5, 6, "plain")} · ${F(9, 10, "plain")}`, dur: 8000, html: () => `
+    <div class="math big">${F(5, 6)} · ${F(9, 10)}</div>
+    ${say("Ein Bruchstrich. Noch nicht ausrechnen:", 0)}
+    <div class="math late" style="--k:1">${F("5 · 9", "6 · 10")}</div>` },
+  { eyebrow: "Weiteres Beispiel · Schritt 2", title: "Erstes Paar kürzen", dur: 10000, html: () => `
+    <div class="math big">${F("5 · 9", "6 · 10")}</div>
+    ${say("<b>5 oben</b> und <b>10 unten</b>: beide durch 5.", 0)}
+    ${say("5 : 5 = 1 und 10 : 5 = 2.", 1)}
+    <div class="math late" style="--k:2">${F(`${cut(5, 1)} · 9`, `6 · ${cut(10, 2)}`)}</div>` },
+  { eyebrow: "Weiteres Beispiel · Schritt 3", title: "Zweites Paar kürzen", dur: 10000, html: () => `
+    <div class="math big">${F("1 · 9", "6 · 2")}</div>
+    ${say("<b>9 oben</b> und <b>6 unten</b>: beide durch 3.", 0)}
+    ${say("9 : 3 = 3 und 6 : 3 = 2.", 1)}
+    <div class="math late" style="--k:2">${F(`1 · ${cut(9, 3)}`, `${cut(6, 2)} · 2`)}</div>` },
+  { eyebrow: "Weiteres Beispiel · Schritt 4", title: "Jetzt ausrechnen", dur: 9000, html: () => `
+    <div class="math big">${F("1 · 3", "2 · 2")}</div>
+    ${say("Oben: 1 · 3 = 3. Unten: 2 · 2 = 4.", 0)}
+    <div class="math late" style="--k:1">${res(F(3, 4))}</div>` },
+  { eyebrow: "Tipp", title: "So findest du Zahlen zum Kürzen", dur: 12000, html: () => `
+    <div class="rule"><b>Beide Zahlen gerade?</b> Teile durch 2.</div>
+    <div class="rule late" style="--k:1"><b>Beide enden auf 0 oder 5?</b> Teile durch 5.</div>
+    <div class="rule late" style="--k:2"><b>Quersumme durch 3 teilbar?</b> Teile durch 3.</div>
+    <div class="rule late" style="--k:3"><b>Wichtig:</b> Immer eine Zahl <b>oben</b> mit einer Zahl <b>unten</b> kürzen.</div>` },
+  { eyebrow: "Zusammenfassung", title: "Das Wichtigste", dur: 12000, html: () => `
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>Bruch mal Bruch</b>Ein Bruchstrich. <span class="z">Zähler mal Zähler</span>, <span class="nn">Nenner mal Nenner</span>.<span class="math small">${F(1, 2)} · ${F(3, 4)} ${op("=")} ${F(3, 8)}</span></div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Gemischte Zahlen</b>① Umwandeln: Wie viele Drittel hat 1 Ganzes? 3 Drittel + 2 Drittel = 5 Drittel. ② Dann multiplizieren.<span class="math small">${G(1)}${F(2, 3)} · ${F(1, 2)} ${op("=")} ${F(5, 3)} · ${F(1, 2)} ${op("=")} ${F(5, 6)}</span></div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Zuerst kürzen</b>Oben und unten durch dieselbe Zahl teilen. Dann rechnen.<span class="math small">${F("1 · 2", "2 · 5")} ${op("=")} ${F(1, 5)}</span></div>
+    </div>` },
+  { eyebrow: "Probier es selbst", title: "Drei Aufgaben zum Üben", quiz: true, html: () => `
+    <p class="lead">Rechne Schritt für Schritt und trage die Zahlen in die Kästchen ein. Es gibt drei Tipps pro Aufgabe.</p>
+    <div class="quiz">${tasks.map((t, i) => task(t, i)).join("")}</div>` }
+];
+const B = (ans, label = "Zahl") => `<input class="box" inputmode="numeric" autocomplete="off" data-ans="${ans}" aria-label="${label}">`;
+
+const tasks = [
+  {
+    expr: `${F(2, 3)} · ${F(4, 7)}`,
+    lines: [
+      ["Schreibe beide Brüche auf einen Bruchstrich.", `${F("2 · 4", "3 · 7")}`],
+      ["Zähler mal Zähler.", `2 · 4 <span class="op">=</span> ${B(8)}`],
+      ["Nenner mal Nenner.", `3 · 7 <span class="op">=</span> ${B(21)}`],
+      ["Schreibe das Ergebnis auf.", `${F(B(8, "Zähler"), B(21, "Nenner"))}`]
+    ],
+    tips: ["Oben stehen die beiden Zähler: 2 und 4. Unten die beiden Nenner: 3 und 7.", "2 · 4 = 8 und 3 · 7 = 21.", "8 und 21 kannst du nicht kürzen. Das Ergebnis ist 8 Einundzwanzigstel."],
+    done: `Super! ${F(2, 3, "plain")} · ${F(4, 7, "plain")} = ${F(8, 21, "plain")}`
+  },
+  {
+    expr: `${F(3, 4)} · ${F(2, 9)}`,
+    lines: [
+      ["Schreibe beide Brüche auf einen Bruchstrich.", `${F("3 · 2", "4 · 9")}`],
+      ["Kürze 3 (oben) und 9 (unten) durch 3.", `3 : 3 <span class="op">=</span> ${B(1)} &nbsp; 9 : 3 <span class="op">=</span> ${B(3)}`],
+      ["Kürze 2 (oben) und 4 (unten) durch 2.", `2 : 2 <span class="op">=</span> ${B(1)} &nbsp; 4 : 2 <span class="op">=</span> ${B(2)}`],
+      ["Rechne jetzt aus: oben 1 · 1, unten 2 · 3.", `${F(B(1, "Zähler"), B(6, "Nenner"))}`]
+    ],
+    tips: ["Kürzen geht immer mit einer Zahl oben und einer Zahl unten.", "3 : 3 = 1 und 9 : 3 = 3. Dann 2 : 2 = 1 und 4 : 2 = 2.", "Oben 1 · 1 = 1, unten 2 · 3 = 6."],
+    done: `Super! ${F(3, 4, "plain")} · ${F(2, 9, "plain")} = ${F(1, 6, "plain")}`
+  },
+  {
+    expr: `2${F(1, 4)} · ${F(2, 3)}`,
+    lines: [
+      ["Schritt 1: Umwandeln. Wie viele Viertel hat 1 Ganzes?", `1 <span class="op">=</span> ${F(B(4, "Zähler"), 4)}`],
+      ["Wie viele Viertel haben 2 Ganze?", `2 <span class="op">=</span> ${F(B(8, "Zähler"), 4)}`],
+      ["Zähle das 1 Viertel dazu. Schreibe den unechten Bruch.", `2${F(1, 4)} <span class="op">=</span> ${F(8, 4)} <span class="op">+</span> ${F(1, 4)} <span class="op">=</span> ${F(B(9, "Zähler"), 4)}`],
+      ["Schritt 2: Multiplizieren. Schreibe auf einen Bruchstrich und kürze: 9 und 3 durch 3, 2 und 4 durch 2.", `${F("9 · 2", "4 · 3")} <span class="op">=</span> ${F(`${B(3, "Zähler links")} · ${B(1, "Zähler rechts")}`, `${B(2, "Nenner links")} · ${B(1, "Nenner rechts")}`)}`],
+      ["Rechne aus.", `${F(B(3, "Zähler"), B(2, "Nenner"))}`],
+      ["Schreibe als gemischte Zahl: Wie oft passt die 2 in die 3? Was bleibt übrig?", `${B(1, "Ganze")} ${F(B(1, "Zähler"), 2)}`]
+    ],
+    tips: ["1 Ganzes hat 4 Viertel. 2 Ganze haben 4 + 4 = 8 Viertel. Dazu 1 Viertel: 9 Viertel.", "9 : 3 = 3 und 3 : 3 = 1. 2 : 2 = 1 und 4 : 2 = 2. Also oben 3 · 1, unten 2 · 1.", "3 Halbe sind 1 Ganzes und 1 Halbes: 1½."],
+    done: `Super! 2${F(1, 4, "plain")} · ${F(2, 3, "plain")} = ${F(3, 2, "plain")} = 1${F(1, 2, "plain")}`
+  }
+];
+
+function task(t, i) {
+  return `<div class="task" data-i="${i}">
+    <div class="math">${t.expr}</div>
+    <ol class="glines">${t.lines.map(([txt, m]) => `<li><span class="gtxt">${txt}</span><span class="math small">${m}</span></li>`).join("")}</ol>
+    <div class="actions"><button class="btn primary check" type="button" data-i="${i}">Prüfen</button>
+      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button></div>
+    <div class="tips" id="tips${i}"></div>
+    <div class="out" id="out${i}"></div>
+  </div>`;
+}
+
+function check(i) {
+  const box = stage.querySelector(`.task[data-i="${i}"]`), out = document.getElementById("out" + i);
+  const inputs = [...box.querySelectorAll("input.box")];
+  let empty = 0, wrong = 0;
+  inputs.forEach(inp => {
+    inp.classList.remove("ok", "bad");
+    if (inp.value.trim() === "") { empty++; return; }
+    const ok = parseInt(inp.value, 10) === +inp.dataset.ans;
+    inp.classList.add(ok ? "ok" : "bad");
+    if (!ok) wrong++;
+  });
+  if (!wrong && !empty) out.innerHTML = `<div class="fb ok">${tasks[i].done}</div>`;
+  else if (wrong) out.innerHTML = `<div class="fb no">Die orange Kästchen stimmen noch nicht. Schau dir den Tipp an und versuch es nochmal.</div>`;
+  else out.innerHTML = `<div class="fb no">Bisher alles richtig. Fülle noch die leeren Kästchen aus.</div>`;
+}
+
+function showTip(btn) {
+  const i = +btn.dataset.i, n = +btn.dataset.n, t = tasks[i].tips;
+  if (n >= t.length) return;
+  document.getElementById("tips" + i).insertAdjacentHTML("beforeend", `<div class="hint">💡 <b>Tipp ${n + 1}:</b> ${t[n]}</div>`);
+  btn.dataset.n = n + 1;
+  if (n + 1 >= t.length) { btn.textContent = "Alle Tipps angezeigt"; btn.disabled = true; }
+  else btn.textContent = `Tipp ${n + 2} anzeigen`;
+}
+
+let cur = 0;
+const stage = document.getElementById("stage"), prog = document.getElementById("progress");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+
+function render(animate = true) {
+  const s = steps[cur];
+  stage.className = animate ? "anim" : "";
+  stage.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h2>${s.title}</h2>${s.html()}
+    ${s.quiz ? "" : `<button class="replay" type="button" id="again">Animation nochmal abspielen</button>`}`;
+  prog.innerHTML = steps.map((_, i) =>
+    `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
+  prev.disabled = cur === 0;
+  next.textContent = cur === steps.length - 1 ? "Von vorne" : "Weiter";
+  try { localStorage.setItem("bruchmalbruch-v5", cur); } catch (e) {}
+}
+
+function go(i) { cur = (i + steps.length) % steps.length; render(); document.getElementById("card").scrollIntoView({ block: "nearest" }); }
+
+const playBtn = document.getElementById("play");
+let timer = null;
+function schedule() {
+  clearTimeout(timer);
+  if (steps[cur].quiz) { stopPlay(); return; }
+  timer = setTimeout(() => { go(cur + 1); schedule(); }, steps[cur].dur || 10000);
+}
+function startPlay() {
+  if (steps[cur].quiz) go(0);
+  playBtn.textContent = "⏸ Pause"; playBtn.setAttribute("aria-pressed", "true");
+  render(); schedule();
+}
+function stopPlay() {
+  clearTimeout(timer); timer = null;
+  playBtn.textContent = "▶ Automatisch abspielen"; playBtn.setAttribute("aria-pressed", "false");
+}
+playBtn.addEventListener("click", () => (timer ? stopPlay() : startPlay()));
+
+prev.addEventListener("click", () => { stopPlay(); cur > 0 && go(cur - 1); });
+next.addEventListener("click", () => { stopPlay(); go(cur === steps.length - 1 ? 0 : cur + 1); });
+prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { stopPlay(); go(+b.dataset.go); } });
+stage.addEventListener("click", e => {
+  if (e.target.id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
+  const c = e.target.closest(".check"); if (c) check(+c.dataset.i);
+  const t = e.target.closest(".tip"); if (t) showTip(t);
+});
+stage.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("input")) check(+e.target.closest(".task").dataset.i);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input")) return;
+  if (e.key === "ArrowRight") next.click();
+  if (e.key === "ArrowLeft" && cur > 0) prev.click();
+});
+
+try { const s = parseInt(localStorage.getItem("bruchmalbruch-v5"), 10); if (s >= 0 && s < steps.length) cur = s; } catch (e) {}
+render();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>

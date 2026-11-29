@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schnell-Check Noch fit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Schnell-Check: eine Karte pro Grundwissen-Thema. Kurze Erinnerung mit Beispiel, dann 2–3 Aufgaben mit sofortiger Rückmeldung. Stil wie die Erklärseiten in MP 7.2. */
+:root {
+  --bg: #eef1fb; --card: #ffffff; --ink: #16193a; --muted: #5a5f80; --line: #d5daf0;
+  --brand: #0033ff; --brand-ink: #ffffff; --zaehler: #d62839; --nenner: #0a5bd6;
+  --fill: #ff9f1c; --fill-soft: #ffe4bf; --cell: #f4f6fd; --blue: #8fb6f2;
+  --good: #1f8a4c; --good-bg: #e2f5ea; --warn: #b25e00; --warn-bg: #fff1dc; --tip-bg: #f1f3fa;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518;
+    --cell: #22264a; --blue: #3f6fc4; --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518;
+  --cell: #22264a; --blue: #3f6fc4; --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar { background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 16px; }
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center; font: 800 18px/1 Georgia, serif; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(16px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; border: 2px solid var(--line); background: var(--card); color: var(--muted); font: 700 13px var(--font-body); cursor: pointer; }
+.progress button.good { border-color: var(--good); color: var(--good); background: var(--good-bg); }
+.progress button.warn { border-color: var(--warn); color: var(--warn); background: var(--warn-bg); }
+.progress button[aria-current="step"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 4px; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 800; font-size: 22px; margin: 22px 0 8px; }
+.can { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.lead { margin: 0 0 14px; max-width: 62ch; }
+.remind { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 12px; padding: 14px 16px; }
+.rlabel { margin: 0 0 6px; font-weight: 700; color: var(--brand); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; }
+.say { margin: 6px 0 0; max-width: 62ch; }
+.anim .vis { animation: fadein .5s both; }
+.anim .say { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 1100ms); }
+.anim .guide { animation: fadeo .7s both; animation-delay: 1.2s; }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fadeo { from { opacity: 0; } to { opacity: 1; } }
+.replay { background: none; border: 0; color: var(--brand); font: 600 14px var(--font-body); cursor: pointer; padding: 6px 0 0; text-decoration: underline; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; margin: 0 2px; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid var(--ink); padding: 2px 4px 0; }
+.frac.plain .n, .frac.plain .d { color: inherit; }
+.mx { display: inline-flex; align-items: center; gap: 1px; }
+.op { color: var(--muted); font-weight: 500; margin: 0 4px; }
+.m { font-weight: 700; font-size: 22px; }
+.res { background: var(--fill-soft); border-radius: 8px; padding: 0 6px; }
+.vis { margin: 6px 0 10px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.quiz { display: grid; gap: 14px; }
+.task { border: 2px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.task.done { border-color: var(--good); }
+.tq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; font-size: 18px; }
+.tl { font-weight: 700; color: var(--brand); margin-right: 4px; }
+.tq .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 100%; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 10px 18px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn.small { padding: 6px 12px; font-size: 14px; }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:focus-visible, .progress button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+input.box { width: 62px; font: 700 20px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.frac input.box { width: 52px; margin: 2px 0; }
+.frac .n input.box { color: var(--zaehler); } .frac .d input.box { color: var(--nenner); }
+input.whole { width: 46px; }
+select.box { font: 600 16px var(--font-body); border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 6px 8px; max-width: 100%; }
+.w.ok input, .w.ok select { border-color: var(--good); background: var(--good-bg); }
+.w.bad input, .w.bad select, .w.unred input { border-color: var(--warn); background: var(--warn-bg); }
+.colw, .ptsw { border: 3px solid transparent; border-radius: 12px; padding: 4px; display: inline-block; }
+.colw.ok, .ptsw.ok { border-color: var(--good); } .colw.bad, .ptsw.bad { border-color: var(--warn); }
+.fb { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.hint { font-size: 15px; color: var(--muted); margin-top: 6px; }
+.sol { font-size: 15px; margin-top: 6px; }
+svg { max-width: 100%; height: auto; display: block; }
+svg text { font-family: var(--font-body); fill: var(--ink); }
+.part { fill: var(--cell); stroke: var(--ink); stroke-width: 2; }
+.part.on { fill: var(--blue); }
+.colw .part { cursor: pointer; }
+.gl { stroke: var(--line); stroke-width: 1; }
+.ax { stroke: var(--ink); stroke-width: 2; fill: none; }
+.curve { stroke: var(--nenner); stroke-width: 3; fill: none; }
+.mk { stroke: var(--nenner); stroke-width: 2.5; }
+.gk { stroke: var(--ink); stroke-width: 2.5; }
+.guide { stroke: var(--fill); stroke-width: 3; stroke-dasharray: 6 5; fill: none; }
+.pl { fill: var(--brand); }
+.ptsw svg { cursor: crosshair; }
+.small { font-size: 12px; }
+table.vt { border-collapse: collapse; font-size: 14px; }
+.tw { max-width: 100%; overflow-x: auto; }
+table.vt th, table.vt td { border: 2px solid var(--line); padding: 3px 6px; text-align: center; }
+table.vt th { background: var(--tip-bg); text-align: left; }
+.kar { display: inline-grid; grid-auto-rows: 28px; font: 700 19px var(--font-body); background: var(--card); border: 1px solid var(--line); padding: 4px; }
+.kar div { display: grid; grid-auto-flow: column; grid-auto-columns: 26px; }
+.kar span { display: grid; place-items: center; border-right: 1px dashed var(--line); border-bottom: 1px dashed var(--line); }
+.kar .u { border-bottom: 2px solid var(--ink); } .kar .c { color: var(--fill); font-size: 13px; align-items: start; } .kar .r { color: var(--brand); }
+.mauer { display: grid; gap: 4px; justify-items: center; margin: 6px 0; }
+.mrow { display: flex; gap: 4px; }
+.brick { width: 92px; min-height: 62px; border: 2px solid var(--ink); border-radius: 4px; display: grid; place-items: center; font-weight: 700; font-size: 18px; background: var(--card); padding: 2px; }
+.brick.given { background: var(--tip-bg); }
+.drei { position: relative; width: 310px; height: 305px; max-width: 100%; font-weight: 700; font-size: 18px; }
+.drei svg { position: absolute; inset: 0; }
+.drei > span { position: absolute; transform: translate(-50%, -50%); }
+.tri { fill: var(--tip-bg); stroke: var(--ink); stroke-width: 2.5; }
+.terms { display: grid; gap: 10px; margin: 6px 0; }
+.terms .eq { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
+.terms .eq > div { display: grid; justify-items: center; gap: 2px; }
+.terms .eq b { font-size: 22px; }
+.terms .eq small { font-size: 12px; color: var(--brand); text-align: center; max-width: 90px; line-height: 1.2; }
+.topics { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; }
+.topics button { width: 100%; text-align: left; font: 500 15px var(--font-body); color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; display: flex; gap: 10px; align-items: center; }
+.topics button b { color: var(--brand); min-width: 22px; }
+.topics .st { margin-left: auto; font-size: 13px; font-weight: 700; }
+.topics .good { border-color: var(--good); } .topics .good .st { color: var(--good); }
+.topics .warn { border-color: var(--warn); } .topics .warn .st { color: var(--warn); }
+.sum { border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.sum h3 { margin: 0 0 6px; font-size: 20px; }
+.sum.good { background: var(--good-bg); } .sum.good h3 { color: var(--good); }
+.sum.warn { background: var(--warn-bg); } .sum.warn h3 { color: var(--warn); }
+.sum.open { background: var(--tip-bg); }
+.sum ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.sum .ref { font-size: 14px; color: var(--muted); }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .anim * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div id="logo"></div></div>
+    <div><h1 id="h1"></h1><p id="sub"></p></div>
+  </header>
+  <main class="card" id="card">
+    <nav class="progress" id="progress" aria-label="Themen"></nav>
+    <div id="stage" aria-live="polite"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+  <footer>Rechne im Heft mit, wenn du Platz brauchst. Mit den Pfeiltasten ← → kannst du blättern.</footer>
+</div>
+<script>
+/* ---------- Bausteine ---------- */
+const F = (n, d, c = "") => `<span class="frac ${c}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const M = (w, n, d) => `<span class="mx">${w}${F(n, d)}</span>`;
+const op = s => `<span class="op">${s}</span>`;
+const res = t => `<span class="res">${t}</span>`;
+const inp = (cls, mode, lbl) => `<input class="box ${cls}" inputmode="${mode}" autocomplete="off" aria-label="${lbl}">`;
+const N = (a, lbl = "Antwort") => `<span class="w" data-k="num" data-a="${a}">${inp("", "decimal", lbl)}</span>`;
+const FR = (n, d, m = "reduced") => `<span class="w frac fin" data-k="frac" data-n="${n}" data-d="${d}" data-m="${m}"><span class="n">${inp("", "numeric", "Zähler")}</span><span class="d">${inp("", "numeric", "Nenner")}</span></span>`;
+const MX = (w, n, d) => `<span class="w mx" data-k="mix" data-w="${w}" data-n="${n}" data-d="${d}">${inp("whole", "numeric", "Ganze")}<span class="frac"><span class="n">${inp("", "numeric", "Zähler")}</span><span class="d">${inp("", "numeric", "Nenner")}</span></span></span>`;
+const SEL = (opts, a) => `<span class="w" data-k="sel" data-a="${a}"><select class="box" aria-label="Auswahl"><option value="">wählen …</option>${opts.map(o => `<option>${o}</option>`).join("")}</select></span>`;
+
+/* Kreis in gleich große Teile; filled = Anzahl blauer Teile */
+function pie(parts, filled, size = 120) {
+  const c = size / 2, r = c - 4;
+  let h = `<svg viewBox="0 0 ${size} ${size}" width="${size}" role="img" aria-label="Kreis mit ${parts} Teilen">`;
+  if (parts === 1) h += `<circle class="part${filled ? " on" : ""}" cx="${c}" cy="${c}" r="${r}"/>`;
+  else for (let i = 0; i < parts; i++) {
+    const a0 = (-90 + i * 360 / parts) * Math.PI / 180, a1 = (-90 + (i + 1) * 360 / parts) * Math.PI / 180;
+    const p = a => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
+    h += `<path class="part${i < filled ? " on" : ""}" data-i="${i}" d="M${c} ${c} L${p(a0)} A${r} ${r} 0 ${360 / parts > 180 ? 1 : 0} 1 ${p(a1)} Z"/>`;
+  }
+  return h + `</svg>`;
+}
+/* Rechteck aus cols × rows Kästchen */
+function grid(cols, rows, filled, cell = 36) {
+  const W = cols * cell + 4, H = rows * cell + 4;
+  let h = `<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="Rechteck mit ${cols * rows} Kästchen">`;
+  let k = 0;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++, k++)
+    h += `<rect class="part${k < filled ? " on" : ""}" x="${2 + x * cell}" y="${2 + y * cell}" width="${cell}" height="${cell}"/>`;
+  return h + `</svg>`;
+}
+const COLOR = (svg, t) => `<div class="w colw" data-k="col" data-t="${t}">${svg}</div>`;
+
+/* Liniendiagramm (x: 0..xmax in Einerschritten, y: 0..ymax) */
+function chart(o) {
+  const X = x => 40 + x * (270 / o.xmax), Y = y => 196 - y * (170 / o.ymax);
+  let h = `<svg viewBox="0 0 340 236" width="340" role="img" aria-label="${o.label}">`;
+  for (let y = 0; y <= o.ymax; y++) h += `<line class="gl" x1="40" x2="${X(o.xmax)}" y1="${Y(y)}" y2="${Y(y)}"/><text x="30" y="${Y(y) + 4}" font-size="12" text-anchor="end">${y}</text>`;
+  for (let x = 0; x <= o.xmax; x++) h += `<line class="gl" y1="${Y(0)}" y2="${Y(o.ymax)}" x1="${X(x)}" x2="${X(x)}"/><text x="${X(x)}" y="214" font-size="12" text-anchor="middle">${x}</text>`;
+  h += `<path class="ax" d="M40 ${Y(o.ymax) - 10} V${Y(0)} H${X(o.xmax) + 12}"/>`;
+  h += `<text x="44" y="14" font-size="12">${o.yl}</text><text x="${X(o.xmax)}" y="232" font-size="12" text-anchor="end">${o.xl}</text>`;
+  h += `<polyline class="curve" points="${o.ys.map((y, x) => `${X(x)},${Y(y)}`).join(" ")}"/>`;
+  o.ys.forEach((y, x) => h += `<path class="mk" d="M${X(x) - 4} ${Y(y) - 4} l8 8 m0 -8 l-8 8"/>`);
+  if (o.guide) { const [gx, gy] = o.guide; h += `<path class="guide" d="M${X(gx)} ${Y(0)} V${Y(gy)} H40"/>`; }
+  return h + `</svg>`;
+}
+/* Koordinatensystem für Uhrzeit (0..24, Schritt 4) und Temperatur (0..9) */
+const KX = x => 40 + x * 11, KY = y => 206 - y * 19;
+function ks(given, placed = [], guide = null) {
+  let h = `<svg viewBox="0 0 330 240" width="330" role="img" aria-label="Koordinatensystem Uhrzeit und Temperatur">`;
+  for (let y = 0; y <= 9; y++) h += `<line class="gl" x1="40" x2="${KX(24)}" y1="${KY(y)}" y2="${KY(y)}"/><text x="30" y="${KY(y) + 4}" font-size="12" text-anchor="end">${y}</text>`;
+  for (let x = 0; x <= 24; x += 2) h += `<line class="gl" y1="${KY(0)}" y2="${KY(9)}" x1="${KX(x)}" x2="${KX(x)}"/>${x % 4 ? "" : `<text x="${KX(x)}" y="224" font-size="12" text-anchor="middle">${x}</text>`}`;
+  h += `<path class="ax" d="M40 ${KY(9) - 12} V${KY(0)} H${KX(24) + 14}"/>`;
+  h += `<text x="44" y="14" font-size="12">Temperatur (in °C)</text><text x="${KX(24) + 14}" y="238" font-size="12" text-anchor="end">Uhrzeit</text>`;
+  if (guide) h += `<path class="guide" d="M${KX(0)} ${KY(0)} H${KX(guide[0])} V${KY(guide[1])}"/>`;
+  given.forEach(([x, y]) => h += `<path class="gk" d="M${KX(x) - 5} ${KY(y) - 5} l10 10 m0 -10 l-10 10"/>`);
+  placed.forEach(([x, y]) => h += `<circle class="pl" cx="${KX(x)}" cy="${KY(y)}" r="6"/>`);
+  return h + `</svg>`;
+}
+const parsePts = s => s ? s.split(";").map(p => p.split(",").map(Number)) : [];
+const PTS = (t, g) => `<div class="w ptsw" data-k="pts" data-t="${t}" data-g="${g}" data-p="">${ks(parsePts(g))}</div>`;
+
+/* Kariertes Heft: rows = Zeilen, jede Zeile ein String; Zeichen mit Präfix: _ unterstrichen, ^ Übertrag, ! Ergebnis */
+function kar(rows) {
+  return `<div class="kar">${rows.map(r => `<div>${r.split(" ").map(c => {
+    let cls = ""; while (/^[_^!]/.test(c)) { cls += { "_": " u", "^": " c", "!": " r" }[c[0]]; c = c.slice(1); }
+    return `<span class="${cls.trim()}">${c === "." ? "" : c}</span>`;
+  }).join("")}</div>`).join("")}</div>`;
+}
+/* Zahlenmauer: rows von oben nach unten, Zellen sind HTML; given-Zellen mit {g: html} */
+const mauer = rows => `<div class="mauer">${rows.map(r => `<div class="mrow">${r.map(c => typeof c === "object" ? `<div class="brick given">${c.g}</div>` : `<div class="brick">${c}</div>`).join("")}</div>`).join("")}</div>`;
+/* Rechendreieck: innen top/bl/br, außen left/right/bottom */
+function drei(o) {
+  return `<div class="drei"><svg viewBox="0 0 310 290"><polygon class="tri" points="155,15 45,215 265,215"/>
+    <path class="ax" d="M155 148 L100 115 M155 148 L210 115 M155 148 L155 215"/></svg>
+    <span style="left:155px;top:88px">${o.top}</span><span style="left:108px;top:186px">${o.bl}</span><span style="left:202px;top:186px">${o.br}</span>
+    <span style="left:38px;top:105px">${o.left}</span><span style="left:272px;top:105px">${o.right}</span><span style="left:155px;top:262px">${o.bottom}</span></div>`;
+}
+
+const x = op("·"), dv = op(":"), eq = op("="), pl = op("+"), mi = op("−");
+const BEGRIFFE = ["1. Faktor", "2. Faktor", "Wert des Produkts", "Dividend", "Divisor", "Wert des Quotienten"];
+const term = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
+
+const CHECK = {
+  key: "schnellcheck-7-2-v1",
+  title: "Schnell-Check: Noch fit?",
+  sub: "MP 7.2 Brüche multiplizieren und dividieren · Bist du fit für das neue Thema?",
+  logo: `<span>3<hr>4</span>`,
+  introTitle: "Bist du fit für das Bruchrechnen?",
+  intro: "Für das Multiplizieren und Dividieren von Brüchen brauchst du sicheres Grundwissen über Brüche. Mit diesem Check findest du schnell heraus, wo du noch Lücken hast.",
+  abName: "AB „Noch fit?“",
+  abShort: "AB Noch fit?",
+  topics: [
+    {
+      title: "Fachbegriffe der Multiplikation und Division", ab: 1, buch: "Seite 232 Nr. 64",
+      can: "Ich kenne die Fachbegriffe der Multiplikation und Division.",
+      visual: `<div class="terms"><div class="eq">${term(3, "1. Faktor")}<b>·</b>${term(7, "2. Faktor")}<b>=</b>${term(21, "Wert des Produkts")}</div>
+        <div class="eq">${term(30, "Dividend")}<b>:</b>${term(5, "Divisor")}<b>=</b>${term(6, "Wert des Quotienten")}</div></div>`,
+      remind: [
+        "Beim <b>Multiplizieren</b> heißen die Zahlen Faktoren. Das Ergebnis ist der Wert des Produkts.",
+        "Beim <b>Dividieren</b> wird der Dividend durch den Divisor geteilt. Das Ergebnis ist der Wert des Quotienten."
+      ],
+      tasks: [
+        { q: `<span class="m">4 · 9 = 36</span><span class="row">Die 4 ist der ${SEL(BEGRIFFE, "1. Faktor")}</span><span class="row">Die 9 ist der ${SEL(BEGRIFFE, "2. Faktor")}</span><span class="row">Die 36 ist der ${SEL(BEGRIFFE, "Wert des Produkts")}</span>`,
+          tip: "Bei „mal“ heißen die beiden Zahlen vorne Faktoren.", sol: "4 = 1. Faktor, 9 = 2. Faktor, 36 = Wert des Produkts." },
+        { q: `<span class="m">42 : 6 = 7</span><span class="row">Die 42 ist der ${SEL(BEGRIFFE, "Dividend")}</span><span class="row">Die 6 ist der ${SEL(BEGRIFFE, "Divisor")}</span><span class="row">Die 7 ist der ${SEL(BEGRIFFE, "Wert des Quotienten")}</span>`,
+          tip: "Der Dividend wird geteilt. Der Divisor ist die Zahl, durch die geteilt wird.", sol: "42 = Dividend, 6 = Divisor, 7 = Wert des Quotienten." }
+      ]
+    },
+    {
+      title: "Zähler und Nenner", ab: 2, buch: "Seite 220 Nr. 10",
+      can: "Ich kann Zähler und Nenner von Brüchen benennen.",
+      visual: `<span class="m" style="font-size:30px">${F(3, 8)}</span><span><span class="z" style="color:var(--zaehler);font-weight:700">Zähler</span> oben: so viele Teile nimmst du.<br><span style="color:var(--nenner);font-weight:700">Nenner</span> unten: in so viele Teile ist das Ganze geteilt.</span>`,
+      remind: [
+        "Der <b>Zähler</b> steht über dem Bruchstrich, der <b>Nenner</b> darunter.",
+        "Bei 3/8 ist 3 der Zähler und 8 der Nenner."
+      ],
+      tasks: [
+        { q: `<span class="m">${F(5, 9)}</span><span class="row">Zähler: ${N(5)}</span><span class="row">Nenner: ${N(9)}</span>`, tip: "Der Zähler steht oben, der Nenner unten.", sol: "Zähler 5, Nenner 9." },
+        { q: `<span class="row">Welcher Bruch hat den Zähler 4? ${SEL(["2/7", "9/4", "4/9", "7/2"], "4/9")}</span>`, tip: "Der Zähler steht oben, also vor dem Schrägstrich.", sol: "Bei 4/9 steht die 4 oben. Der Zähler ist 4." },
+        { q: `<span class="row">Der Nenner ist 3. Welcher Bruch ist es? ${SEL(["3/8", "5/7", "8/9", "2/3"], "2/3")}</span>`, tip: "Der Nenner steht unten, also hinter dem Schrägstrich.", sol: "Bei 2/3 steht die 3 unten. Der Nenner ist 3." }
+      ]
+    },
+    {
+      title: "Teile von Kreisen und Rechtecken als Bruch", ab: 3, buch: "Seite 220 Nr. 11",
+      can: "Ich kann Teile von Kreisen und Rechtecken als Brüche angeben.",
+      visual: `${grid(4, 2, 3)}<span class="m">${eq} ${F(3, 8)}</span>`,
+      remind: [
+        "Zähle <b>alle</b> gleich großen Teile. Das ist der <b>Nenner</b>: hier 8.",
+        "Zähle die <b>blauen</b> Teile. Das ist der <b>Zähler</b>: hier 3.",
+        "Also ist <b>3/8</b> des Rechtecks blau."
+      ],
+      tasks: [
+        { q: `Welcher Teil ist blau? <span class="row">${pie(4, 3, 100)} ${eq} ${FR(3, 4, "equiv")}</span>`, tip: "Zähle alle Teile (Nenner) und die blauen Teile (Zähler).", sol: "Der Kreis hat 4 Teile, 3 sind blau: 3/4." },
+        { q: `Welcher Teil ist blau? <span class="row">${grid(3, 2, 5, 32)} ${eq} ${FR(5, 6, "equiv")}</span>`, tip: "Wie viele Kästchen gibt es insgesamt? Wie viele davon sind blau?", sol: "Das Rechteck hat 6 Kästchen, 5 sind blau: 5/6." },
+        { q: `Welcher Teil ist blau? <span class="row">${pie(5, 2, 100)} ${eq} ${FR(2, 5, "equiv")}</span>`, tip: "Zähle die Teile im Kreis genau.", sol: "Der Kreis hat 5 Teile, 2 sind blau: 2/5." }
+      ]
+    },
+    {
+      title: "Brüche in Kreisen und Rechtecken darstellen", ab: 4, buch: "Seite 220 Nr. 12",
+      can: "Ich kann einen Bruch in einem Kreis oder einem Rechteck darstellen.",
+      visual: `<span class="m">${F(2, 3)} ${eq}</span>${pie(3, 2, 100)}`,
+      remind: [
+        "Der <b>Nenner</b> sagt: In so viele gleich große Teile wird das Ganze geteilt. Bei 2/3 sind es 3 Teile.",
+        "Der <b>Zähler</b> sagt: So viele Teile färbst du. Bei 2/3 sind es 2 Teile."
+      ],
+      tasks: [
+        { q: `<span>Färbe ${F(3, 4)} des Kreises. Tippe auf die Teile.</span><span class="row">${COLOR(pie(4, 0, 120), 3)}</span>`, tip: "Der Kreis hat 4 Teile. Der Zähler ist 3: Färbe 3 Teile.", sol: "3 von 4 Teilen sind gefärbt." },
+        { q: `<span>Färbe ${F(5, 6)} des Rechtecks.</span><span class="row">${COLOR(grid(3, 2, 0, 40), 5)}</span>`, tip: "Das Rechteck hat 6 Kästchen. Färbe 5 davon.", sol: "5 von 6 Kästchen sind gefärbt." },
+        { q: `<span>Färbe ${F(7, 9)} des Rechtecks.</span><span class="row">${COLOR(grid(3, 3, 0, 40), 7)}</span>`, tip: "Das Rechteck hat 9 Kästchen. Färbe 7 davon.", sol: "7 von 9 Kästchen sind gefärbt." }
+      ]
+    },
+    {
+      title: "Brüche kürzen", ab: 5, buch: "Seite 225 Nr. 30–32",
+      can: "Ich kann Brüche kürzen.",
+      visual: `<span class="m">${F(8, 12)} ${eq} ${F("8 : 4", "12 : 4")} ${eq} ${F(2, 3)}</span><span>gekürzt mit 4</span>`,
+      remind: [
+        "Kürzen heißt: Zähler und Nenner durch <b>dieselbe Zahl</b> teilen.",
+        "Kürze so weit wie möglich. Am Ende gibt es keine Zahl mehr außer 1, durch die beide teilbar sind."
+      ],
+      tasks: [
+        { q: `<span class="m">${F(6, 8)} ${eq}</span> ${FR(3, 4)} <span class="row">gekürzt mit ${N(2)}</span>`, tip: "6 und 8 sind beide durch 2 teilbar.", sol: "6 : 2 = 3 und 8 : 2 = 4. Also 6/8 = 3/4." },
+        { q: `<span class="m">${F(15, 20)} ${eq}</span> ${FR(3, 4)} <span class="row">gekürzt mit ${N(5)}</span>`, tip: "15 und 20 sind beide durch 5 teilbar.", sol: "15 : 5 = 3 und 20 : 5 = 4. Also 15/20 = 3/4." },
+        { q: `<span class="m">${F(14, 21)} ${eq}</span> ${FR(2, 3)} <span class="row">gekürzt mit ${N(7)}</span>`, tip: "14 und 21 stehen beide in der 7er-Reihe.", sol: "14 : 7 = 2 und 21 : 7 = 3. Also 14/21 = 2/3." }
+      ]
+    },
+    {
+      title: "Brüche erweitern", ab: 6, buch: "Seite 224 Nr. 25",
+      can: "Ich kann Brüche erweitern.",
+      visual: `<span class="m">${F(2, 3)} ${eq} ${F("2 · 4", "3 · 4")} ${eq} ${F(8, 12)}</span><span>erweitert mit 4</span>`,
+      remind: [
+        "Erweitern heißt: Zähler und Nenner mit <b>derselben Zahl</b> multiplizieren.",
+        "Frage dich zuerst: Mit welcher Zahl wird der Nenner 3 zu 12? Mit 4. Dann rechnest du auch den Zähler mal 4."
+      ],
+      tasks: [
+        { q: `<span class="m">${F(3, 4)} ${eq} ${F(N(15), 20)}</span><span class="row">erweitert mit ${N(5)}</span>`, tip: "4 · 5 = 20. Rechne auch den Zähler mal 5.", sol: "Erweitert mit 5: 3 · 5 = 15. Also 3/4 = 15/20." },
+        { q: `<span class="m">${F(5, 8)} ${eq} ${F(N(25), 40)}</span><span class="row">erweitert mit ${N(5)}</span>`, tip: "Mit welcher Zahl wird 8 zu 40?", sol: "8 · 5 = 40, also 5 · 5 = 25. 5/8 = 25/40." },
+        { q: `<span class="m">${F(2, 5)} ${eq} ${F(6, N(15))}</span><span class="row">erweitert mit ${N(3)}</span>`, tip: "Jetzt ist der Zähler gegeben: Mit welcher Zahl wird 2 zu 6?", sol: "2 · 3 = 6, also 5 · 3 = 15. 2/5 = 6/15." }
+      ]
+    },
+    {
+      title: "Brüche auf den gleichen Nenner bringen", ab: 7, buch: "Seite 224 Nr. 28",
+      can: "Ich kann Brüche so erweitern, dass sie den gleichen Nenner haben.",
+      visual: `<span class="m">${F(1, 2)} und ${F(3, 4)}</span><span class="op">→</span><span class="m">${F(2, 4)} und ${F(3, 4)}</span>`,
+      remind: [
+        "Suche eine Zahl, in der beide Nenner aufgehen. Bei 2 und 4 ist das die 4.",
+        "Erweitere 1/2 mit 2: 1/2 = 2/4. Die 3/4 bleiben, wie sie sind.",
+        "Jetzt haben beide Brüche den Nenner 4."
+      ],
+      tasks: [
+        { q: `<span class="row">Gemeinsamer Nenner 6:</span><span class="m">${F(2, 3)} und ${F(5, 6)}</span><span class="op">→</span><span class="m">${F(N(4), 6)} und ${F(5, 6)}</span>`, tip: "Mit welcher Zahl wird 3 zu 6? Mit dieser Zahl erweiterst du auch den Zähler 2.", sol: "2/3 erweitert mit 2 = 4/6." },
+        { q: `<span class="row">Gemeinsamer Nenner 12:</span><span class="m">${F(3, 4)} und ${F(5, 6)}</span><span class="op">→</span><span class="m">${F(N(9), 12)} und ${F(N(10), 12)}</span>`, tip: "4 · 3 = 12 und 6 · 2 = 12. Erweitere den ersten Bruch mit 3 und den zweiten mit 2.", sol: "3/4 = 9/12 und 5/6 = 10/12." },
+        { q: `<span class="row">Gemeinsamer Nenner 10:</span><span class="m">${F(1, 2)} und ${F(2, 5)}</span><span class="op">→</span><span class="m">${F(N(5), 10)} und ${F(N(4), 10)}</span>`, tip: "2 · 5 = 10 und 5 · 2 = 10.", sol: "1/2 = 5/10 und 2/5 = 4/10." }
+      ]
+    },
+    {
+      title: "Brüche addieren und subtrahieren", ab: 8, buch: "Seite 235 Nr. 80–83",
+      can: "Ich kann Brüche addieren oder subtrahieren.",
+      visual: `<span class="m">${F(3, 5)} ${pl} ${F(3, 10)} ${eq} ${F(6, 10)} ${pl} ${F(3, 10)} ${eq} ${F(9, 10)}</span>`,
+      remind: [
+        "Beide Brüche brauchen den <b>gleichen Nenner</b>. Erweitere dazu einen Bruch, falls nötig: 3/5 = 6/10.",
+        "Dann rechnest du nur die <b>Zähler</b> plus oder minus. Der Nenner bleibt: 6 + 3 = 9, also 9/10.",
+        "Kürze am Ende, wenn es geht."
+      ],
+      tasks: [
+        { q: `<span class="m">${F(2, 7)} ${pl} ${F(3, 7)} ${eq}</span> ${FR(5, 7)}`, tip: "Die Nenner sind schon gleich. Addiere nur die Zähler.", sol: "2/7 + 3/7 = 5/7." },
+        { q: `<span class="m">${F(4, 9)} ${pl} ${F(1, 3)} ${eq}</span> ${FR(7, 9)}`, tip: "Erweitere 1/3 auf Neuntel: 1/3 = 3/9.", sol: "4/9 + 3/9 = 7/9." },
+        { q: `<span class="m">${F(9, 10)} ${mi} ${F(3, 5)} ${eq}</span> ${FR(3, 10)}`, tip: "Erweitere 3/5 auf Zehntel: 3/5 = 6/10.", sol: "9/10 − 6/10 = 3/10." }
+      ]
+    },
+    {
+      title: "Zahlenmauern", ab: 9, buch: "Seite 238 Nr. 95, 97",
+      can: "Ich kann mit Zahlenmauern rechnen.",
+      visual: mauer([[8], [3, 5], [{ g: 1 }, { g: 2 }, { g: 3 }]]),
+      remind: [
+        "Zwei Steine nebeneinander ergeben den Stein <b>darüber</b>.",
+        "Beim Addieren: 1 + 2 = 3 und 2 + 3 = 5. Ganz oben: 3 + 5 = 8.",
+        "Beim Multiplizieren rechnest du genauso, nur mit „mal“."
+      ],
+      tasks: [
+        { q: `<span class="row"><b>Addiere.</b> Kürze, wenn es geht.</span>${mauer([[FR(3, 2)], [FR(3, 4), FR(3, 4)], [{ g: F(1, 4) }, { g: F(1, 2) }, { g: F(1, 4) }]])}`,
+          tip: "Schreibe 1/2 als 2/4. Dann 1/4 + 2/4 = 3/4. Oben: 3/4 + 3/4 = 6/4. Kürze mit 2.", sol: "Mitte: 3/4 und 3/4. Oben: 6/4 = 3/2 (also 1 1/2)." },
+        { q: `<span class="row"><b>Multipliziere.</b></span>${mauer([[N(150)], [N(10), N(15)], [{ g: 2 }, { g: 5 }, { g: 3 }]])}`,
+          tip: "2 · 5 = 10 und 5 · 3 = 15. Oben: 10 · 15.", sol: "Mitte: 10 und 15. Oben: 10 · 15 = 150." }
+      ]
+    },
+    {
+      title: "Rechendreiecke", ab: 10, buch: "Seite 239 Nr. 98, 99",
+      can: "Ich kann mit Rechendreiecken rechnen.",
+      visual: drei({ top: 1, bl: 2, br: 4, left: res(3), right: res(5), bottom: res(6) }),
+      remind: [
+        "Außen an jeder Seite steht das Ergebnis der <b>beiden inneren Felder</b>, die an dieser Seite liegen.",
+        "Beim Addieren: links 1 + 2 = 3, rechts 1 + 4 = 5, unten 2 + 4 = 6."
+      ],
+      tasks: [
+        { q: `<span class="row"><b>Addiere.</b> Kürze, wenn es geht.</span>${drei({ top: F(1, 2), bl: F(1, 3), br: F(1, 6), left: FR(5, 6), right: FR(2, 3), bottom: FR(1, 2) })}`,
+          tip: "Bringe auf den Nenner 6: 1/2 = 3/6 und 1/3 = 2/6. Links: 3/6 + 2/6. Rechts: 3/6 + 1/6. Unten: 2/6 + 1/6.", sol: "Links 5/6, rechts 4/6 = 2/3, unten 3/6 = 1/2." },
+        { q: `<span class="row"><b>Multipliziere.</b></span>${drei({ top: 3, bl: 2, br: 5, left: N(6), right: N(15), bottom: N(10) })}`,
+          tip: "Links: 3 · 2. Rechts: 3 · 5. Unten: 2 · 5.", sol: "Links 6, rechts 15, unten 10." }
+      ]
+    },
+    {
+      title: "Gemischte Zahlen in unechte Brüche umwandeln", ab: 11, buch: "Seite 222 Nr. 19",
+      can: "Ich kann gemischte Zahlen in unechte Brüche umwandeln.",
+      visual: `<span class="m">${M(2, 1, 5)} ${eq} 2 ${pl} ${F(1, 5)} ${eq} ${F(10, 5)} ${pl} ${F(1, 5)} ${eq} ${F(11, 5)}</span>`,
+      remind: [
+        "Überlege: Wie viele Fünftel hat 1 Ganzes? 5 Fünftel. Dann haben 2 Ganze 10 Fünftel.",
+        "Zähle das 1 Fünftel dazu: 10 Fünftel + 1 Fünftel = <b>11 Fünftel</b>."
+      ],
+      tasks: [
+        { q: `<span class="m">${M(1, 1, 2)} ${eq}</span> ${FR(3, 2)}`, tip: "1 Ganzes hat 2 Halbe. Dazu kommt 1 Halbes.", sol: "2 Halbe + 1 Halbes = 3 Halbe: 3/2." },
+        { q: `<span class="m">${M(2, 3, 4)} ${eq}</span> ${FR(11, 4)}`, tip: "1 Ganzes hat 4 Viertel, 2 Ganze haben 8 Viertel. Dazu kommen 3 Viertel.", sol: "8 Viertel + 3 Viertel = 11 Viertel: 11/4." },
+        { q: `<span class="m">${M(4, 2, 3)} ${eq}</span> ${FR(14, 3)}`, tip: "1 Ganzes hat 3 Drittel, 4 Ganze haben 12 Drittel. Dazu kommen 2 Drittel.", sol: "12 Drittel + 2 Drittel = 14 Drittel: 14/3." }
+      ]
+    },
+    {
+      title: "Unechte Brüche als gemischte Zahl schreiben", ab: 12, buch: "Seite 223 Nr. 21",
+      can: "Ich kann unechte Brüche als gemischte Zahl schreiben.",
+      visual: `<span class="m">${F(9, 4)} ${eq} ${F(4, 4)} ${pl} ${F(4, 4)} ${pl} ${F(1, 4)} ${eq} 1 ${pl} 1 ${pl} ${F(1, 4)} ${eq} ${M(2, 1, 4)}</span>`,
+      remind: [
+        "4 Viertel sind 1 Ganzes. Wie oft passen 4 Viertel in 9 Viertel? 2-mal.",
+        "Es bleibt 1 Viertel übrig. Also: 9/4 = <b>2 1/4</b>."
+      ],
+      tasks: [
+        { q: `<span class="m">${F(8, 3)} ${eq}</span> ${MX(2, 2, 3)}`, tip: "3 Drittel sind 1 Ganzes. Wie oft passt 3 in 8? Was bleibt übrig?", sol: "8/3 = 3/3 + 3/3 + 2/3 = 2 2/3." },
+        { q: `<span class="m">${F(13, 5)} ${eq}</span> ${MX(2, 3, 5)}`, tip: "5 Fünftel sind 1 Ganzes. Wie oft passt 5 in 13? Was bleibt übrig?", sol: "13/5 = 5/5 + 5/5 + 3/5 = 2 3/5." },
+        { q: `<span class="m">${F(19, 4)} ${eq}</span> ${MX(4, 3, 4)}`, tip: "4 Viertel sind 1 Ganzes. 4 · 4 = 16. Wie viel bleibt bis 19?", sol: "19/4 = 16/4 + 3/4 = 4 3/4." }
+      ]
+    },
+    {
+      title: "Dezimalzahlen multiplizieren und dividieren", ab: 13, buch: "Seite 236 Nr. 87, 89 und Seite 237 Nr. 91–93",
+      can: "Ich kann Dezimalzahlen multiplizieren und dividieren.",
+      remind: [
+        "<b>Multiplizieren:</b> Rechne ohne Komma und zähle die Stellen nach dem Komma zusammen. 0,3 · 0,5 → 3 · 5 = 15 → 1 + 1 = 2 Stellen → <b>0,15</b>.",
+        "<b>Dividieren:</b> Verschiebe das Komma bei beiden Zahlen gleich weit nach rechts, bis der Divisor keine Kommastelle mehr hat. 1,5 : 0,1 = 15 : 1 = <b>15</b>."
+      ],
+      tasks: [
+        { q: `<span class="row">0,4 ${x} 0,2 ${eq} ${N(0.08)}</span><span class="row">2,5 ${x} 0,2 ${eq} ${N(0.5)}</span>`, tip: "4 · 2 = 8 → 2 Stellen: 0,08. 25 · 2 = 50 → 2 Stellen: 0,50.", sol: "0,4 · 0,2 = 0,08 und 2,5 · 0,2 = 0,50 = 0,5." },
+        { q: `<span class="row">1,2 ${x} 2 ${eq} ${N(2.4)}</span><span class="row">0,8 ${dv} 0,2 ${eq} ${N(4)}</span>`, tip: "12 · 2 = 24 → 1 Stelle. Bei 0,8 : 0,2 das Komma bei beiden um 1 Stelle verschieben: 8 : 2.", sol: "1,2 · 2 = 2,4 und 0,8 : 0,2 = 8 : 2 = 4." },
+        { q: `<span class="row">3,6 ${dv} 1,2 ${eq} ${N(3)}</span><span class="row">1,5 ${dv} 0,5 ${eq} ${N(3)}</span>`, tip: "Komma bei beiden um 1 Stelle nach rechts: 36 : 12 und 15 : 5.", sol: "3,6 : 1,2 = 36 : 12 = 3 und 1,5 : 0,5 = 15 : 5 = 3." }
+      ]
+    },
+    {
+      title: "Brüche und Dezimalzahlen umwandeln", ab: 14, buch: "Seite 226 Nr. 39 und Seite 227 Nr. 42",
+      can: "Ich kann Brüche in Dezimalzahlen umwandeln und umgekehrt.",
+      visual: `<span class="m">${F(3, 4)} ${eq} ${F(75, 100)} ${eq} 0,75</span><span class="m">0,3 ${eq} ${F(3, 10)}</span>`,
+      remind: [
+        "<b>Bruch → Dezimalzahl:</b> Erweitere auf Zehntel oder Hundertstel. 3/4 = 75/100 = 0,75.",
+        "<b>Dezimalzahl → Bruch:</b> Lies die Stellen: 0,3 sind 3 Zehntel, also 3/10. Kürze, wenn es geht."
+      ],
+      tasks: [
+        { q: `<span class="row"><span class="m">${F(1, 2)} ${eq}</span> ${N(0.5)}</span><span class="row"><span class="m">${F(5, 2)} ${eq}</span> ${N(2.5)}</span>`, tip: "1/2 = 5/10. Und 5/2 = 25/10.", sol: "1/2 = 5/10 = 0,5 und 5/2 = 25/10 = 2,5." },
+        { q: `<span class="row"><span class="m">0,2 ${eq}</span> ${FR(1, 5)}</span><span class="row"><span class="m">0,8 ${eq}</span> ${FR(4, 5)}</span>`, tip: "0,2 sind 2 Zehntel: 2/10. Kürze mit 2.", sol: "0,2 = 2/10 = 1/5 und 0,8 = 8/10 = 4/5." },
+        { q: `<span class="row"><span class="m">${M(1, 1, 2)} ${eq}</span> ${N(1.5)}</span><span class="row"><span class="m">1,25 ${eq}</span> ${MX(1, 1, 4)}</span>`, tip: "1/2 = 0,5. Und 0,25 = 25/100 = 1/4.", sol: "1 1/2 = 1,5 und 1,25 = 1 25/100 = 1 1/4." }
+      ]
+    },
+    {
+      title: "Sachaufgaben mit gemischten Zahlen", ab: 15, buch: "Seite 222 Nr. 19 und Seite 240 Nr. 100–102",
+      can: "Ich kann Sachaufgaben mit gemischten Zahlen lösen.",
+      visual: `<span class="m">${M(1, 1, 2)} h ${pl} ${M(1, 1, 4)} h ${eq} ${M(1, 2, 4)} h ${pl} ${M(1, 1, 4)} h ${eq} ${M(2, 3, 4)} h</span>`,
+      remind: [
+        "Beispiel: Tom fährt 1 1/2 h hin und 1 1/4 h zurück. Wie lange fährt er insgesamt?",
+        "Bringe die Brüche auf den gleichen Nenner: 1 1/2 = 1 2/4.",
+        "Addiere die Ganzen und die Brüche getrennt: 1 + 1 = 2 und 2/4 + 1/4 = 3/4. Zusammen <b>2 3/4 h</b>."
+      ],
+      tasks: [
+        { q: `<span>Rita fährt zur Chorprobe. Der Weg hin und zurück dauert ${M(1, 1, 4)} h. Die Chorprobe dauert ${M(2, 1, 2)} h. Wie lange ist Rita unterwegs?</span><span class="row">${MX(3, 3, 4)} h</span>`,
+          tip: "Schreibe 2 1/2 als 2 2/4. Dann Ganze: 1 + 2 und Brüche: 1/4 + 2/4.", sol: "1 1/4 h + 2 2/4 h = 3 3/4 h." },
+        { q: `<span class="row">Wie viele Minuten sind ${F(3, 4)} h? ${N(45)} min</span>`, tip: "1 h = 60 min. 1/4 h = 60 : 4 = 15 min.", sol: "1/4 h = 15 min, also 3/4 h = 3 · 15 min = 45 min." },
+        { q: `<span class="row">Rita fährt um 15:00 Uhr los und ist ${M(3, 3, 4)} h unterwegs. Um wie viel Uhr ist sie zurück?</span><span class="row">${N(18, "Stunden")} : ${N(45, "Minuten")} Uhr</span>`,
+          tip: "3 3/4 h = 3 h 45 min. Rechne 15:00 Uhr + 3 h + 45 min.", sol: "15:00 Uhr + 3 h = 18:00 Uhr, + 45 min = 18:45 Uhr." }
+      ]
+    }
+  ]
+};
+
+
+/* ---------- Ablauf ---------- */
+const T = CHECK.topics, KEY = CHECK.key;
+document.getElementById("logo").innerHTML = CHECK.logo;
+document.getElementById("h1").textContent = CHECK.title;
+document.getElementById("sub").textContent = CHECK.sub;
+document.title = CHECK.title;
+let S = { cur: 0, res: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.res) S = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const steps = T.length + 2;
+const stage = document.getElementById("stage"), prog = document.getElementById("progress");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+const tries = {};
+
+function topicState(i) {
+  const r = S.res[i] || {}, n = T[i].tasks.length, vals = Object.values(r);
+  if (!vals.length) return "open";
+  if (vals.length === n && vals.every(v => v === "ok1")) return "good";
+  if (vals.some(v => v !== "ok1")) return "warn";
+  return "open";
+}
+const stLabel = { good: "✓ sicher", warn: "noch üben", open: "" };
+
+function renderIntro() {
+  return `<p class="eyebrow">Schnell-Check</p><h2>${CHECK.introTitle}</h2>
+    <p class="lead">${CHECK.intro}</p>
+    <p class="lead">Zu jedem Thema siehst du zuerst eine kurze <b>Erinnerung</b> mit Beispiel. Dann löst du <b>2 bis 3 Aufgaben</b> und bekommst sofort eine Rückmeldung. Am Ende siehst du, was du schon sicher kannst und was du noch üben solltest.</p>
+    <ol class="topics">${T.map((t, i) => { const s = topicState(i); return `<li><button type="button" class="${s}" data-go="${i + 1}"><b>${i + 1}</b>${t.title}<span class="st">${stLabel[s]}</span></button></li>`; }).join("")}</ol>`;
+}
+
+function renderTopic(i) {
+  const t = T[i], r = S.res[i] || {};
+  return `<p class="eyebrow">Thema ${i + 1} von ${T.length} · ${CHECK.abShort} Aufgabe ${t.ab}</p>
+    <h2>${t.title}</h2><p class="can">${t.can}</p>
+    <section class="remind anim" id="remind"><p class="rlabel">Erinnerung</p>
+      ${t.visual ? `<div class="vis">${t.visual}</div>` : ""}
+      ${t.remind.map((l, k) => `<p class="say" style="--k:${k + 1}">${l}</p>`).join("")}
+      <button class="replay" type="button" id="again">Beispiel nochmal abspielen</button></section>
+    <h3>Jetzt du</h3>
+    <div class="quiz">${t.tasks.map((k, j) => `<div class="task${r[j] && r[j] !== "bad" ? " done" : ""}" data-j="${j}">
+      <div class="tq"><span class="tl">${"abc"[j]})</span>${k.q}</div>
+      <div class="actions"><button class="btn primary small check" type="button">Prüfen</button><span class="extra"></span></div>
+      <div class="out">${r[j] && r[j] !== "bad" ? doneMsg(k, r[j]) : ""}</div></div>`).join("")}</div>`;
+}
+const doneMsg = (k, st) => st === "shown"
+  ? `<div class="fb no">Hier hast du dir die Lösung angesehen.</div><div class="sol"><b>Lösung:</b> ${k.sol}</div>`
+  : `<div class="fb ok">✓ Richtig gelöst.</div><div class="sol">${k.sol}</div>`;
+
+function renderSummary() {
+  const g = [], w = [], o = [];
+  T.forEach((t, i) => (topicState(i) === "good" ? g : topicState(i) === "warn" ? w : o).push(i));
+  const li = i => `<li><b>${T[i].title}</b><br><span class="ref">${CHECK.abShort} Aufgabe ${T[i].ab} · Lies und übe: ${T[i].buch}</span></li>`;
+  return `<p class="eyebrow">Auswertung</p><h2>Dein Ergebnis</h2>
+    <p class="lead">${g.length} von ${T.length} Themen kannst du schon sicher.${w.length ? " Schau dir die orangen Themen noch einmal an, bevor das neue Thema beginnt." : g.length === T.length ? " Super, du bist bereit für das neue Thema!" : ""}</p>
+    ${w.length ? `<div class="sum warn"><h3>Das solltest du noch üben</h3><ul>${w.map(li).join("")}</ul></div>` : ""}
+    ${g.length ? `<div class="sum good"><h3>Das kannst du schon sicher</h3><ul>${g.map(i => `<li>${T[i].title}</li>`).join("")}</ul></div>` : ""}
+    ${o.length ? `<div class="sum open"><h3>Noch nicht (ganz) bearbeitet</h3><ol class="topics">${o.map(i => `<li><button type="button" data-go="${i + 1}"><b>${i + 1}</b>${T[i].title}</button></li>`).join("")}</ol></div>` : ""}
+    <p class="lead">Bearbeite im ${CHECK.abName} die passenden Aufgaben. Dort steht auch, auf welcher Buchseite du nachlesen kannst.</p>
+    <button class="btn ghost" type="button" id="reset">Nochmal von vorn</button>`;
+}
+
+function render() {
+  const c = S.cur;
+  stage.innerHTML = c === 0 ? renderIntro() : c === steps - 1 ? renderSummary() : renderTopic(c - 1);
+  prog.innerHTML = Array.from({ length: steps }, (_, i) => {
+    const lbl = i === 0 ? "Start" : i === steps - 1 ? "Ergebnis" : i;
+    const cls = i > 0 && i < steps - 1 ? topicState(i - 1) : "";
+    return `<button type="button" data-go="${i}" class="${cls}" ${i === c ? 'aria-current="step"' : ""} aria-label="${i === 0 ? "Start" : i === steps - 1 ? "Ergebnis" : "Thema " + i}">${lbl}</button>`;
+  }).join("");
+  prev.disabled = c === 0;
+  next.textContent = c === 0 ? "Los geht's" : c === steps - 2 ? "Zum Ergebnis" : c === steps - 1 ? "Zum Start" : "Weiter";
+  save();
+}
+function go(i) { S.cur = (i + steps) % steps; render(); document.getElementById("card").scrollIntoView({ block: "start", behavior: "smooth" }); }
+
+/* ---------- Prüfen ---------- */
+const num = s => { s = s.trim().replace(/\s/g, "").replace(",", "."); return /^-?\d*\.?\d+$/.test(s) ? parseFloat(s) : NaN; };
+function checkW(w) {
+  const vals = [...w.querySelectorAll("input")].map(i => i.value.trim());
+  switch (w.dataset.k) {
+    case "num": if (!vals[0]) return "empty"; return Math.abs(num(vals[0]) - parseFloat(w.dataset.a)) < 1e-9 ? "ok" : "bad";
+    case "frac": {
+      if (vals.some(v => !v)) return "empty";
+      const n = num(vals[0]), d = num(vals[1]), A = +w.dataset.n, B = +w.dataset.d;
+      if (!(d > 0) || isNaN(n)) return "bad";
+      if (n === A && d === B) return "ok";
+      if (Math.abs(n * B - A * d) < 1e-9) return w.dataset.m === "equiv" ? "ok" : "unred";
+      return "bad";
+    }
+    case "mix": {
+      if (vals.some(v => !v)) return "empty";
+      const [g, n, d] = vals.map(num), [G, A, B] = ["w", "n", "d"].map(k => +w.dataset[k]);
+      if (g === G && n === A && d === B) return "ok";
+      if (g === G && d > 0 && Math.abs(n * B - A * d) < 1e-9) return "unred";
+      return "bad";
+    }
+    case "sel": { const v = w.querySelector("select").value; if (!v) return "empty"; return v === w.dataset.a ? "ok" : "bad"; }
+    case "col": { const c = w.querySelectorAll(".part.on").length; if (!c) return "empty"; return c === +w.dataset.t ? "ok" : "bad"; }
+    case "pts": {
+      const p = parsePts(w.dataset.p), t = parsePts(w.dataset.t);
+      if (!p.length) return "empty";
+      const key = a => a.map(x => x.join(",")).sort().join(";");
+      return key(p) === key(t) ? "ok" : "bad";
+    }
+  }
+}
+function check(box) {
+  const ti = S.cur - 1, j = +box.dataset.j, task = T[ti].tasks[j], out = box.querySelector(".out");
+  const ws = [...box.querySelectorAll(".w")], st = ws.map(checkW);
+  ws.forEach((w, k) => { w.classList.remove("ok", "bad", "unred"); if (st[k] !== "empty") w.classList.add(st[k]); });
+  const id = ti + "-" + j;
+  if (st.every(s => s === "ok")) {
+    S.res[ti] = S.res[ti] || {};
+    const prevSt = S.res[ti][j];
+    if (!prevSt || prevSt === "bad") S.res[ti][j] = (prevSt === "bad" || tries[id]) ? "ok" : "ok1";
+    box.classList.add("done");
+    out.innerHTML = `<div class="fb ok">✓ Richtig!</div><div class="sol">${task.sol}</div>`;
+    box.querySelector(".extra").innerHTML = "";
+    render2();
+    return;
+  }
+  if (st.some(s => s === "bad" || s === "unred")) {
+    tries[id] = (tries[id] || 0) + 1;
+    S.res[ti] = S.res[ti] || {};
+    if (!S.res[ti][j]) { S.res[ti][j] = "bad"; render2(); }
+    const unredOnly = !st.some(s => s === "bad");
+    out.innerHTML = `<div class="fb no">${unredOnly ? "Fast! Richtig gerechnet, aber kürze noch vollständig." : "Noch nicht ganz. Die orangen Felder stimmen noch nicht."}</div>
+      <div class="hint">💡 <b>Tipp:</b> ${unredOnly ? "Teile Zähler und Nenner durch dieselbe Zahl, bis es nicht mehr geht." : task.tip}</div>`;
+    if (tries[id] >= 2) box.querySelector(".extra").innerHTML = `<button class="replay show" type="button">Lösung zeigen</button>`;
+  } else out.innerHTML = `<div class="fb no">Fülle zuerst alle Felder aus.</div>`;
+}
+function showSol(box) {
+  const ti = S.cur - 1, j = +box.dataset.j;
+  S.res[ti] = S.res[ti] || {};
+  if (!S.res[ti][j] || S.res[ti][j] !== "ok1") S.res[ti][j] = "shown";
+  box.querySelector(".out").innerHTML = doneMsg(T[ti].tasks[j], "shown");
+  box.querySelector(".extra").innerHTML = "";
+  render2();
+}
+/* nur Fortschrittspunkte aktualisieren, Eingaben bleiben stehen */
+function render2() {
+  [...prog.children].forEach((b, i) => { if (i > 0 && i < steps - 1) b.className = topicState(i - 1); });
+  save();
+}
+
+stage.addEventListener("click", e => {
+  if (e.target.id === "again") { const r = document.getElementById("remind"); r.classList.remove("anim"); void r.offsetWidth; r.classList.add("anim"); }
+  if (e.target.id === "reset") { S = { cur: 0, res: {} }; for (const k in tries) delete tries[k]; render(); return; }
+  const g = e.target.closest("[data-go]"); if (g) { go(+g.dataset.go); return; }
+  const c = e.target.closest(".check"); if (c) { check(c.closest(".task")); return; }
+  const s = e.target.closest(".show"); if (s) { showSol(s.closest(".task")); return; }
+  const part = e.target.closest(".colw .part"); if (part) { part.classList.toggle("on"); part.closest(".w").classList.remove("ok", "bad"); return; }
+  const pw = e.target.closest(".ptsw");
+  if (pw) {
+    const svg = pw.querySelector("svg"), pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const x = Math.max(0, Math.min(24, Math.round((p.x - 40) / 11 / 4) * 4)), y = Math.max(0, Math.min(9, Math.round((206 - p.y) / 19)));
+    let pl = parsePts(pw.dataset.p); const i = pl.findIndex(q => q[0] === x && q[1] === y);
+    if (i >= 0) pl.splice(i, 1); else pl.push([x, y]);
+    pw.dataset.p = pl.map(q => q.join(",")).join(";");
+    pw.innerHTML = ks(parsePts(pw.dataset.g), pl); pw.classList.remove("ok", "bad");
+  }
+});
+stage.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); check(e.target.closest(".task")); } });
+prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
+prev.addEventListener("click", () => S.cur > 0 && go(S.cur - 1));
+next.addEventListener("click", () => go(S.cur + 1));
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, select")) return;
+  if (e.key === "ArrowRight") next.click();
+  if (e.key === "ArrowLeft" && S.cur > 0) prev.click();
+});
+if (!(S.cur >= 0 && S.cur < steps)) S.cur = 0;
+render();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>
+</body>
+</html>

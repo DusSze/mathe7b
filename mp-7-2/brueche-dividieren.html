@@ -1,0 +1,515 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brüche dividieren</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+/* Layout: one card in the middle, like a page of the Materialpaket. Blue header bar, step view, controls at the bottom. */
+:root {
+  --bg: #eef1fb;
+  --card: #ffffff;
+  --ink: #16193a;
+  --muted: #5a5f80;
+  --line: #d5daf0;
+  --brand: #0033ff;
+  --brand-ink: #ffffff;
+  --zaehler: #d62839;
+  --nenner: #0a5bd6;
+  --fill: #ff9f1c;
+  --fill-soft: #ffe4bf;
+  --cell: #f4f6fd;
+  --good: #1f8a4c;
+  --good-bg: #e2f5ea;
+  --warn: #b25e00;
+  --warn-bg: #fff1dc;
+  --tip-bg: #f1f3fa;
+  --box: #5aa63c;
+  --milk: #e6efff;
+  --milk-edge: #a9c2f5;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+    --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+    --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --brand-ink: #ffffff; --zaehler: #ff6b78; --nenner: #6ea8ff;
+  --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a; --good: #5fd18f; --good-bg: #173a29;
+  --warn: #ffb44d; --warn-bg: #3d2a10; --tip-bg: #20244a; --box: #4f9a35; --milk: #3a4f86; --milk-edge: #6f8fd6; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+}
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar {
+  background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center;
+  font: 800 18px/1 Georgia, serif; }
+.logo span { display: block; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted);
+  font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.progress button.done { border-color: var(--brand); color: var(--brand); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 18px; max-width: 62ch; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 30px); font-weight: 700; margin: 14px 0; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid currentColor; border-top-color: var(--ink); padding: 2px 4px 0; }
+.frac.plain .n, .frac.plain .d { color: inherit; }
+.op { color: var(--muted); font-weight: 500; }
+.res { background: var(--fill-soft); border-radius: 10px; padding: 2px 8px; }
+.z { color: var(--zaehler); } .nn { color: var(--nenner); }
+.bars { display: grid; gap: 10px; margin: 16px 0; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row .lbl { min-width: 70px; font-weight: 700; color: var(--muted); font-size: 15px; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; width: min(100%, 300px); height: 40px; border: 3px solid var(--ink); border-radius: 6px; padding: 3px; }
+.strip i { background: var(--cell); border-radius: 3px; transition: background .45s ease, transform .45s ease; }
+.strip i.on { background: var(--fill); }
+.anim .strip i.on { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 180ms); }
+@keyframes pop { from { background: var(--cell); transform: scale(.6); } to { background: var(--fill); transform: scale(1); } }
+.kg { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.grp { display: flex; gap: 4px; padding: 6px; border: 2px dashed var(--line); border-radius: 10px; }
+.grp.take { border-color: var(--fill); border-style: solid; background: var(--fill-soft); }
+.blk { width: 40px; height: 40px; border-radius: 6px; background: var(--cell); border: 2px solid var(--ink); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.grp.take .blk { background: var(--fill); }
+.anim .grp.take { animation: glow .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+@keyframes glow { from { background: transparent; border-color: var(--line); } to { background: var(--fill-soft); border-color: var(--fill); } }
+.anim .grp.take .blk { animation: pop .5s both; animation-delay: calc(var(--k, 0) * 300ms); }
+.rule { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 14px 16px; margin: 16px 0 0; }
+.rule b { color: var(--brand); }
+.steps { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; opacity: 1; }
+.anim .steps li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 650ms); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.steps .txt { font-size: 15px; color: var(--muted); min-width: 0; flex: 1 1 160px; }
+.steps .math { margin: 0; font-size: clamp(20px, 4.5vw, 26px); }
+.note { color: var(--good); font-style: italic; font-size: 15px; font-weight: 500; }
+s.cut { text-decoration-thickness: 3px; text-decoration-color: var(--good); }
+sup.small, sub.small { font-size: 60%; color: var(--good); font-weight: 700; }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:focus-visible, .progress button:focus-visible, input:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.replay { background: none; border: 0; color: var(--brand); font: 600 14px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.quiz { display: grid; gap: 14px; }
+.task { border: 2px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; }
+.task .math { margin: 0; }
+.answer { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.answer input { width: 64px; font: 700 22px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.answer .barline { width: 64px; border-top: 3px solid var(--ink); }
+.answer input.n { color: var(--zaehler); } .answer input.d { color: var(--nenner); }
+.task .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.fb { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.hint { font-size: 15px; color: var(--muted); }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+.math.small { font-size: clamp(18px, 4vw, 22px); margin: 6px 0 0; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+.ibox { border: 3px solid var(--box); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; font-size: 15px; min-width: 0; }
+.ibox b { font-size: 16px; }
+.inum { width: 30px; height: 30px; border-radius: 8px; background: var(--box); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.anim .ibox { animation: fadein .5s both; animation-delay: calc(var(--k, 0) * 700ms); }
+.pour { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; margin: 16px 0; }
+.jugwrap { display: grid; justify-items: center; gap: 4px; }
+.jugtop { font-weight: 700; color: var(--muted); font-size: 14px; }
+.jug { display: flex; flex-direction: column-reverse; gap: 3px; width: 110px; height: 230px; border: 3px solid var(--ink); border-top-width: 0; border-radius: 0 0 16px 16px; padding: 4px; }
+.jug i { flex: 1; background: var(--cell); border-radius: 3px; }
+.jug i.on { background: var(--milk); box-shadow: inset 0 0 0 2px var(--milk-edge); }
+.anim .jug i.on { animation: fillm .5s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+@keyframes fillm { from { background: var(--cell); box-shadow: none; transform: scaleY(.2); } to { background: var(--milk); transform: none; } }
+.pours { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-weight: 500; }
+.pours li { display: flex; align-items: center; gap: 8px; }
+.pours .math.small { margin: 0; }
+.pours .sum { font-weight: 700; border-top: 2px solid var(--line); padding-top: 8px; }
+.anim .pours li { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms + 300ms); }
+.btn.play { border-color: var(--fill); background: var(--fill-soft); color: var(--ink); }
+.glines { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 12px; counter-reset: g; }
+.glines li { display: grid; gap: 4px; counter-increment: g; padding-left: 34px; position: relative; }
+.glines li::before { content: counter(g); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--tip-bg); color: var(--brand); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.gtxt { font-size: 15px; color: var(--muted); }
+.glines .math.small { margin: 0; }
+input.box { width: 56px; font: 700 20px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+.frac input.box { margin: 2px 0; }
+input.box.ok { border-color: var(--good); background: var(--good-bg); }
+input.box.bad { border-color: var(--warn); background: var(--warn-bg); }
+.tips { display: grid; gap: 6px; }
+.replay:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .anim * { animation: none !important; } .strip i { transition: none; } }
+/* ---- v2: ein neuer Schritt pro Folie. Was schon da war, steht still; nur das Neue bewegt sich. ---- */
+.area { position: relative; width: min(100%, 360px); height: 200px; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; margin: 16px 0; background: var(--cell); }
+.area .cols { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.area .cols i { background: var(--cell); }
+.area .cols.div i { border-right: 2px solid var(--ink); }
+.area .cols.div i:last-child { border-right: 0; }
+.area .cols i.on { background: var(--fill-soft); }
+.area .hl { position: absolute; left: 0; right: 0; border-top: 3px dashed var(--nenner); }
+.area .rowsel { position: absolute; left: 0; right: 0; top: 0; background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(10, 91, 214, .32) 7px 10px); }
+.area .both { position: absolute; left: 0; top: 0; background: rgba(255, 159, 28, .55); outline: 4px solid var(--zaehler); outline-offset: -4px; }
+.area .nums { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--c), 1fr); grid-template-rows: repeat(var(--r), 1fr); }
+.area .nums b { display: grid; place-items: center; font: 800 24px var(--font-display); color: var(--ink); }
+.area .nums b.in { color: var(--zaehler); }
+.anim .area .cols.newc i.on { animation: colA .6s both; animation-delay: calc(.6s + var(--k, 0) * 450ms); }
+@keyframes colA { from { background: var(--cell); } }
+.anim .area .new { animation: fadeo .7s both; animation-delay: .6s; }
+.anim .area .nums.new b { animation: popn .35s both; animation-delay: calc(.7s + var(--k, 0) * 500ms); }
+@keyframes fadeo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popn { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.say { font-size: 18px; margin: 10px 0 0; max-width: 60ch; }
+.anim .say { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.late { }
+.anim .late { animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.big { font-size: clamp(26px, 6vw, 36px); }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+.cmp > div { border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+.cmp h3 { margin: 0 0 6px; font-size: 16px; }
+.anim .cmp > div { animation: fadein .5s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.cap { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+/* Streifen: alte Teile ohne Bewegung */
+.anim .strip i.on.old { animation: none; }
+.strip i.on.alt { background: #8fb6f2; }
+.anim .strip i.on.alt { animation-name: popalt; }
+@keyframes popalt { from { background: var(--cell); transform: scale(.6); } to { background: #8fb6f2; transform: scale(1); } }
+.anim .strip i.on.new2 { animation-delay: calc(.6s + var(--k, 0) * 450ms); }
+.strip i { display: grid; place-items: center; font: 800 16px var(--font-display); color: var(--ink); font-style: normal; }
+.hrs { display: grid; gap: 6px; margin: 12px 0; }
+.hrs .row .lbl { min-width: 84px; }
+.strip.q { height: 34px; width: min(100%, 250px); }
+.flip { display: inline-flex; align-items: center; gap: 14px; }
+.flip .arrow { font-size: 30px; color: var(--muted); }
+.anim .flip .arrow { animation: fadein .45s both; animation-delay: 900ms; }
+.anim .flip .fb2 { animation: fadein .45s both; animation-delay: 1800ms; }
+.anim .steps li { animation-delay: calc(var(--k, 0) * 900ms); }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div><span>3<hr>4</span></div></div>
+    <div>
+      <h1>Brüche dividieren</h1>
+      <p>Mathematik Bruchrechnen R 7 · Die Input-Seite Schritt für Schritt erklärt</p>
+    </div>
+  </header>
+
+  <main class="card" id="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Schritte"></nav>
+    <div id="stage"></div>
+    <div class="controls">
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn play" id="play" type="button">▶ Automatisch abspielen</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+
+  <footer>Tipp: Mit „Automatisch abspielen“ läuft die Erklärung wie ein Video. Du kannst auch mit den Pfeiltasten ← → blättern.</footer>
+</div>
+
+<script>
+const F = (n, d, cls = "") => `<span class="frac ${cls}"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const cut = (a, b) => `<s class="cut">${a}</s><sup class="small">${b}</sup>`;
+const op = s => `<span class="op">${s}</span>`;
+/* Ein Satz pro Zeile, erscheint nacheinander */
+const say = (t, k = 1) => `<p class="say" style="--k:${k}">${t}</p>`;
+const res = t => `<span class="res">${t}</span>`;
+/* Flächenmodell in Stufen:
+   1 = nur das Ganze, 2 = Spalten + färben, 3 = waagerechte Linien, 4 = Reihen auswählen,
+   5 = Überschneidung zählen, 6 = alle Kästchen zählen. Nur die aktuelle Stufe bewegt sich (still = gar nichts bewegt sich). */
+const area = (c, r, ca, rb, stage, still = false) => {
+  const nw = lv => (!still && lv === stage) ? " new" : "";
+  let h = `<div class="area" style="--c:${c};--r:${r}" role="img" aria-label="Rechteck, Schritt ${stage}">`;
+  h += `<div class="cols${stage >= 2 ? " div" : ""}${(!still && stage === 2) ? " newc" : ""}">${Array.from({ length: c }, (_, i) => `<i class="${stage >= 2 && i < ca ? "on" : ""}" style="--k:${i}"></i>`).join("")}</div>`;
+  if (stage >= 3) for (let y = 1; y < r; y++) h += `<span class="hl${nw(3)}" style="top:calc(${y / r * 100}% - 1px)"></span>`;
+  if (stage >= 4) h += `<div class="rowsel${nw(4)}" style="height:${rb / r * 100}%"></div>`;
+  if (stage >= 5) h += `<div class="both${nw(5)}" style="width:${ca / c * 100}%;height:${rb / r * 100}%"></div>`;
+  if (stage >= 5) {
+    let k = 0, cells = "";
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) {
+      const inside = x < ca && y < rb;
+      if (stage === 5) cells += inside ? `<b class="in" style="--k:${k++}">${k}</b>` : "<b></b>";
+      else cells += `<b class="${inside ? "in" : ""}" style="--k:${k++}">${k}</b>`;
+    }
+    h += `<div class="nums${(!still && stage >= 5) ? " new" : ""}">${cells}</div>`;
+  }
+  return h + "</div>";
+};
+/* Streifen: parts Teile, on gefärbt, ab newFrom neu (bewegt), davor still */
+const strip = (parts, on, newFrom = 0) =>
+  `<div class="strip">${Array.from({ length: parts }, (_, i) =>
+    `<i class="${i < on ? "on" : ""} ${i < on && i < newFrom ? "old" : "new2"}" style="--k:${Math.max(0, i - newFrom)}"></i>`).join("")}</div>`;
+/* 6 Stunden zu je 4 Vierteln. Gruppe = 3 Viertel = 1 Schulstunde.
+   shown: so viele Gruppen gefärbt; newFrom: ab dieser Gruppe bewegt; nums: Gruppennummer in die Kästchen */
+const hours = (shown, newFrom, nums = false) => `<div class="hrs">${Array.from({ length: 6 }, (_, h) =>
+  `<div class="row"><span class="lbl">${h + 1}. Stunde</span><div class="strip q">${Array.from({ length: 4 }, (_, j) => {
+    const g = Math.floor((h * 4 + j) / 3);
+    const on = g < shown;
+    const cls = on ? `on ${g % 2 ? "alt" : ""} ${g < newFrom ? "old" : "new2"}` : "";
+    return `<i class="${cls}" style="--k:${Math.max(0, g - newFrom) * 3 + (h * 4 + j) % 3}">${on && nums ? g + 1 : ""}</i>`;
+  }).join("")}</div></div>`).join("")}</div>`;
+const flip = (n, d) => `<span class="flip"><span class="fa">${F(n, d)}</span><span class="arrow">⇄</span><span class="fb2">${F(d, n)}</span></span>`;
+const steps = [
+  { eyebrow: "Überblick", title: "Das lernst du auf der Input-Seite", dur: 10000, html: () => `
+    <p class="lead">Beim Dividieren hilft ein Trick: der <b>Kehrwert</b>. Damit wird aus Geteilt ein Mal.</p>
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>Der Kehrwert</b><span class="math small">${F(3, 4)} → ${F(4, 3)}</span></div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Zahl durch Bruch</b><span class="math small">6 : ${F(3, 4)} ${op("=")} ?</span></div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Bruch durch Bruch</b><span class="math small">${F(2, 5)} : ${F(3, 4)} ${op("=")} ?</span></div>
+      <div class="ibox" style="--k:3"><span class="inum">4</span><b>Bruch durch Zahl</b><span class="math small">${F(3, 5)} : 2 ${op("=")} ?</span></div>
+    </div>` },
+
+  /* ---------- Kehrwert ---------- */
+  { eyebrow: "Kehrwert · Schritt 1", title: "Oben und unten tauschen", dur: 10000, html: () => `
+    <div class="math big">${flip(3, 4)}</div>
+    ${say("Der <span class=\"z\">Zähler 3</span> geht nach unten.", 1)}
+    ${say("Der <span class=\"nn\">Nenner 4</span> geht nach oben.", 2)}
+    ${say("Der Kehrwert von " + F(3, 4, "plain") + " ist " + F(4, 3, "plain") + ".", 3)}` },
+  { eyebrow: "Kehrwert · Schritt 2", title: "Noch zwei Beispiele", dur: 10000, html: () => `
+    <div class="math big">${flip(2, 5)}</div>
+    ${say("Der Kehrwert von " + F(2, 5, "plain") + " ist " + F(5, 2, "plain") + ".", 2)}
+    ${say("Eine Zahl hat unten eine 1: 2 = " + F(2, 1, "plain") + ". Ihr Kehrwert ist " + F(1, 2, "plain") + ".", 3)}` },
+
+  /* ---------- Zahl durch Bruch: Schulstunden ---------- */
+  { eyebrow: "Zahl durch Bruch · Schritt 1", title: "6 Stunden in der Schule", dur: 9000, html: () => `
+    <p class="lead">Pia ist 6 Stunden in der Schule. Eine Schulstunde dauert ${F(3, 4)} Stunde.</p>
+    ${hours(0, 0)}
+    ${say("Jeder Streifen ist 1 Stunde. Er hat <span class=\"nn\">4 Viertel</span>.", 1)}` },
+  { eyebrow: "Zahl durch Bruch · Schritt 2", title: "Die erste Schulstunde", dur: 9000, html: () => `
+    ${hours(1, 0, true)}
+    ${say("Eine Schulstunde sind <span class=\"z\">3 Viertel</span>. Wir färben 3 Kästchen.", 1)}` },
+  { eyebrow: "Zahl durch Bruch · Schritt 3", title: "Die zweite Schulstunde", dur: 9000, html: () => `
+    ${hours(2, 1, true)}
+    ${say("Die nächsten 3 Viertel sind die zweite Schulstunde. Sie geht in die 2. Stunde hinein.", 1)}` },
+  { eyebrow: "Zahl durch Bruch · Schritt 4", title: "Immer weiter je 3 Viertel", dur: 14000, html: () => `
+    ${hours(8, 2, true)}
+    ${say("So geht es weiter, bis alle Kästchen gefärbt sind.", 0)}` },
+  { eyebrow: "Zahl durch Bruch · Schritt 5", title: "Wie viele Schulstunden sind es?", dur: 9000, html: () => `
+    ${hours(8, 8, true)}
+    ${say("Die letzte Zahl ist die <b>8</b>.", 0)}
+    ${say(`In 6 Stunden passen <span class="math small">${res("8 Schulstunden")}</span>`, 1)}` },
+  { eyebrow: "Die Regel · Schritt 1", title: "Aus Geteilt wird Mal", dur: 9000, html: () => `
+    <div class="math big">6 : ${F(3, 4)}</div>
+    ${say("Ersetze <b>:</b> durch <b>·</b>.", 0)}
+    <div class="math late" style="--k:1">6 · …</div>` },
+  { eyebrow: "Die Regel · Schritt 2", title: "Den Bruch umdrehen", dur: 9000, html: () => `
+    <div class="math big">6 · …</div>
+    ${say("Schreibe den <b>Kehrwert</b>: aus " + F(3, 4, "plain") + " wird " + F(4, 3, "plain") + ".", 0)}
+    <div class="math late" style="--k:1">6 · ${F(4, 3)}</div>` },
+  { eyebrow: "Die Regel · Schritt 3", title: "Ausrechnen", dur: 11000, html: () => `
+    <div class="math big">6 · ${F(4, 3)}</div>
+    ${say("Die 6 kommt auf den Bruchstrich:", 0)}
+    <div class="math late" style="--k:1">${F("6 · 4", 3)} ${op("=")} ${F(24, 3)}</div>
+    ${say("24 : 3 = 8.", 2)}
+    <div class="math late" style="--k:3">${res("8")}</div>` },
+  { eyebrow: "Die Regel · Probe", title: "Stimmt das Ergebnis?", dur: 9000, html: () => `
+    ${say("Rechne rückwärts: Ergebnis mal Bruch.", 0)}
+    <div class="math late" style="--k:1">8 · ${F(3, 4)} ${op("=")} ${F("8 · 3", 4)} ${op("=")} ${F(24, 4)} ${op("=")} 6 ✓</div>
+    ${say("Es kommt wieder 6 heraus. Das Ergebnis stimmt.", 2)}` },
+
+  /* ---------- Bruch durch Bruch ---------- */
+  { eyebrow: "Bruch durch Bruch · Schritt 1", title: "Der erste Bruch bleibt", dur: 10000, html: () => `
+    <div class="math big">${F(2, 5)} : ${F(3, 4)}</div>
+    ${say("Der <b>erste</b> Bruch bleibt stehen.", 0)}
+    ${say("Aus <b>:</b> wird <b>·</b>. Der <b>zweite</b> Bruch wird umgedreht.", 1)}
+    <div class="math late" style="--k:2">${F(2, 5)} · ${F(4, 3)}</div>` },
+  { eyebrow: "Bruch durch Bruch · Schritt 2", title: "Jetzt multiplizieren", dur: 10000, html: () => `
+    <div class="math big">${F(2, 5)} · ${F(4, 3)}</div>
+    ${say("Ein Bruchstrich:", 0)}
+    <div class="math late" style="--k:1">${F("2 · 4", "5 · 3")}</div>
+    ${say("Oben: 2 · 4 = 8. Unten: 5 · 3 = 15.", 2)}
+    <div class="math late" style="--k:3">${res(F(8, 15))}</div>` },
+  { eyebrow: "Bruch durch Bruch · Probe", title: "Stimmt das Ergebnis?", dur: 10000, html: () => `
+    ${say("Ergebnis mal " + F(3, 4, "plain") + " muss " + F(2, 5, "plain") + " ergeben.", 0)}
+    <div class="math late" style="--k:1">${F(8, 15)} · ${F(3, 4)} ${op("=")} ${F(`${cut(8, 2)} · ${cut(3, 1)}`, `${cut(15, 5)} · ${cut(4, 1)}`)} ${op("=")} ${F(2, 5)} ✓</div>` },
+  { eyebrow: "Gut zu wissen", title: "Durch einen echten Bruch teilen macht größer", dur: 11000, html: () => `
+    <div class="cmp">
+      <div style="--k:0"><h3>Durch 2 teilen</h3><span class="math small">6 : 2 ${op("=")} 3</span><p class="cap">Das Ergebnis ist kleiner als 6.</p></div>
+      <div style="--k:1"><h3>Durch ${F(3, 4, "plain")} teilen</h3><span class="math small">6 : ${F(3, 4)} ${op("=")} 8</span><p class="cap">Das Ergebnis ist größer als 6.</p></div>
+    </div>
+    ${say("Ein kleines Stück passt öfter hinein.", 2)}` },
+
+  /* ---------- Bruch durch Zahl mit Bild ---------- */
+  { eyebrow: "Bruch durch Zahl · Schritt 1", title: `Zuerst zeigen wir ${F(3, 5, "plain")}`, dur: 10000, html: () => `
+    <p class="lead">Wir rechnen ${F(3, 5)} : 2.</p>
+    ${area(5, 2, 3, 1, 2)}
+    ${say("<span class=\"nn\">5 Spalten</span>. Davon färben wir <span class=\"z\">3</span>.", 3)}` },
+  { eyebrow: "Bruch durch Zahl · Schritt 2", title: "In 2 gleiche Teile teilen", dur: 8000, html: () => `
+    ${area(5, 2, 3, 1, 3)}
+    ${say("„: 2“ heißt: in <b>2 gleiche Teile</b> teilen. Wir teilen waagerecht in 2 Reihen.", 0)}` },
+  { eyebrow: "Bruch durch Zahl · Schritt 3", title: "Einen Teil nehmen", dur: 8000, html: () => `
+    ${area(5, 2, 3, 1, 4)}
+    ${say("Ein Teil davon ist die <b>obere Reihe</b>.", 0)}` },
+  { eyebrow: "Bruch durch Zahl · Schritt 4", title: "Rot umrandet zählen", dur: 9000, html: () => `
+    ${area(5, 2, 3, 1, 5)}
+    ${say("Zähle die rot umrandeten Kästchen: <b>3</b>.", 3)}` },
+  { eyebrow: "Bruch durch Zahl · Schritt 5", title: "Alle Kästchen zählen", dur: 12000, html: () => `
+    ${area(5, 2, 3, 1, 6)}
+    ${say("Alle Kästchen: <b>10</b>.", 6)}
+    ${say(`3 von 10 Kästchen: <span class="math small">${res(F(3, 10))}</span>`, 7)}` },
+  { eyebrow: "Bruch durch Zahl · Die Regel", title: "Mit dem Kehrwert rechnen", dur: 12000, html: () => `
+    <div class="math big">${F(3, 5)} : 2</div>
+    ${say("Die 2 als Bruch: 2 = " + F(2, 1, "plain") + ". Ihr Kehrwert ist " + F(1, 2, "plain") + ".", 0)}
+    <div class="math late" style="--k:1">${F(3, 5)} · ${F(1, 2)} ${op("=")} ${F("3 · 1", "5 · 2")}</div>
+    <div class="math late" style="--k:2">${res(F(3, 10))}</div>
+    <div class="rule late" style="--k:3"><b>Kurz gesagt:</b> Bruch durch Zahl: den <b>Nenner</b> mit der Zahl malnehmen.</div>` },
+  { eyebrow: "Zusammenfassung", title: "Das Wichtigste", dur: 12000, html: () => `
+    <div class="boxes">
+      <div class="ibox" style="--k:0"><span class="inum">1</span><b>Kehrwert</b>Oben und unten tauschen.<span class="math small">${F(3, 4)} → ${F(4, 3)}</span></div>
+      <div class="ibox" style="--k:1"><span class="inum">2</span><b>Dividieren</b>Aus : wird ·, den <b>zweiten</b> Bruch umdrehen.<span class="math small">${F(2, 5)} : ${F(3, 4)} ${op("=")} ${F(2, 5)} · ${F(4, 3)}</span></div>
+      <div class="ibox" style="--k:2"><span class="inum">3</span><b>Zahlen</b>Eine Zahl hat unten eine 1.<span class="math small">2 ${op("=")} ${F(2, 1)} → ${F(1, 2)}</span></div>
+      <div class="ibox" style="--k:3"><span class="inum">4</span><b>Probe</b>Ergebnis mal Divisor ergibt die Startzahl.</div>
+    </div>` },
+  { eyebrow: "Probier es selbst", title: "Drei Aufgaben zum Üben", quiz: true, html: () => `
+    <p class="lead">Rechne Schritt für Schritt und trage die Zahlen in die Kästchen ein. Es gibt drei Tipps pro Aufgabe.</p>
+    <div class="quiz">${tasks.map((t, i) => task(t, i)).join("")}</div>` }
+];
+const B = (ans, label = "Zahl") => `<input class="box" inputmode="numeric" autocomplete="off" data-ans="${ans}" aria-label="${label}">`;
+
+const tasks = [
+  {
+    expr: `4 : ${F(2, 3)}`,
+    lines: [
+      ["Aus : wird ·. Schreibe den Kehrwert von ⅔ auf.", `4 · ${F(B(3, "Zähler"), B(2, "Nenner"))}`],
+      ["Die 4 kommt auf den Bruchstrich. Rechne oben aus.", `${F("4 · 3", 2)} <span class="op">=</span> ${F(B(12, "Zähler"), 2)}`],
+      ["Teile.", `12 : 2 <span class="op">=</span> ${B(6, "Ergebnis")}`]
+    ],
+    tips: ["Kehrwert: Oben und unten tauschen. Aus 2 oben und 3 unten wird 3 oben und 2 unten.", "4 · 3 = 12.", "12 : 2 = 6. Probe: 6 · ⅔ = 12/3 = 4."],
+    done: `Super! 4 : ${F(2, 3, "plain")} = 6`
+  },
+  {
+    expr: `${F(2, 3)} : ${F(4, 5)}`,
+    lines: [
+      ["Der erste Bruch bleibt. Aus : wird ·. Drehe den zweiten Bruch um.", `${F(2, 3)} · ${F(B(5, "Zähler"), B(4, "Nenner"))}`],
+      ["Zähler mal Zähler, Nenner mal Nenner.", `${F("2 · 5", "3 · 4")} <span class="op">=</span> ${F(B(10, "Zähler"), B(12, "Nenner"))}`],
+      ["Kürze: Beide Zahlen sind gerade. Teile durch 2.", `${F(B(5, "Zähler"), B(6, "Nenner"))}`]
+    ],
+    tips: ["Nur der zweite Bruch wird umgedreht: aus 4/5 wird 5/4.", "2 · 5 = 10 und 3 · 4 = 12.", "10 : 2 = 5 und 12 : 2 = 6."],
+    done: `Super! ${F(2, 3, "plain")} : ${F(4, 5, "plain")} = ${F(5, 6, "plain")}`
+  },
+  {
+    expr: `${F(4, 7)} : 2`,
+    lines: [
+      ["Schreibe die 2 als Bruch und bilde den Kehrwert.", `2 <span class="op">=</span> ${F(2, 1)} &nbsp; Kehrwert: ${F(B(1, "Zähler"), B(2, "Nenner"))}`],
+      ["Multipliziere.", `${F(4, 7)} · ${F(1, 2)} <span class="op">=</span> ${F("4 · 1", "7 · 2")} <span class="op">=</span> ${F(B(4, "Zähler"), B(14, "Nenner"))}`],
+      ["Kürze durch 2.", `${F(B(2, "Zähler"), B(7, "Nenner"))}`]
+    ],
+    tips: ["Eine Zahl hat unten eine 1. Umgedreht steht die 1 oben und die 2 unten.", "4 · 1 = 4 und 7 · 2 = 14.", "4 : 2 = 2 und 14 : 2 = 7."],
+    done: `Super! ${F(4, 7, "plain")} : 2 = ${F(2, 7, "plain")}`
+  }
+];
+
+function task(t, i) {
+  return `<div class="task" data-i="${i}">
+    <div class="math">${t.expr}</div>
+    <ol class="glines">${t.lines.map(([txt, m]) => `<li><span class="gtxt">${txt}</span><span class="math small">${m}</span></li>`).join("")}</ol>
+    <div class="actions"><button class="btn primary check" type="button" data-i="${i}">Prüfen</button>
+      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button></div>
+    <div class="tips" id="tips${i}"></div>
+    <div class="out" id="out${i}"></div>
+  </div>`;
+}
+
+function check(i) {
+  const box = stage.querySelector(`.task[data-i="${i}"]`), out = document.getElementById("out" + i);
+  const inputs = [...box.querySelectorAll("input.box")];
+  let empty = 0, wrong = 0;
+  inputs.forEach(inp => {
+    inp.classList.remove("ok", "bad");
+    if (inp.value.trim() === "") { empty++; return; }
+    const ok = parseInt(inp.value, 10) === +inp.dataset.ans;
+    inp.classList.add(ok ? "ok" : "bad");
+    if (!ok) wrong++;
+  });
+  if (!wrong && !empty) out.innerHTML = `<div class="fb ok">${tasks[i].done}</div>`;
+  else if (wrong) out.innerHTML = `<div class="fb no">Die orange Kästchen stimmen noch nicht. Schau dir den Tipp an und versuch es nochmal.</div>`;
+  else out.innerHTML = `<div class="fb no">Bisher alles richtig. Fülle noch die leeren Kästchen aus.</div>`;
+}
+
+function showTip(btn) {
+  const i = +btn.dataset.i, n = +btn.dataset.n, t = tasks[i].tips;
+  if (n >= t.length) return;
+  document.getElementById("tips" + i).insertAdjacentHTML("beforeend", `<div class="hint">💡 <b>Tipp ${n + 1}:</b> ${t[n]}</div>`);
+  btn.dataset.n = n + 1;
+  if (n + 1 >= t.length) { btn.textContent = "Alle Tipps angezeigt"; btn.disabled = true; }
+  else btn.textContent = `Tipp ${n + 2} anzeigen`;
+}
+
+let cur = 0;
+const stage = document.getElementById("stage"), prog = document.getElementById("progress");
+const prev = document.getElementById("prev"), next = document.getElementById("next");
+
+function render(animate = true) {
+  const s = steps[cur];
+  stage.className = animate ? "anim" : "";
+  stage.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h2>${s.title}</h2>${s.html()}
+    ${s.quiz ? "" : `<button class="replay" type="button" id="again">Animation nochmal abspielen</button>`}`;
+  prog.innerHTML = steps.map((_, i) =>
+    `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
+  prev.disabled = cur === 0;
+  next.textContent = cur === steps.length - 1 ? "Von vorne" : "Weiter";
+  try { localStorage.setItem("bruchdiv-v2", cur); } catch (e) {}
+}
+
+function go(i) { cur = (i + steps.length) % steps.length; render(); document.getElementById("card").scrollIntoView({ block: "nearest" }); }
+
+const playBtn = document.getElementById("play");
+let timer = null;
+function schedule() {
+  clearTimeout(timer);
+  if (steps[cur].quiz) { stopPlay(); return; }
+  timer = setTimeout(() => { go(cur + 1); schedule(); }, steps[cur].dur || 10000);
+}
+function startPlay() {
+  if (steps[cur].quiz) go(0);
+  playBtn.textContent = "⏸ Pause"; playBtn.setAttribute("aria-pressed", "true");
+  render(); schedule();
+}
+function stopPlay() {
+  clearTimeout(timer); timer = null;
+  playBtn.textContent = "▶ Automatisch abspielen"; playBtn.setAttribute("aria-pressed", "false");
+}
+playBtn.addEventListener("click", () => (timer ? stopPlay() : startPlay()));
+
+prev.addEventListener("click", () => { stopPlay(); cur > 0 && go(cur - 1); });
+next.addEventListener("click", () => { stopPlay(); go(cur === steps.length - 1 ? 0 : cur + 1); });
+prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { stopPlay(); go(+b.dataset.go); } });
+stage.addEventListener("click", e => {
+  if (e.target.id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
+  const c = e.target.closest(".check"); if (c) check(+c.dataset.i);
+  const t = e.target.closest(".tip"); if (t) showTip(t);
+});
+stage.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("input")) check(+e.target.closest(".task").dataset.i);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input")) return;
+  if (e.key === "ArrowRight") next.click();
+  if (e.key === "ArrowLeft" && cur > 0) prev.click();
+});
+
+try { const s = parseInt(localStorage.getItem("bruchdiv-v2"), 10); if (s >= 0 && s < steps.length) cur = s; } catch (e) {}
+render();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>

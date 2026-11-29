@@ -1,0 +1,944 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gelingensnachweis 7.3 Regel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #eef1fb; --card: #ffffff; --ink: #16193a; --muted: #5a5f80; --line: #d5daf0;
+  --brand: #0033ff; --brand-ink: #ffffff; --zaehler: #d62839; --nenner: #0a5bd6;
+  --fill: #ff9f1c; --fill-soft: #ffe4bf; --cell: #f4f6fd;
+  --good: #1f8a4c; --good-bg: #e2f5ea; --warn: #b25e00; --warn-bg: #fff1dc; --bad: #c0392b; --bad-bg: #fde6e3;
+  --tip-bg: #f1f3fa; --red: #e30613;
+  --font-display: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+  --font-body: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+    --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a;
+    --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --bad: #ff8a7a; --bad-bg: #3d1a16; --tip-bg: #20244a; --red: #ff5a63;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1024; --card: #181b36; --ink: #eef0ff; --muted: #a6abd0; --line: #2d3260;
+  --brand: #2f5bff; --zaehler: #ff6b78; --nenner: #6ea8ff; --fill: #ffb347; --fill-soft: #4a3518; --cell: #22264a;
+  --good: #5fd18f; --good-bg: #173a29; --warn: #ffb44d; --warn-bg: #3d2a10; --bad: #ff8a7a; --bad-bg: #3d1a16; --tip-bg: #20244a; --red: #ff5a63;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
+header.bar { background: var(--brand); color: var(--brand-ink); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; gap: 16px; }
+.logo { background: #fff; border-radius: 8px; padding: 6px; flex: none; }
+.logo div { background: #808080; color: #fff; border-radius: 5px; width: 46px; height: 46px; display: grid; place-items: center; font: 800 18px/1 Georgia, serif; }
+.logo span { display: block; text-align: center; }
+.logo hr { border: 0; border-top: 2px solid #fff; width: 22px; margin: 2px auto; }
+.bar .ttl { flex: 1; min-width: 0; }
+.bar h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 4.4vw, 30px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.bar p { margin: 2px 0 0; font-size: 14px; opacity: .9; }
+.badge { display: inline-block; background: var(--red); color: #fff; border-radius: 6px; padding: 0 8px; font-weight: 700; font-size: 13px; margin-left: 4px; }
+.timer { flex: none; background: rgba(255,255,255,.18); border-radius: 10px; padding: 6px 10px; font: 700 20px var(--font-body); font-variant-numeric: tabular-nums; text-align: center; min-width: 78px; }
+.timer small { display: block; font-size: 11px; font-weight: 500; opacity: .85; }
+.timer.low { background: var(--fill); color: #16193a; }
+.card { background: var(--card); border-radius: 16px; border: 1px solid var(--line); padding: clamp(18px, 4vw, 30px); min-width: 0; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; }
+.progress button { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted); font: 700 13px var(--font-body); cursor: pointer; }
+.progress button[aria-current="step"] { outline: 3px solid var(--brand); outline-offset: 2px; }
+.progress button.ok1 { background: var(--good); border-color: var(--good); color: #fff; }
+.progress button.help { background: var(--fill); border-color: var(--fill); color: #16193a; }
+.progress button.sol { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; margin: 18px 0 4px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 5vw, 32px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.lead { margin: 0 0 16px; max-width: 62ch; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.05; vertical-align: middle; }
+.frac .n { color: var(--zaehler); padding: 0 4px; }
+.frac .d { color: var(--nenner); border-top: 3px solid var(--ink); padding: 2px 4px 0; }
+.math { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: clamp(22px, 5vw, 28px); font-weight: 700; margin: 0; }
+.op { color: var(--muted); font-weight: 500; }
+.items { display: grid; gap: 14px; margin: 8px 0 4px; }
+.item { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.item .lbl { font-weight: 700; color: var(--muted); min-width: 26px; }
+.item.ok { border-color: var(--good); background: var(--good-bg); }
+.item.no { border-color: var(--warn); background: var(--warn-bg); }
+.story { background: var(--tip-bg); border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; font-size: 18px; }
+.ans { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.ans .barline { width: 64px; border-top: 3px solid var(--ink); }
+input.box { width: 64px; font: 700 22px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 3px; }
+input.box.n { color: var(--zaehler); } input.box.d { color: var(--nenner); }
+input.box.wide { width: 88px; }
+.unit { font-size: 22px; font-weight: 700; }
+input:focus-visible, .btn:focus-visible, .progress button:focus-visible, .link:focus-visible { outline: 3px solid var(--fill); outline-offset: 2px; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.btn { font: 700 16px var(--font-body); border-radius: 12px; padding: 12px 20px; cursor: pointer; border: 2px solid var(--brand); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn.go { background: var(--good); border-color: var(--good); color: #fff; }
+.btn:disabled { opacity: .35; cursor: default; }
+.link { background: none; border: 0; color: var(--brand); font: 600 15px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.fb { font-size: 16px; border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.tips { display: grid; gap: 8px; margin-top: 10px; }
+.hint { background: var(--tip-bg); border-left: 5px solid var(--fill); border-radius: 8px; padding: 8px 12px; font-size: 16px; }
+.hint .math { font-size: 20px; display: inline-flex; vertical-align: middle; }
+.sol { border: 2px dashed var(--bad); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.sol h3 { margin: 0 0 6px; font-size: 16px; color: var(--bad); }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.steps li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 900ms); }
+.steps .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.steps .txt { font-size: 15px; color: var(--muted); flex: 1 1 150px; min-width: 0; }
+.steps .math { font-size: clamp(19px, 4.4vw, 24px); }
+@keyframes fadein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pop { animation: pop .5s both; }
+@keyframes pop { 0% { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
+.controls { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+.rules { display: grid; gap: 10px; margin: 6px 0 18px; padding: 0; list-style: none; counter-reset: r; }
+.rules li { counter-increment: r; padding-left: 38px; position: relative; }
+.rules li::before { content: counter(r); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 14px; display: grid; place-items: center; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; background: var(--c); border: 2px solid var(--b, var(--c)); }
+label.name { display: grid; gap: 4px; font-weight: 700; max-width: 360px; margin-bottom: 16px; }
+label.name input { font: 500 18px var(--font-body); padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+.timeup { background: var(--fill-soft); border-radius: 10px; padding: 10px 14px; font-weight: 600; margin-bottom: 12px; }
+table.res { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 16px; }
+table.res th, table.res td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.res th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.pill.ok1 { background: var(--good-bg); color: var(--good); }
+.pill.help { background: var(--fill-soft); color: var(--warn); }
+.pill.sol { background: var(--bad-bg); color: var(--bad); }
+.pill.open { background: var(--tip-bg); color: var(--muted); }
+.score { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 8px 0 6px; }
+.meter { flex: 1 1 220px; height: 22px; background: var(--cell); border-radius: 999px; overflow: hidden; border: 2px solid var(--line); }
+.meter i { display: block; height: 100%; width: 0; background: var(--good); border-radius: 999px; transition: width 1.4s ease; }
+.big { font: 800 clamp(30px, 7vw, 44px)/1 var(--font-display); }
+.todo { background: var(--tip-bg); border-left: 5px solid var(--brand); border-radius: 10px; padding: 12px 16px; margin-top: 8px; }
+.todo ul { margin: 6px 0 0; padding-left: 20px; }
+.stamp { font-size: 14px; color: var(--muted); margin-top: 14px; }
+footer { text-align: center; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print { header.bar .timer, .controls, .progress { display: none; } body { background: #fff; } }
+.fb.pts { background: var(--tip-bg); color: var(--ink); }
+.cap { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.grade { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-radius: 14px; padding: 16px 18px; border: 3px solid; }
+.grade.pass { background: var(--good-bg); border-color: var(--good); }
+.grade.fail { background: var(--bad-bg); border-color: var(--bad); }
+.grade .gl, .grade .gr { display: grid; gap: 2px; }
+.grade .gr { text-align: right; }
+.grade .note { font: 800 clamp(22px, 5vw, 30px)/1.1 var(--font-display); }
+.grade .pf { font-weight: 700; font-size: 18px; }
+.grade.pass .pf { color: var(--good); } .grade.fail .pf { color: var(--bad); }
+.meter { display: block; margin: 8px 0 4px; }
+h3.sub { font-family: var(--font-display); font-size: 22px; margin: 22px 0 4px; }
+.tw { overflow-x: auto; }
+table.ov td { vertical-align: middle; }
+table.ov .math { font-size: 18px; gap: 4px 6px; }
+table.ov .frac { font-size: 17px; }
+table.ov td.nr { font-weight: 700; color: var(--muted); }
+table.ov td.pt { white-space: nowrap; font-weight: 700; }
+table.ov tr.ok1 td.pt { color: var(--good); } table.ov tr.help td.pt { color: var(--warn); } table.ov tr.sol td.pt { color: var(--bad); }
+.sym { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; }
+.sym.ok1 { background: var(--good-bg); } .sym.help { background: var(--fill-soft); } .sym.sol { background: var(--bad-bg); } .sym.open { background: var(--tip-bg); }
+table.key tr.me td { background: var(--fill-soft); font-weight: 700; }
+.aw { position: relative; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; border-radius: 10px; padding: 2px 4px; vertical-align: middle; }
+.aw .ans { flex: none; }
+.awcap { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 1.2; color: var(--muted); font-weight: 600; white-space: nowrap; text-align: center; }
+.awcap .frac { font-size: 11px; }
+.awcap .frac .d { border-top-width: 1.5px; padding-top: 0; }
+.item { align-items: center; row-gap: 14px; }
+.item.hascap { padding-bottom: 34px; }
+.item .math { margin: 0; }
+.item .lbl { align-self: center; }
+.item > .op { align-self: center; }
+.aw.ok input.box { border-color: var(--good); background: var(--good-bg); }
+.aw.no input.box { border-color: var(--warn); background: var(--warn-bg); }
+.tzcards { display: grid; gap: 12px; margin: 8px 0; }
+.tzcard { border: 2px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; animation: fadein .45s both; animation-delay: calc(var(--k, 0) * 300ms); }
+.tzcard.help { border-left-color: var(--fill); }
+.tzcard.sol, .tzcard.open { border-left-color: var(--bad); }
+.tzhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tzpts { font-weight: 700; color: var(--muted); font-size: 14px; }
+.tzrule { background: var(--tip-bg); border-radius: 8px; padding: 6px 10px; font-size: 15px; }
+.tzdo { font-size: 15px; }
+.strong { background: var(--good-bg); border-radius: 10px; padding: 10px 14px; margin-top: 10px; }
+.strong ul { margin: 4px 0 0; padding-left: 4px; list-style: none; }
+.item.kz { margin-left: 28px; border-style: dashed; background: var(--tip-bg); }
+.item.kz .kzt { font-weight: 700; color: var(--muted); }
+.item.kz.done input.box { border-color: var(--good); background: var(--good-bg); }
+.item.kz + .item.kz { margin-top: -6px; }
+.fig { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto 12px; }
+select.box { font: 700 18px var(--font-body); border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 5px 8px; min-width: 170px; }
+.aw.ok select.box { border-color: var(--good); background: var(--good-bg); }
+.aw.no select.box { border-color: var(--warn); background: var(--warn-bg); }
+.ptin { display: inline-flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 700; }
+.item > .op { flex: 1 1 240px; }
+.item > .math { font-size: clamp(18px, 4.2vw, 22px); }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="logo" aria-hidden="true"><div><svg width="34" height="30" viewBox="0 0 34 30"><polygon points="3,27 31,27 12,4" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
+    <div class="ttl">
+      <h1>Gelingensnachweis</h1>
+      <p>Mathematik Geometrie R 7 · Dreiecke und Vierecke <span class="badge">Regelstandard</span></p>
+    </div>
+    <div class="timer" id="timer" hidden><span id="clock">15:00</span><small>Minuten</small></div>
+  </header>
+
+  <main class="card" aria-live="polite">
+    <nav class="progress" id="progress" aria-label="Aufgaben" hidden></nav>
+    <div id="stage"></div>
+    <div class="controls" id="controls" hidden>
+      <button class="btn ghost" id="prev" type="button">Zurück</button>
+      <button class="btn primary" id="next" type="button">Weiter</button>
+    </div>
+  </main>
+
+  <footer>Rechne oder zeichne zuerst im Heft. Trage dann dein Ergebnis ein oder wähle aus und drücke „Prüfen“.</footer>
+</div>
+
+<script>
+/*DATA-START*/
+const F = (n, d) => `<span class="frac"><span class="n">${n}</span><span class="d">${d}</span></span>`;
+const M = (s) => `<span class="math">${s}</span>`;
+const X = `<span class="op">·</span>`, D = `<span class="op">:</span>`, E = `<span class="op">=</span>`;
+const TXT = (s) => `<span class="op" style="font-size:20px">${s}</span>`;
+/* ---- Figuren (SVG). Eckpunkte meist unten links mit A, dann gegen den Uhrzeigersinn ---- */
+const SV = (inner, w = 320, h = 205) => `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="Zeichnung">${inner}</svg>`;
+const cen = (P) => { const v = Object.values(P); return [v.reduce((s, p) => s + p[0], 0) / v.length, v.reduce((s, p) => s + p[1], 0) / v.length]; };
+const out = (P, p, d) => { const c = cen(P); const dx = p[0] - c[0], dy = p[1] - c[1], l = Math.hypot(dx, dy) || 1; return [p[0] + dx / l * d, p[1] + dy / l * d]; };
+const tx = (p, t, col = "var(--nenner)", sz = 17, it = false) => `<text x="${p[0]}" y="${p[1]}" fill="${col}" font-size="${sz}" font-weight="800" text-anchor="middle" dominant-baseline="middle"${it ? ' font-style="italic"' : ""}>${t}</text>`;
+/* Vieleck mit Eckpunktnamen; o.ang = {A: "90°"} Winkeltexte innen; o.ra = Ecke mit rechtem Winkel; o.side = [["A","B","6 cm"]] */
+const fig = (P, o = {}) => {
+  const n = Object.keys(P);
+  let h = `<polygon points="${n.map((k) => P[k].join(",")).join(" ")}" fill="var(--fill-soft)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>`;
+  h += o.extra || "";
+  if (o.ra) { const i = n.indexOf(o.ra), V = P[o.ra], U = P[n[(i + n.length - 1) % n.length]], W = P[n[(i + 1) % n.length]];
+    const u = [(U[0] - V[0]) / Math.hypot(U[0] - V[0], U[1] - V[1]), (U[1] - V[1]) / Math.hypot(U[0] - V[0], U[1] - V[1])], w = [(W[0] - V[0]) / Math.hypot(W[0] - V[0], W[1] - V[1]), (W[1] - V[1]) / Math.hypot(W[0] - V[0], W[1] - V[1])], s = 16;
+    h += `<polyline points="${V[0] + u[0] * s},${V[1] + u[1] * s} ${V[0] + (u[0] + w[0]) * s},${V[1] + (u[1] + w[1]) * s} ${V[0] + w[0] * s},${V[1] + w[1] * s}" fill="none" stroke="var(--zaehler)" stroke-width="2.5"/>`; }
+  Object.entries(o.ang || {}).forEach(([k, t]) => { const c = cen(P), p = P[k], l = Math.hypot(c[0] - p[0], c[1] - p[1]); h += tx([p[0] + (c[0] - p[0]) / l * 42, p[1] + (c[1] - p[1]) / l * 42], t, "var(--zaehler)", 14); });
+  (o.side || []).forEach(([a, b, t]) => { const m = [(P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2]; h += tx(out(P, m, 30), t, "#2f7d32", 15); });
+  n.forEach((k) => { h += `<circle cx="${P[k][0]}" cy="${P[k][1]}" r="4" fill="var(--ink)"/>` + tx(out(P, P[k], 17), k); });
+  return SV(h, o.w, o.h);
+};
+/* Koordinatensystem 0..mx, 0..my mit Punkten {A:[1,1]} */
+const kos = (pts, mx = 8, my = 6, u = 30) => {
+  const W = (mx + 1.3) * u, H = (my + 1.3) * u, x0 = u * .8, y0 = H - u * .8, X0 = (x) => x0 + x * u, Y0 = (y) => y0 - y * u;
+  let h = "";
+  for (let i = 0; i <= mx; i++) h += `<line x1="${X0(i)}" y1="${Y0(0)}" x2="${X0(i)}" y2="${Y0(my)}" stroke="var(--line)" stroke-width="1"/>` + `<text x="${X0(i)}" y="${y0 + 15}" font-size="11" fill="var(--muted)" text-anchor="middle">${i}</text>`;
+  for (let j = 0; j <= my; j++) h += `<line x1="${X0(0)}" y1="${Y0(j)}" x2="${X0(mx)}" y2="${Y0(j)}" stroke="var(--line)" stroke-width="1"/>` + (j ? `<text x="${x0 - 10}" y="${Y0(j) + 4}" font-size="11" fill="var(--muted)" text-anchor="middle">${j}</text>` : "");
+  h += `<line x1="${X0(0)}" y1="${Y0(0)}" x2="${X0(mx) + 10}" y2="${Y0(0)}" stroke="var(--ink)" stroke-width="2"/><line x1="${X0(0)}" y1="${Y0(0)}" x2="${X0(0)}" y2="${Y0(my) - 10}" stroke="var(--ink)" stroke-width="2"/>`;
+  const k = Object.keys(pts);
+  h += `<polyline points="${k.map((n) => X0(pts[n][0]) + "," + Y0(pts[n][1])).join(" ")}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+  k.forEach((n) => { h += `<circle cx="${X0(pts[n][0])}" cy="${Y0(pts[n][1])}" r="5" fill="var(--nenner)"/>` + tx([X0(pts[n][0]) + (pts[n][0] <= mx / 2 ? -13 : 13), Y0(pts[n][1]) + (pts[n][1] <= my / 2 ? 13 : -13)], n, "var(--nenner)", 15); });
+  return SV(h, W, H);
+};
+const WA = ["spitzwinklig", "rechtwinklig", "stumpfwinklig"], SA = ["gleichseitig", "gleichschenklig", "unregelmäßig"];
+const VA = ["Quadrat", "Rechteck", "Parallelogramm", "Raute", "Trapez", "Drachenviereck"];
+const sel = (v, opts) => ({ t: "sel", v, opts });
+const cm = (v, unit = "cm", err) => ({ t: "num", v, unit, err });
+// Notenschlüssel Jahrgang 7: Mittelwert aus G-Kurs und E-Kurs (Klassenarbeiten Mathematik)
+const BANDS = [
+  { n: 1, g: "sehr gut", min: 85 },
+  { n: 2, g: "gut", min: 69 },
+  { n: 3, g: "befriedigend", min: 53 },
+  { n: 4, g: "ausreichend", min: 37.5 },
+  { n: 5, g: "mangelhaft", min: 19 },
+  { n: 6, g: "ungenügend", min: 0 }
+];
+const PER_ITEM = 2;
+const TZ = [
+  { name: "Ich kann ein Dreieck beschriften und nach Winkeln und Seiten benennen.", input: "INPUT Dreiecksarten", ab: "AB Dreiecksarten" },
+  { name: "Ich kann Vierecke an ihren Eigenschaften erkennen und im Koordinatensystem ergänzen.", input: "INPUT Vierecksarten", ab: "AB Vierecksarten" },
+  { name: "Ich kann den Umfang von Dreiecken und Vierecken berechnen.", input: "INPUT Umfang von Dreiecken und Vierecken", ab: "AB Umfang von Dreiecken und Vierecken" },
+  { name: "Ich kann den Flächeninhalt von Dreiecken berechnen.", input: "INPUT Flächeninhalt von Dreiecken", ab: "AB Flächeninhalt von Dreiecken" },
+  { name: "Ich kann den Flächeninhalt von Parallelogramm, Trapez und Drachenviereck berechnen.", input: "INPUT Flächeninhalt von Vierecken", ab: "AB Flächeninhalt von Vierecken" }
+];
+/* ---- Zufall: Bei jedem Start (und bei „Neu starten“) entstehen neue Zahlen, Namen und Figuren. ---- */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const P = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const SH = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const r2 = (x) => Math.round(x * 100) / 100;
+const DE = (x) => String(r2(x)).replace(".", ",");
+const NAMES = ["Lena", "Ali", "Mia", "Emre", "Sophie", "Noah", "Elif", "Ben", "Lara", "Yusuf", "Hannah", "Can", "Amira", "Luca", "Zeynep", "Finn", "Leonie", "Jonas", "Ayla", "Mats", "Nele", "Deniz", "Paul", "Sara", "Milan", "Ronja", "Ilyas", "Emma"];
+let nameBag = [];
+const NM = () => { if (!nameBag.length) nameBag = SH(NAMES); return nameBag.pop(); };
+/* g · h soll gerade sein (ganzzahlige Fläche beim Dreieck) */
+const evenPair = (g1, g2, h1, h2, not) => { let g, h; do { g = R(g1, g2); h = R(h1, h2); } while ((g * h) % 2 || (not && g === not[0] && h === not[1])); return [g, h]; };
+const oddPair = (g1, g2, h1, h2) => { let g, h; do { g = R(g1, g2); h = R(h1, h2); } while ((g * h) % 2 === 0); return [g, h]; };
+const errs = (list) => { const seen = new Set(); return list.filter((e) => { const k = r2(e.v); if (seen.has(k)) return false; seen.add(k); return true; }); };
+/* Winkel eines Dreiecks aus den Koordinaten, gerundet, Summe genau 180° */
+const triAng = (T) => {
+  const k = ["A", "B", "C"];
+  const a = k.map((v, i) => { const p = T[v], q = T[k[(i + 1) % 3]], r = T[k[(i + 2) % 3]];
+    const u = [q[0] - p[0], q[1] - p[1]], w = [r[0] - p[0], r[1] - p[1]];
+    return Math.acos((u[0] * w[0] + u[1] * w[1]) / (Math.hypot(u[0], u[1]) * Math.hypot(w[0], w[1]))) * 180 / Math.PI; });
+  const A = Math.round(a[0]), B = Math.round(a[1]); return { A, B, C: 180 - A - B };
+};
+/* Zufälliges Dreieck: A unten links, B unten rechts, C oben (gegen den Uhrzeigersinn) */
+const randTri = (art) => {
+  for (;;) {
+    let T, ra = null;
+    if (art === "rechtwinklig") {
+      if (Math.random() < 0.5) { T = { A: [50, 160], B: [R(220, 285), 160], C: [50, R(35, 70)] }; ra = "A"; }
+      else { const bx = R(210, 270); T = { A: [40, 160], B: [bx, 160], C: [bx, R(35, 70)] }; ra = "B"; }
+    } else if (art === "spitzwinklig") T = { A: [40, 165], B: [R(250, 290), 165], C: [R(120, 190), R(22, 45)] };
+    else T = Math.random() < 0.5 ? { A: [40, 165], B: [R(170, 205), 165], C: [R(255, 295), R(60, 100)] } : { A: [30, 165], B: [290, 165], C: [R(120, 200), R(110, 122)] };
+    const w = triAng(T), mx = Math.max(w.A, w.B, w.C), mn = Math.min(w.A, w.B, w.C);
+    if (mn < 22) continue;
+    if (art === "spitzwinklig" && (mx > 82 || mx < 62)) continue;
+    if (art === "stumpfwinklig" && mx < 102) continue;
+    const ang = {}; ["A", "B", "C"].forEach((k) => { if (k !== ra) ang[k] = w[k] + "°"; });
+    return { T, ra, w, ang };
+  }
+};
+/* Dreieck nach Seiten mit zufälligen Längen */
+const sideTri = () => {
+  const t = P(SA); let s;
+  if (t === "gleichseitig") { const x = R(3, 9); s = [x, x, x]; }
+  else if (t === "gleichschenklig") { const x = R(3, 9); let y; do { y = R(3, 9); } while (y === x || y >= 2 * x); s = SH([x, x, y]); }
+  else { let a, b, c; do { a = R(3, 9); b = R(3, 9); c = R(3, 9); } while (new Set([a, b, c]).size < 3 || Math.max(a, b, c) * 2 >= a + b + c); s = [a, b, c]; }
+  const tip = t === "gleichseitig" ? "Alle drei Seiten sind gleich lang: gleichseitig." : t === "gleichschenklig" ? "Genau zwei Seiten sind gleich lang: gleichschenklig." : "Alle drei Seiten sind verschieden lang: unregelmäßig.";
+  const why = t === "gleichseitig" ? "alle 3 gleich lang" : t === "gleichschenklig" ? "genau 2 gleich lang" : "alle verschieden lang";
+  return { t, s, tip, why, txt: s.map((x) => x + " cm").join(", ").replace(/, ([^,]*)$/, " und $1") };
+};
+const WTIP = { rechtwinklig: "Ein Winkel ist genau 90° (rechter Winkel).", spitzwinklig: "Alle Winkel sind kleiner als 90°.", stumpfwinklig: "Ein Winkel ist größer als 90°." };
+const GREEK = { A: "α", B: "β", C: "γ" };
+const TRI_OBJ = [
+  { o: "ein Geodreieck", d: "Es hat einen <b>rechten Winkel</b>. Die beiden kurzen Seiten sind <b>gleich lang</b>.", w: "rechtwinklig", s: "gleichschenklig", sw: "ein Winkel ist 90°", ss: "zwei Seiten gleich lang" },
+  { o: "ein Verkehrsschild „Vorfahrt achten“", d: "Alle drei Seiten sind <b>gleich lang</b>. Jeder Winkel ist <b>60°</b> groß.", w: "spitzwinklig", s: "gleichseitig", sw: "alle Winkel kleiner als 90°", ss: "alle 3 Seiten gleich lang" },
+  { o: "einen Dachgiebel", d: "Oben ist ein Winkel von <b>120°</b>. Die beiden schrägen Seiten sind <b>gleich lang</b>.", w: "stumpfwinklig", s: "gleichschenklig", sw: "ein Winkel ist größer als 90°", ss: "zwei Seiten gleich lang" },
+  { o: "eine Rampe von der Seite", d: "Sie hat einen <b>rechten Winkel</b>. Die Seiten sind <b>3 m, 4 m und 5 m</b> lang.", w: "rechtwinklig", s: "unregelmäßig", sw: "ein Winkel ist 90°", ss: "alle Seiten verschieden lang" },
+  { o: "einen Wimpel", d: "Die Winkel sind <b>70°, 70° und 40°</b>. Die beiden langen Seiten sind <b>gleich lang</b>.", w: "spitzwinklig", s: "gleichschenklig", sw: "alle Winkel kleiner als 90°", ss: "zwei Seiten gleich lang" },
+  { o: "ein Stück Blechpizza", d: "Die Winkel sind <b>30°, 50° und 100°</b>. Alle Seiten sind <b>verschieden lang</b>.", w: "stumpfwinklig", s: "unregelmäßig", sw: "ein Winkel ist größer als 90°", ss: "alle Seiten verschieden lang" },
+  { o: "ein Dreieckstuch", d: "Es hat einen <b>rechten Winkel</b>. Die Seiten am rechten Winkel sind beide <b>70 cm</b> lang.", w: "rechtwinklig", s: "gleichschenklig", sw: "ein Winkel ist 90°", ss: "zwei Seiten gleich lang" }
+];
+const VDESC = {
+  Quadrat: "4 gleich lange Seiten und 4 rechte Winkel.",
+  Rechteck: "4 rechte Winkel. Gegenüberliegende Seiten sind gleich lang. Nicht alle Seiten sind gleich lang.",
+  Parallelogramm: "Gegenüberliegende Seiten sind parallel und gleich lang. Es gibt keine rechten Winkel. Nicht alle Seiten sind gleich lang.",
+  Raute: "Alle 4 Seiten sind gleich lang. Es gibt keine rechten Winkel.",
+  Trapez: "Nur 2 Seiten sind zueinander parallel.",
+  Drachenviereck: "Je zwei benachbarte Seiten sind gleich lang. Die Diagonalen stehen senkrecht aufeinander."
+};
+const VTIP = {
+  Quadrat: "4 rechte Winkel und alle Seiten gleich lang: Das ist das Quadrat.",
+  Rechteck: "4 rechte Winkel haben Quadrat und Rechteck. Beim Quadrat sind alle Seiten gleich lang.",
+  Parallelogramm: "Gegenüber parallel und gleich lang, aber keine rechten Winkel: kein Rechteck.",
+  Raute: "4 gleich lange Seiten ohne rechte Winkel: nicht das Quadrat.",
+  Trapez: "Nur ein Paar paralleler Seiten: Das ist das Trapez.",
+  Drachenviereck: "Benachbarte Seiten gleich lang: Das ist das Drachenviereck."
+};
+const V_OBJ = [
+  { o: "Eine Fliese", d: "hat <b>4 gleich lange Seiten</b> und <b>4 rechte Winkel</b>.", s: "Die Fliese", v: "Quadrat", why: "4 gleich lange Seiten und 4 rechte Winkel" },
+  { o: "Ein Papierdrachen", d: "hat <b>zwei Paar Nachbarseiten</b>, die jeweils gleich lang sind.", s: "Der Papierdrachen", v: "Drachenviereck", why: "zwei Paar gleich lange Nachbarseiten" },
+  { o: "Eine Tür", d: "hat <b>4 rechte Winkel</b>. Sie ist 2 m hoch und 90 cm breit.", s: "Die Tür", v: "Rechteck", why: "4 rechte Winkel, nicht alle Seiten gleich lang" },
+  { o: "Ein Muster auf einem Pullover", d: "hat <b>4 gleich lange Seiten</b>, aber <b>keine rechten Winkel</b>.", s: "Das Muster", v: "Raute", why: "4 gleich lange Seiten, keine rechten Winkel" },
+  { o: "Eine Rampe von der Seite", d: "hat Boden und Oberkante <b>parallel</b>, aber <b>verschieden lang</b>. Die anderen Seiten sind nicht parallel.", s: "Die Rampe", v: "Trapez", why: "nur ein Paar paralleler Seiten" },
+  { o: "Ein schräger Parkplatz", d: "hat gegenüberliegende Seiten, die <b>parallel und gleich lang</b> sind, aber <b>keine rechten Winkel</b>. Nicht alle Seiten sind gleich lang.", s: "Der Parkplatz", v: "Parallelogramm", why: "gegenüber parallel und gleich lang, keine rechten Winkel" },
+  { o: "Ein Schachbrett", d: "hat <b>4 gleich lange Seiten</b> und <b>4 rechte Winkel</b>.", s: "Das Schachbrett", v: "Quadrat", why: "4 gleich lange Seiten und 4 rechte Winkel" },
+  { o: "Ein Handy-Bildschirm", d: "hat <b>4 rechte Winkel</b>. Er ist 15 cm lang und 7 cm breit.", s: "Der Bildschirm", v: "Rechteck", why: "4 rechte Winkel, nicht alle Seiten gleich lang" }
+];
+const pickObj = (list, n) => { const out = []; for (const o of SH(list)) { if (!out.some((x) => x.v === o.v)) out.push(o); if (out.length === n) break; } return out; };
+const ERR_D2 = "Du hast g · h gerechnet, aber nicht durch 2 geteilt.";
+const ERR_2AB = "Bei u = 2 · a + 2 · b musst du beide Seiten verdoppeln. Du hast nur a + b gerechnet.";
+function makeTasks() {
+  nameBag = [];
+  const T = [];
+  /* 1 Dreiecke benennen */
+  { const art = P(WA), tr = randTri(art), X = P(["A", "B", "C"]), st = sideTri();
+    const big = ["A", "B", "C"].reduce((m, k) => (tr.w[k] > tr.w[m] ? k : m), "A");
+    T.push({ tz: 0, title: "Dreiecke benennen", lead: "Schau dir das Dreieck genau an. Wähle aus.",
+      fig: fig(tr.T, { ra: tr.ra, ang: tr.ang }),
+      items: [
+        { q: TXT("Nach Winkeln ist das Dreieck"), a: sel(art, WA) },
+        { q: TXT(`Der Winkel bei ${X} heißt`), a: sel(GREEK[X], ["α", "β", "γ"]) },
+        { q: TXT(`Ein anderes Dreieck hat die Seiten ${st.txt}. Nach Seiten ist es`), a: sel(st.t, SA) }
+      ],
+      tips: ["Suche den größten Winkel. Ist er 90°, kleiner oder größer?", "Der Winkel bei A heißt α, bei B heißt β, bei C heißt γ.", st.tip],
+      sol: [
+        ["a) größter Winkel", art === "rechtwinklig" ? `90° bei ${tr.ra}` : `${tr.w[big]}° bei ${big}`],
+        ["a) " + WTIP[art], art],
+        [`b) Winkel bei ${X}`, GREEK[X]],
+        [`c) Seiten ${st.txt}`, `${st.why} → ${st.t}`]
+      ] }); }
+  /* 2 Dreieck im Alltag */
+  { const o = P(TRI_OBJ), n = NM();
+    T.push({ tz: 0, title: "Dreiecke im Alltag", lead: "Lies genau. Benenne wie in Aufgabe 1.",
+      story: `${n} schaut sich ${o.o} an. ${o.d}<br><b>Wie heißt das Dreieck?</b>`,
+      items: [
+        { q: TXT("Nach Seiten:"), a: sel(o.s, SA) },
+        { q: TXT("Nach Winkeln:"), a: sel(o.w, WA) }
+      ],
+      tips: ["Wie viele Seiten sind gleich lang?", "Ist ein Winkel 90° oder größer als 90°?", WTIP[o.w]],
+      sol: [
+        [`a) ${o.ss}`, o.s],
+        [`b) ${o.sw}`, o.w],
+        ["Antwort", `Das Dreieck ist ${o.s} und ${o.w}.`]
+      ] }); }
+  /* 3 Vierecke erkennen + Parallelogramm ergänzen */
+  { const [v1, v2] = SH(Object.keys(VDESC)).slice(0, 2);
+    let x0, w, dx, h; do { x0 = R(1, 2); w = R(3, 4); dx = R(1, 3); h = R(2, 4); } while (x0 + w + dx > 8);
+    const y0 = 1, A = [x0, y0], B = [x0 + w, y0], C = [x0 + w + dx, y0 + h], D = [x0 + dx, y0 + h];
+    T.push({ tz: 1, title: "Vierecke erkennen", lead: "Lies die Eigenschaften. Wähle das Viereck. Ergänze bei c) den Punkt D.",
+      fig: kos({ A, B, C }, 8, 5),
+      items: [
+        { q: TXT(VDESC[v1]), a: sel(v1, VA) },
+        { q: TXT(VDESC[v2]), a: sel(v2, VA) },
+        { q: TXT("A, B und C sind Ecken eines Parallelogramms ABCD. D ="), a: { t: "pt", x: D[0], y: D[1] } }
+      ],
+      tips: [VTIP[v1], VTIP[v2], `Von B nach C gehst du ${dx} nach rechts und ${h} nach oben. Gehe von A genauso.`],
+      sol: [
+        ["a) " + VDESC[v1], v1],
+        ["b) " + VDESC[v2], v2],
+        ["c) Schritt von B nach C", `${dx} nach rechts, ${h} nach oben`],
+        ["c) denselben Schritt von A aus", `A(${x0} | ${y0}) → ${x0} + ${dx} = ${D[0]} und ${y0} + ${h} = ${D[1]}`],
+        ["c) Ergebnis", `D(${D[0]} | ${D[1]})`]
+      ] }); }
+  /* 4 Vierecke im Alltag */
+  { const [o1, o2] = pickObj(V_OBJ, 2), n1 = NM(), n2 = NM();
+    T.push({ tz: 1, title: "Vierecke im Alltag", lead: "Lies genau. Erkenne die Vierecke wie in Aufgabe 3.",
+      story: `a) ${n1} misst nach: ${o1.o} ${o1.d}<br>b) ${n2} misst nach: ${o2.o} ${o2.d}`,
+      items: [
+        { q: TXT(`${o1.s} hat die Form:`), a: sel(o1.v, VA) },
+        { q: TXT(`${o2.s} hat die Form:`), a: sel(o2.v, VA) }
+      ],
+      tips: ["Schau auf Seiten (gleich lang? parallel?) und Winkel (rechte Winkel?).", VTIP[o1.v], VTIP[o2.v]],
+      sol: [
+        [`a) ${o1.why}`, o1.v],
+        [`b) ${o2.why}`, o2.v]
+      ] }); }
+  /* 5 Umfang berechnen (mit Kommazahlen) */
+  { const s4 = [R(4, 12) / 2, R(4, 10), R(4, 12) / 2, R(4, 12) / 2]; const u1 = r2(s4.reduce((x, y) => x + y, 0));
+    const fo = P(["Parallelogramm", "Rechteck"]), pa = R(4, 9); let pb = R(5, 19) / 2; while (pb === pa) pb = R(5, 19) / 2;
+    const da = R(3, 7); let db = R(5, 10); while (db === da) db = R(5, 10);
+    T.push({ tz: 2, title: "Umfang berechnen", lead: "Wähle die passende Formel. Trage nur die Zahl ein.",
+      items: [
+        { q: M(`Viereck: a = ${DE(s4[0])} cm, b = ${DE(s4[1])} cm, c = ${DE(s4[2])} cm, d = ${DE(s4[3])} cm. &nbsp;u ${E}`), a: cm(u1, "cm") },
+        { q: M(`${fo}: a = ${pa} cm, b = ${DE(pb)} cm. &nbsp;u ${E}`), a: cm(r2(2 * pa + 2 * pb), "cm", [{ v: r2(pa + pb), m: ERR_2AB }]) },
+        { q: M(`Drachenviereck: a = ${da} cm, b = ${db} cm. &nbsp;u ${E}`), a: cm(2 * da + 2 * db, "cm", [{ v: da + db, m: ERR_2AB }]) }
+      ],
+      tips: [`Viereck: u = a + b + c + d. ${fo} und Drachenviereck: u = 2 · a + 2 · b.`, `a) ${s4.map(DE).join(" + ")} = ?`, `b) 2 · ${pa} + 2 · ${DE(pb)} = ${2 * pa} + ${DE(2 * pb)}. c) 2 · ${da} + 2 · ${db} = ${2 * da} + ${2 * db}.`],
+      sol: [
+        ["a) alle Seiten addieren", M(`u = ${s4.map((x) => DE(x) + " cm").join(" + ")}`)],
+        ["a) ausrechnen", M(`u = ${DE(u1)} cm`)],
+        ["b) Formel", M("u = 2 · a + 2 · b")],
+        ["b) erst die Malaufgaben", M(`u = 2 · ${pa} cm + 2 · ${DE(pb)} cm = ${2 * pa} cm + ${DE(2 * pb)} cm`)],
+        ["b) dann addieren", M(`u = ${DE(2 * pa + 2 * pb)} cm`)],
+        ["c) erst die Malaufgaben", M(`u = 2 · ${da} cm + 2 · ${db} cm = ${2 * da} cm + ${2 * db} cm`)],
+        ["c) dann addieren", M(`u = ${2 * da + 2 * db} cm`)]
+      ] }); }
+  /* 6 Zaun und Fenster */
+  { let a, b, c; do { a = R(16, 40) / 2; b = R(16, 40) / 2; c = R(16, 40) / 2; } while (Math.max(a, b, c) * 2 >= a + b + c || [a, b, c].every(Number.isInteger));
+    const ra = R(6, 12) * 5, n1 = NM(), n2 = NM(), u1 = r2(a + b + c);
+    T.push({ tz: 2, title: "Zaun und Fenster", lead: "Lies genau. Rechne wie in Aufgabe 5.",
+      story: `a) ${n1} hat ein dreieckiges Grundstück mit den Seiten ${DE(a)} m, ${DE(b)} m und ${DE(c)} m. <b>Wie lang wird der Zaun drumherum?</b><br>b) ${n2} hat ein Fenster in Form einer Raute mit a = ${ra} cm. <b>Wie lang ist der Rahmen?</b>`,
+      items: [
+        { q: TXT("Zaun:"), a: cm(u1, "m") },
+        { q: TXT("Rahmen:"), a: cm(4 * ra, "cm", [{ v: 2 * ra, m: "Bei der Raute ist u = 4 · a, nicht 2 · a." }]) }
+      ],
+      tips: ["Der Zaun und der Rahmen sind jeweils der Umfang.", `a) ${DE(a)} + ${DE(b)} + ${DE(c)} = ?`, `b) u = 4 · ${ra} cm.`],
+      sol: [
+        ["a) alle Seiten addieren", M(`u = ${DE(a)} m + ${DE(b)} m + ${DE(c)} m`)],
+        ["a) ausrechnen", M(`u = ${DE(u1)} m`)],
+        ["b) Formel Raute", M("u = 4 · a")],
+        ["b) einsetzen und rechnen", M(`u = 4 · ${ra} cm = ${4 * ra} cm`)],
+        ["Antwort", `Der Zaun wird ${DE(u1)} m lang. Der Rahmen ist ${4 * ra} cm lang.`]
+      ] }); }
+  /* 7 Fläche von Dreiecken */
+  { const [g1, h1] = evenPair(5, 10, 3, 8), [g2, h2] = oddPair(5, 11, 3, 9); let p, q; do { p = R(4, 10); q = R(3, 9); } while ((p * q) % 2 || p === q || p * q / 2 === p + q);
+    T.push({ tz: 3, title: "Fläche von Dreiecken", lead: "Rechne A = g · h : 2. Kommazahlen mit Komma.",
+      fig: fig({ A: [80, 172], B: [80 + Math.round(p * Math.min(210 / p, 165 / q)), 172], C: [80, 172 - Math.round(q * Math.min(210 / p, 165 / q))] }, { ra: "A", side: [["A", "B", `${p} cm`], ["C", "A", `${q} cm`]], h: 210 }),
+      items: [
+        { q: M(`g = ${g1} cm, h = ${h1} cm. &nbsp;A ${E}`), a: cm(g1 * h1 / 2, "cm²", [{ v: g1 * h1, m: ERR_D2 }]) },
+        { q: M(`g = ${g2} cm, h = ${h2} cm. &nbsp;A ${E}`), a: cm(g2 * h2 / 2, "cm²", [{ v: g2 * h2, m: ERR_D2 }]) },
+        { q: TXT("Rechtwinkliges Dreieck (Bild): A ="), a: cm(p * q / 2, "cm²", errs([{ v: p * q, m: `Das rechtwinklige Dreieck ist das halbe Rechteck: ${p} · ${q} und dann durch 2.` }, { v: p + q, m: "Du hast die Seiten addiert. Für die Fläche rechnest du mal." }])) }
+      ],
+      tips: ["A = g · h : 2. Erst mal, dann durch 2.", `b) ${g2} · ${h2} = ${g2 * h2} und ${g2 * h2} : 2 = ${DE(g2 * h2 / 2)}.`, `c) Beim rechtwinkligen Dreieck sind die Seiten am rechten Winkel g und h: ${p} · ${q} : 2.`],
+      sol: [
+        ["a) erst g mal h", M(`${g1} cm · ${h1} cm = ${g1 * h1} cm²`)],
+        ["a) dann durch 2", M(`${g1 * h1} cm² : 2 = ${g1 * h1 / 2} cm²`)],
+        ["b) erst g mal h", M(`${g2} cm · ${h2} cm = ${g2 * h2} cm²`)],
+        ["b) dann durch 2", M(`${g2 * h2} cm² : 2 = ${DE(g2 * h2 / 2)} cm²`)],
+        ["c) Seiten am rechten Winkel", M(`g = ${p} cm, h = ${q} cm`)],
+        ["c) halbes Rechteck", M(`${p} cm · ${q} cm : 2 = ${p * q} cm² : 2 = ${p * q / 2} cm²`)]
+      ] }); }
+  /* 7b Grundseite und Höhe aus der Skizze ablesen (eine Zahl ist zu viel) */
+  { let g, h; do { g = R(4, 10); h = R(3, 8); } while ((g * h) % 2 || g === h); let s; do { s = h + R(1, 3); } while (s === g);
+    const cx = R(110, 210), top = 45, left = Math.random() < 0.5;
+    const hl = `<line x1="${cx}" y1="${top}" x2="${cx}" y2="160" stroke="var(--zaehler)" stroke-width="3" stroke-dasharray="6 4"/><polyline points="${cx},146 ${cx + 14},146 ${cx + 14},160" fill="none" stroke="var(--zaehler)" stroke-width="2"/>` + tx([cx + (left ? 34 : -34), 108], `${h} cm`, "var(--zaehler)", 15);
+    T.push({ tz: 3, title: "Grundseite und Höhe", lead: "Lies g und h aus der Skizze ab. Achtung: Eine Zahl brauchst du nicht!",
+      fig: fig({ A: [40, 160], B: [280, 160], C: [cx, top] }, { side: [["A", "B", `${g} cm`], left ? ["C", "A", `${s} cm`] : ["B", "C", `${s} cm`]], extra: hl }),
+      items: [
+        { q: TXT("Grundseite g ="), a: cm(g, "cm", [{ v: s, m: "Die schräge Seite ist nicht die Grundseite. g ist die Seite unten." }]) },
+        { q: TXT("Höhe h ="), a: cm(h, "cm", [{ v: s, m: "Die schräge Seite ist nicht die Höhe. Die Höhe steht senkrecht auf g (rechter Winkel)." }]) },
+        { q: TXT("Flächeninhalt A ="), a: cm(g * h / 2, "cm²", errs([{ v: g * h, m: ERR_D2 }, { v: g * s / 2, m: "Du hast die schräge Seite genommen. Nimm die Höhe mit dem rechten Winkel." }])) }
+      ],
+      tips: ["g ist die Seite unten. h ist die gestrichelte Linie mit dem rechten Winkel.", `g = ${g} cm und h = ${h} cm. Die ${s} cm brauchst du nicht.`, `${g} · ${h} = ${g * h}. Dann ${g * h} : 2 = ${g * h / 2}.`],
+      sol: [
+        ["a) die Seite unten", M(`g = ${g} cm`)],
+        ["b) senkrecht auf g, rechter Winkel", M(`h = ${h} cm`)],
+        ["c) erst g mal h", M(`${g} cm · ${h} cm = ${g * h} cm²`)],
+        ["c) dann durch 2", M(`${g * h} cm² : 2 = ${g * h / 2} cm²`)]
+      ] }); }
+  /* 7c Ist die Höhe richtig eingezeichnet? */
+  { const k = P(["ok", "schraeg", "spitze"]), cx = R(120, 200), top = R(40, 60), A = [40, 160], B = [280, 160], C = [cx, top];
+    let f, t, ra;
+    if (k === "ok") { f = [cx, 160]; t = C; ra = true; }
+    else if (k === "schraeg") { f = [cx + (Math.random() < 0.5 ? -1 : 1) * R(50, 70), 160]; t = C; ra = false; }
+    else { const fx = cx + R(35, 55); f = [fx, 160]; t = [fx, Math.round(160 - (B[0] - fx) / (B[0] - cx) * (160 - top))]; ra = true; }
+    const hl = `<line x1="${f[0]}" y1="${f[1]}" x2="${t[0]}" y2="${t[1]}" stroke="var(--zaehler)" stroke-width="3" stroke-dasharray="6 4"/>` + (ra ? `<polyline points="${f[0]},146 ${f[0] + 14},146 ${f[0] + 14},160" fill="none" stroke="var(--zaehler)" stroke-width="2"/>` : "") + tx([(f[0] + t[0]) / 2 - 16, (f[1] + t[1]) / 2], "h", "var(--zaehler)", 17);
+    const WHY = ["durch die Spitze und rechter Winkel", "kein rechter Winkel", "geht nicht durch die Spitze"];
+    const why = k === "ok" ? WHY[0] : k === "schraeg" ? WHY[1] : WHY[2];
+    T.push({ tz: 3, title: "Ist die Höhe richtig?", lead: "Prüfe die eingezeichnete Höhe h. Wähle aus.",
+      fig: fig({ A, B, C }, { side: [["A", "B", "g"]], extra: hl }),
+      items: [
+        { q: TXT("Die Höhe h ist"), a: sel(k === "ok" ? "richtig" : "falsch", ["richtig", "falsch"]) },
+        { q: TXT("Warum?"), a: sel(why, WHY) }
+      ],
+      tips: ["Prüfe zwei Dinge: Geht h durch die Spitze C? Gibt es einen rechten Winkel an g?",
+        k === "ok" ? "h geht durch C und steht senkrecht auf g." : k === "schraeg" ? "h geht durch C, aber die Linie ist schräg: kein rechter Winkel." : "h hat einen rechten Winkel, endet aber an der Seite und nicht in der Spitze C.",
+        k === "ok" ? "Die Höhe ist richtig." : "Die Höhe ist falsch."],
+      sol: [
+        ["Geht h durch die Spitze C?", k === "spitze" ? "nein" : "ja"],
+        ["Gibt es einen rechten Winkel an g?", k === "schraeg" ? "nein" : "ja"],
+        ["Ergebnis", k === "ok" ? "richtig" : `falsch: ${why}`]
+      ] }); }
+  /* 8 Die Giebelwand */
+  { let g, h, A, k; for (;;) { g = P([6, 8, 10, 12]); h = R(5, 10) / 2; A = g * h / 2; if (!Number.isInteger(A)) continue; const ks = [3, 4, 5, 6, 7, 8, 9, 10].filter((d) => A % d === 0 && A / d >= 2 && A / d <= 5); if (!ks.length) continue; k = P(ks); break; }
+    const n = NM(), dosen = A / k, wrong = g * h / k;
+    T.push({ tz: 3, title: "Die Giebelwand", lead: "Lies genau. Rechne wie in Aufgabe 7.",
+      story: `${n} will die Giebelwand eines Hauses streichen. Die Wand ist ein Dreieck. Sie ist unten <b>${g} m</b> breit und <b>${DE(h)} m</b> hoch.<br>a) <b>Wie groß ist die Wand?</b><br>b) Eine Dose Farbe reicht für <b>${k} m²</b>. <b>Wie viele Dosen braucht ${n}?</b>`,
+      items: [
+        { q: TXT("Fläche:"), a: cm(A, "m²", [{ v: g * h, m: ERR_D2 }]) },
+        { q: TXT("Dosen:"), a: cm(dosen, "Dosen", Number.isInteger(wrong) ? [{ v: wrong, m: `Teile die richtige Fläche (mit : 2) durch ${k} m².` }] : []) }
+      ],
+      tips: ["Die Wand ist ein Dreieck: A = g · h : 2.", `${g} · ${DE(h)} = ${DE(g * h)} und ${DE(g * h)} : 2 = ${A}.`, `b) ${A} m² : ${k} m² = ?`],
+      sol: [
+        ["a) erst g mal h", M(`${g} m · ${DE(h)} m = ${DE(g * h)} m²`)],
+        ["a) dann durch 2", M(`${DE(g * h)} m² : 2 = ${A} m²`)],
+        [`b) Wie oft passen ${k} m² in ${A} m²?`, M(`${A} : ${k} = ${dosen}`)],
+        ["Antwort", `Die Wand ist ${A} m² groß. ${n} braucht ${dosen} Dosen.`]
+      ] }); }
+  /* 9 Fläche von Vierecken */
+  { const pg = R(5, 10), ph = R(3, 8); let a, c; do { a = R(8, 12); c = R(4, a - 2); } while ((a + c) % 2); const th = R(3, 6), m = (a + c) / 2;
+    let e, f; do { e = R(4, 10); f = R(5, 12); } while ((e * f) % 2 || e === f);
+    T.push({ tz: 4, title: "Fläche von Vierecken", lead: "Wähle die richtige Formel. Trage nur die Zahl ein.",
+      fig: fig({ A: [30, 160], B: [290, 160], C: [30 + Math.round((260 - 260 * c / a) / 2) + Math.round(260 * c / a), 55], D: [30 + Math.round((260 - 260 * c / a) / 2), 55] }, { side: [["A", "B", `a = ${a} cm`], ["C", "D", `c = ${c} cm`]], extra: `<line x1="${30 + Math.round((260 - 260 * c / a) / 2)}" y1="55" x2="${30 + Math.round((260 - 260 * c / a) / 2)}" y2="160" stroke="var(--zaehler)" stroke-width="3" stroke-dasharray="6 4"/>` + tx([68 + Math.round((260 - 260 * c / a) / 2), 110], `h = ${th} cm`, "var(--zaehler)", 15), h: 205 }),
+      items: [
+        { q: M(`Parallelogramm: g = ${pg} cm, h = ${ph} cm. &nbsp;A ${E}`), a: cm(pg * ph, "cm²", [{ v: pg * ph / 2, m: "Beim Parallelogramm wird nicht durch 2 geteilt: A = g · h." }]) },
+        { q: TXT("Trapez (Bild): A ="), a: cm(m * th, "cm²", errs([{ v: (a + c) * th, m: "Beim Trapez musst du (a + c) erst durch 2 teilen." }, { v: a * c * th, m: "Beim Trapez rechnest du a + c, nicht a · c." }])) },
+        { q: M(`Drachenviereck: e = ${e} cm, f = ${f} cm. &nbsp;A ${E}`), a: cm(e * f / 2, "cm²", [{ v: e * f, m: "Beim Drachenviereck ist A = e · f : 2. Du hast nicht durch 2 geteilt." }]) }
+      ],
+      tips: ["Parallelogramm: A = g · h. Trapez: A = (a + c) : 2 · h. Drachen: A = e · f : 2.", `b) ${a} + ${c} = ${a + c}, ${a + c} : 2 = ${m}, dann ${m} · ${th}.`, `c) ${e} · ${f} = ${e * f}, dann durch 2.`],
+      sol: [
+        ["a) Formel Parallelogramm", M(`A = g · h = ${pg} cm · ${ph} cm = ${pg * ph} cm²`)],
+        ["b) erst a + c", M(`${a} cm + ${c} cm = ${a + c} cm`)],
+        ["b) durch 2", M(`${a + c} cm : 2 = ${m} cm`)],
+        ["b) mal h", M(`A = ${m} cm · ${th} cm = ${m * th} cm²`)],
+        ["c) erst e mal f", M(`${e} cm · ${f} cm = ${e * f} cm²`)],
+        ["c) dann durch 2", M(`${e * f} cm² : 2 = ${e * f / 2} cm²`)]
+      ] }); }
+  /* 10 Garten und Parkplatz */
+  { let a, c; do { a = R(14, 26); c = R(8, a - 4); } while ((a + c) % 2); const h = P([6, 8, 10, 12]), m = (a + c) / 2;
+    const g = R(4, 6), ph = R(4, 7) / 2, n1 = NM(), n2 = NM();
+    const pA = r2(g * ph);
+    T.push({ tz: 4, title: "Garten und Parkplatz", lead: "Lies genau. Rechne wie in Aufgabe 11.",
+      story: `a) Der Garten von ${n1} hat die Form eines Trapezes: a = ${a} m, c = ${c} m, h = ${h} m. <b>Wie groß ist der Garten?</b><br>b) Vor dem Haus von ${n2} ist ein Parkplatz. Er ist ein Parallelogramm mit g = ${g} m und h = ${DE(ph)} m. <b>Wie groß ist der Parkplatz?</b>`,
+      items: [
+        { q: TXT("Garten:"), a: cm(m * h, "m²", [{ v: (a + c) * h, m: "Beim Trapez musst du (a + c) erst durch 2 teilen." }]) },
+        { q: TXT("Parkplatz:"), a: cm(pA, "m²", [{ v: r2(pA / 2), m: "Beim Parallelogramm wird nicht durch 2 geteilt: A = g · h." }]) }
+      ],
+      tips: ["Garten: A = (a + c) : 2 · h. Parkplatz: A = g · h.", `a) ${a} + ${c} = ${a + c}, ${a + c} : 2 = ${m}, dann ${m} · ${h}.`, `b) ${g} · ${DE(ph)} = ?`],
+      sol: [
+        ["a) erst a + c", M(`${a} m + ${c} m = ${a + c} m`)],
+        ["a) durch 2", M(`${a + c} m : 2 = ${m} m`)],
+        ["a) mal h", M(`A = ${m} m · ${h} m = ${m * h} m²`)],
+        ["b) Formel Parallelogramm", M(`A = g · h = ${g} m · ${DE(ph)} m = ${DE(pA)} m²`)],
+        ["Antwort", `Der Garten ist ${m * h} m² groß. Der Parkplatz ist ${DE(pA)} m² groß.`]
+      ] }); }
+  return T;
+}
+let TASKS = makeTasks();
+const RULES = [
+  "Beschriften: A, B, C gegen den Uhrzeigersinn. Seite a liegt gegenüber von A, Winkel α liegt bei A. Nach Winkeln: spitz-, recht-, stumpfwinklig. Nach Seiten: gleichseitig, gleichschenklig, unregelmäßig.",
+  "Vierecke: Schau auf Seiten (gleich lang? parallel?) und Winkel (rechte Winkel?). Im Koordinatensystem: erst x (nach rechts), dann y (nach oben).",
+  "Umfang: Alle Seiten addieren. Raute: u = 4 · a. Parallelogramm und Drachenviereck: u = 2 · a + 2 · b.",
+  "Fläche Dreieck: A = g · h : 2. Erst g mal h, dann durch 2. Die Höhe steht senkrecht auf g.",
+  "Parallelogramm: A = g · h. Trapez: A = (a + c) : 2 · h. Drachenviereck: A = e · f : 2."
+];
+/*DATA-END*/
+const NEXT_HINT = /Mindest/.test(document.title) ? "Probiere jetzt den Gelingensnachweis im Regelstandard." : "Probiere zur Übung noch Aufgaben aus dem Expertenstandard.";
+const newSt = () => TASKS.map(() => ({ tips: 0, tries: 0, solShown: false, solved: false, vals: {}, pts: null, first: null, pend: {}, kzTry: {}, cap: 2 }));
+const S = { cur: -1, name: "", st: newSt(), end: 0, timerId: null, timeUp: false };
+const stage = document.getElementById("stage"), prog = document.getElementById("progress"), ctr = document.getElementById("controls");
+const prevB = document.getElementById("prev"), nextB = document.getElementById("next");
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const num = (s) => { s = String(s || "").trim().replace(",", "."); return s === "" || isNaN(+s) ? null : +s; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const maxOf = (i) => TASKS[i].items.length * PER_ITEM;
+const ptsOf = (i) => (S.st[i].pts ? sum(S.st[i].pts) : 0);
+const MAX = TASKS.reduce((s, t) => s + t.items.length * PER_ITEM, 0);
+const fmtPct = (p) => String(Math.round(p * 10) / 10).replace(".", ",");
+
+function startTimer() {
+  S.end = Date.now() + 15 * 60 * 1000;
+  document.getElementById("timer").hidden = false;
+  const tick = () => {
+    const left = Math.max(0, S.end - Date.now()), m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+    document.getElementById("clock").textContent = `${m}:${String(s).padStart(2, "0")}`;
+    document.getElementById("timer").classList.toggle("low", left < 3 * 60000);
+    if (left === 0 && !S.timeUp) { S.timeUp = true; clearInterval(S.timerId); if (S.cur >= 0 && S.cur < TASKS.length) render(); }
+  };
+  tick(); S.timerId = setInterval(tick, 1000);
+}
+
+function renderStart() {
+  prog.hidden = true; ctr.hidden = true;
+  stage.innerHTML = `
+    <p class="eyebrow">Selbstständige Überprüfung · ca. 15 Minuten</p>
+    <h2>Kannst du Dreiecke und Vierecke benennen und berechnen?</h2>
+    <p class="lead">Hier prüfst du selbst, ob du die Teilziele von Paket 7.3 schon sicher kannst. Es gibt ${TASKS.length} Aufgaben und insgesamt <b>${MAX} Punkte</b>.</p>
+    <ol class="rules">
+      <li>Lege dein <b>Heft</b> und einen <b>Stift</b> bereit. Rechne jede Aufgabe zuerst im Heft.</li>
+      <li>Trage dein Ergebnis in die Kästchen ein oder <b>wähle aus</b>. Die Einheit steht schon da. Kommazahlen schreibst du mit Komma, zum Beispiel 22,5.</li>
+      <li>Drücke <b>„Prüfen“</b>. <b>Gezählt wird nur dein erstes Prüfen.</b> Jede Teilaufgabe gibt bis zu 2 Punkte:
+        richtig = 2 Punkte, falsch = 0 Punkte.</li>
+      <li>Danach darfst du weiter üben: nochmal rechnen, <b>Tipps</b> ansehen, Lösung ansehen. Ein Tipp <b>vor</b> dem ersten Prüfen kostet Punkte (dann höchstens 1 Punkt pro Teilaufgabe).</li>
+      <li>🎲 <b>Jedes Mal neue Aufgaben:</b> Bei jedem Start bekommst du andere Zahlen, Namen und Figuren. Du kannst den Gelingensnachweis also so oft machen, wie du willst, und dich immer wieder überprüfen.</li>
+      <li>Am Ende siehst du deine Punkte, eine <b>ungefähre Note</b> und ob du <b>bestanden</b> hättest (ab Note 4). Du siehst auch, was richtig und was falsch war. <b>Zeige die Auswertung deiner Lehrkraft.</b></li>
+    </ol>
+    <div class="legend">
+      <span style="--c:var(--good)">volle Punkte</span>
+      <span style="--c:var(--fill)">Teilpunkte</span>
+      <span style="--c:var(--bad-bg);--b:var(--bad)">0 Punkte</span>
+    </div>
+    <label class="name">Dein Name <input id="nm" autocomplete="off" placeholder="Vorname" value="${esc(S.name)}"></label>
+    <button class="btn go" id="go" type="button">Los geht's (die Zeit läuft)</button>`;
+  document.getElementById("go").onclick = () => { S.name = document.getElementById("nm").value.trim(); startTimer(); go(0); };
+}
+
+function ansHTML(a, key, v) {
+  const val = (k) => esc(v[key + k] ?? "");
+  if (a.t === "sel") return `<select class="box" data-k="${key}v" aria-label="Auswahl"><option value="">bitte wählen …</option>${a.opts.map((o) => `<option${v[key + "v"] === o ? " selected" : ""}>${o}</option>`).join("")}</select>`;
+  if (a.t === "pt") return `<span class="ptin">( <input class="box" inputmode="numeric" data-k="${key}x" value="${val("x")}" aria-label="x-Koordinate"> | <input class="box" inputmode="numeric" data-k="${key}y" value="${val("y")}" aria-label="y-Koordinate"> )</span>`;
+  if (a.t === "num") return `<input class="box wide" inputmode="decimal" data-k="${key}v" value="${val("v")}" aria-label="Ergebnis"> <span class="unit">${a.unit || ""}</span>`;
+  return `<span class="ans"><input class="box n" inputmode="numeric" data-k="${key}n" value="${val("n")}" aria-label="Zähler"><span class="barline"></span><input class="box d" inputmode="numeric" data-k="${key}d" value="${val("d")}" aria-label="Nenner"></span>${a.unit ? ` <span class="unit">${a.unit}</span>` : ""}${a.after ? ` <span class="math">${a.after}</span>` : ""}`;
+}
+
+function dotClass(i) {
+  const st = S.st[i];
+  if (st.pts === null) return st.solShown ? "sol" : "";
+  const p = ptsOf(i);
+  return p === maxOf(i) ? "ok1" : p > 0 ? "help" : "sol";
+}
+
+function renderProgress() {
+  prog.hidden = false;
+  prog.innerHTML = TASKS.map((t, i) => `<button type="button" data-i="${i}" class="${dotClass(i)}" ${i === S.cur ? 'aria-current="step"' : ""} aria-label="Aufgabe ${i + 1}">${i + 1}</button>`).join("")
+    + `<button type="button" data-i="${TASKS.length}" ${S.cur === TASKS.length ? 'aria-current="step"' : ""} aria-label="Auswertung" style="width:auto;padding:0 10px;border-radius:16px">Auswertung</button>`;
+  prog.querySelectorAll("button").forEach((b) => b.onclick = () => go(+b.dataset.i));
+}
+
+function render() {
+  if (S.cur === TASKS.length) return renderEnd();
+  const t = TASKS[S.cur], st = S.st[S.cur], locked = st.solved || st.solShown;
+  renderProgress(); ctr.hidden = false;
+  prevB.disabled = S.cur === 0;
+  nextB.textContent = S.cur === TASKS.length - 1 ? "Zur Auswertung" : "Weiter";
+  const letters = "abc";
+  stage.innerHTML = `
+    ${S.timeUp ? `<div class="timeup">⏰ Die 15 Minuten sind um. Mach diese Aufgabe fertig und geh dann zur Auswertung.</div>` : ""}
+    <p class="eyebrow">Aufgabe ${S.cur + 1} von ${TASKS.length} · Teilziel ${t.tz + 1} · ${maxOf(S.cur)} Punkte</p>
+    <h2>${t.title}</h2>
+    <p class="lead">${t.lead}</p>
+    ${t.story ? `<div class="story">${t.story}</div>` : ""}
+    ${t.fig || ""}
+    <div class="items">
+      ${itemsHTML(t, st)}
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="chk" type="button" ${locked ? "disabled" : ""}>${st.pts === null ? "Prüfen" : "Nochmal prüfen"}</button>
+      <button class="link" id="tip" type="button" ${locked || st.tips >= t.tips.length ? "disabled" : ""}>${st.tips >= t.tips.length ? "Alle Tipps angezeigt" : `Tipp ${st.tips + 1} anzeigen`}</button>
+      ${!locked && (st.tips >= t.tips.length || st.tries >= 2) ? `<button class="link" id="showsol" type="button">Lösung ansehen</button>` : ""}
+    </div>
+    ${st.pts === null && !locked ? `<p class="cap">Gezählt wird dein erstes Prüfen.${st.tips > 0 ? " Du hast schon einen Tipp genommen: höchstens 1 Punkt pro Teilaufgabe." : ""}</p>` : ""}
+    <div id="fb">${st.pts !== null && !locked ? `<div class="fb pts">Deine Punkte für diese Aufgabe: <b>${ptsOf(S.cur)} von ${maxOf(S.cur)}</b>. Jetzt kannst du in Ruhe weiter üben.</div>` : ""}</div>
+    <div class="tips">${t.tips.slice(0, st.tips).map((h, k) => `<div class="hint">💡 <b>Tipp ${k + 1}:</b> ${h}</div>`).join("")}</div>
+    ${st.solShown ? solHTML(t) : ""}`;
+  stage.querySelectorAll("input, select").forEach((inp) => {
+    if (locked) inp.disabled = true;
+    inp.oninput = inp.onchange = () => { st.vals[inp.dataset.k] = inp.value; };
+    inp.onkeydown = (e) => { if (e.key === "Enter") check(); };
+  });
+  stage.querySelectorAll(".item.kz.done input").forEach((inp) => { inp.disabled = true; });
+  if (locked) { if (st.solved) { markItems(true); const ko = {}; Object.keys(st.pend).forEach((j) => { ko[j] = "ok"; }); markKz(ko); } showDone(); }
+  document.getElementById("chk").onclick = check;
+  document.getElementById("tip").onclick = () => { st.tips++; render(); const h = stage.querySelectorAll(".hint"); h[h.length - 1]?.classList.add("pop"); };
+  const ss = document.getElementById("showsol");
+  if (ss) ss.onclick = () => {
+    if (st.pts === null) { st.pts = t.items.map(() => 0); st.first = t.items.map(() => null); }
+    st.solShown = true; render();
+  };
+  if (!locked) stage.querySelector("input, select")?.focus({ preventScroll: true });
+}
+
+// Teilantworten mit cont:true stehen in derselben Zeile wie die vorige (z. B. erst ungekürzt, dann gekürzt)
+function rowsOf(t) {
+  const rows = [];
+  t.items.forEach((it, j) => { if (it.cont && rows.length) rows[rows.length - 1].push(j); else rows.push([j]); });
+  return rows;
+}
+function itemsHTML(t, st) {
+  const rows = rowsOf(t), letters = "abc";
+  return rows.map((r, ri) => `<div class="item${r.some((j) => t.items[j].cap) ? " hascap" : ""}" id="row${ri}">${rows.length > 1 ? `<span class="lbl">${letters[ri]})</span>` : ""}${r.map((j, k) => {
+    const it = t.items[j];
+    return (k ? ` <span class="math"><span class="op">${it.sep || "="}</span></span> ` : `${it.q} `)
+      + `<span class="aw" id="it${j}">${ansHTML(it.a, "i" + j, st.vals)}${it.cap ? `<span class="awcap">${it.cap}</span>` : ""}</span>`;
+  }).join("")}</div>${r.filter((j) => st.pend[j]).map((j) => kzHTML(t, st, j)).join("")}`).join("");
+}
+// Kürz-Zeile: das eigene, noch nicht vollständig gekürzte Ergebnis wird übernommen und weiter gekürzt
+// Es können mehrere Kürz-Zeilen nacheinander entstehen, bis vollständig gekürzt ist.
+function kzHTML(t, st, j) {
+  const steps = st.pend[j], u = t.items[j].a.unit, last = steps.length - 1;
+  return steps.map((pv, s) => `<div class="item kz${s < last ? " done" : ""}" id="kzrow${j}_${s}"><span class="kzt">✂️ Kürze weiter:</span> <span class="math">${F(pv.n, pv.d)} <span class="op">=</span></span> <span class="aw" id="kw${j}_${s}">${ansHTML({ t: "frac", unit: u }, `k${j}_${s}`, st.vals)}</span></div>`).join("");
+}
+
+function solHTML(t) {
+  return `<div class="sol"><h3>So geht's, Schritt für Schritt</h3><ol class="steps">${t.sol.map((s, k) => `<li style="--k:${k}"><span class="num">${k + 1}</span><span class="txt">${s[0]}</span>${s[1].startsWith("<span class=\"math") ? s[1] : `<span>${s[1]}</span>`}</li>`).join("")}</ol></div>`;
+}
+
+function judge(a, v, key) {
+  if (a.t === "sel") { const x = v[key + "v"] || ""; return x === "" ? "empty" : x === a.v ? "ok" : "wrong"; }
+  if (a.t === "pt") { const x = num(v[key + "x"]), y = num(v[key + "y"]); return x === null || y === null ? "empty" : x === a.x && y === a.y ? "ok" : "wrong"; }
+  if (a.t === "num") { const x = num(v[key + "v"]); return x === null ? "empty" : Math.abs(x - a.v) < 1e-9 ? "ok" : "wrong"; }
+  const n = num(v[key + "n"]); let d = num(v[key + "d"]);
+  if (a.int && n !== null && d === null) d = 1;
+  if (n === null || d === null) return "empty";
+  if (d === 0 || !Number.isInteger(n) || !Number.isInteger(d)) return "wrong";
+  if (n * a.d !== d * a.n) return "wrong";
+  if (a.raw) return n === a.n && d === a.d ? "ok" : "notraw";
+  return gcd(n, d) === 1 ? "ok" : "kuerzen";
+}
+
+function fmtAns(a, v, key) {
+  if (a.t === "sel") return esc(v[key + "v"] || "–");
+  if (a.t === "pt") { const x = String(v[key + "x"] ?? "").trim(), y = String(v[key + "y"] ?? "").trim(); return x === "" && y === "" ? "–" : `(${esc(x)} | ${esc(y)})`; }
+  if (a.t === "num") { const x = String(v[key + "v"] ?? "").trim(); return x === "" ? "–" : `${esc(x)} ${a.unit || ""}`; }
+  const n = String(v[key + "n"] ?? "").trim(), d = String(v[key + "d"] ?? "").trim();
+  if (n === "" && d === "") return "–";
+  return (d === "" ? esc(n) : F(esc(n), esc(d))) + (a.unit ? " " + a.unit : "");
+}
+function fmtSol(a) {
+  if (a.t === "sel") return a.v;
+  if (a.t === "pt") return `(${a.x} | ${a.y})`;
+  if (a.t === "num") return `${String(a.v).replace(".", ",")} ${a.unit || ""}`;
+  if (a.int && !a.raw) return String(a.n / a.d);
+  return F(a.n, a.d) + (a.int ? ` = ${a.n / a.d}` : "") + (a.unit ? " " + a.unit : "");
+}
+
+function errOf(a, v, key) { if (a.t === "pt") return num(v[key + "x"]) === a.y && num(v[key + "y"]) === a.x && a.x !== a.y ? "Du hast x und y vertauscht. Erst x (nach rechts), dann y (nach oben)." : null; if (a.t !== "num" || !a.err) return null; const x = num(v[key + "v"]); const e = a.err.find((r) => x !== null && Math.abs(x - r.v) < 1e-9); return e ? e.m : null; }
+function markItems(allOk, res) {
+  const t = TASKS[S.cur];
+  t.items.forEach((it, j) => {
+    const el = document.getElementById("it" + j);
+    el.classList.remove("ok", "no");
+    if (allOk || res[j] === "ok") el.classList.add("ok"); else if (res[j] !== "empty") el.classList.add("no");
+  });
+  rowsOf(t).forEach((r, ri) => {
+    const row = document.getElementById("row" + ri);
+    row.classList.remove("ok", "no");
+    if (allOk || r.every((j) => res[j] === "ok")) row.classList.add("ok");
+    else if (r.some((j) => res[j] !== "ok" && res[j] !== "empty")) row.classList.add("no");
+  });
+}
+
+function showDone() {
+  const st = S.st[S.cur], p = ptsOf(S.cur), m = maxOf(S.cur);
+  let txt;
+  if (st.solved && p === m) txt = `Super! Alles richtig. 🎉 <b>${p} von ${m} Punkten.</b>`;
+  else if (st.solved) txt = `Richtig! Jetzt hast du es geschafft. 👍 Beim ersten Prüfen gab es <b>${p} von ${m} Punkten</b>.`;
+  else txt = `Schau dir die Lösung genau an und schreibe sie ins Heft. Punkte: <b>${p} von ${m}</b>.`;
+  document.getElementById("fb").innerHTML = `<div class="fb ${st.solved ? "ok" : "no"} pop">${txt}</div>`;
+}
+
+function markKz(kres) {
+  const st = S.st[S.cur];
+  Object.keys(kres).forEach((j) => {
+    const s = st.pend[j].length - 1;
+    const el = document.getElementById(`kw${j}_${s}`), row = document.getElementById(`kzrow${j}_${s}`);
+    if (!el) return;
+    el.classList.remove("ok", "no"); row.classList.remove("ok", "no");
+    if (kres[j] === "ok") { el.classList.add("ok"); row.classList.add("ok"); } else if (kres[j] !== "empty") { el.classList.add("no"); row.classList.add("no"); }
+  });
+}
+
+function check() {
+  const t = TASKS[S.cur], st = S.st[S.cur];
+  const res = t.items.map((it, j) => judge(it.a, st.vals, "i" + j));
+  // Kürz-Zeilen, die schon vor diesem Prüfen da waren
+  const kres = {}, kkey = (j) => `k${j}_${st.pend[j].length - 1}`;
+  Object.keys(st.pend).forEach((j) => { if (res[j] !== "ok") kres[j] = judge(t.items[j].a, st.vals, kkey(j)); });
+  if (res.some((r) => r === "empty") || Object.values(kres).some((r) => r === "empty")) {
+    markItems(false, res); markKz(kres);
+    document.getElementById("fb").innerHTML = `<div class="fb no pop">Fülle zuerst alle Kästchen aus.</div>`; return;
+  }
+  st.tries++;
+  let first = false, newKz = false;
+  if (st.pts === null) {
+    first = true;
+    st.cap = st.tips > 0 ? 1 : 2;
+    st.pts = res.map((r) => (r === "ok" ? st.cap : r === "kuerzen" || r === "notraw" ? 1 : 0));
+    st.first = t.items.map((it, j) => ({ txt: fmtAns(it.a, st.vals, "i" + j), r: res[j], e: res[j] === "wrong" ? errOf(it.a, st.vals, "i" + j) : null }));
+  }
+  // Richtiges, aber nicht vollständig gekürztes Ergebnis: in eine neue Zeile übernehmen
+  let moreKz = false;
+  t.items.forEach((it, j) => {
+    if (res[j] === "kuerzen" && !st.pend[j]) {
+      st.pend[j] = [{ n: num(st.vals["i" + j + "n"]), d: num(st.vals["i" + j + "d"]) ?? 1 }];
+      newKz = true;
+    }
+  });
+  // Kürz-Zeilen auswerten: noch nicht fertig gekürzt → nächste Zeile; falsch gekürzt → keine volle Punktzahl mehr
+  Object.keys(kres).forEach((j) => {
+    const fromFirst = st.first[j] && st.first[j].r === "kuerzen";
+    if (kres[j] === "wrong") st.kzTry[j] = "bad";
+    if (kres[j] === "kuerzen") {
+      const k = kkey(j);
+      st.pend[j].push({ n: num(st.vals[k + "n"]), d: num(st.vals[k + "d"]) });
+      moreKz = true;
+    }
+    if (kres[j] === "ok" && fromFirst && st.kzTry[j] !== "bad") st.pts[j] = st.cap;
+  });
+  const eff = res.map((r, j) => (r === "ok" || kres[j] === "ok" ? "ok" : r));
+  if (eff.every((r) => r === "ok")) { st.solved = true; render(); return; }
+  render();
+  markItems(false, eff); markKz(kres);
+  let msg;
+  const rawStep = t.items.some((it, j) => res[j] === "notraw" && it.a.step);
+  if (newKz) msg = "Dein Ergebnis stimmt! ✂️ <b>Hier kannst du aber noch weiter kürzen.</b> Dein Ergebnis steht in der neuen Zeile darunter. Kürze dort weiter.";
+  else if (moreKz) msg = "Gut, schon weiter gekürzt! ✂️ <b>Das kannst du aber noch weiter kürzen.</b> Dein Ergebnis steht in der nächsten Zeile. Kürze dort weiter, bis es nicht mehr geht.";
+  else if (Object.values(kres).includes("wrong")) msg = "Beim Kürzen ist etwas schiefgegangen. Teile <b>Zähler und Nenner durch dieselbe Zahl</b>.";
+  else if (res.includes("kuerzen")) msg = "Fast! Dein Ergebnis stimmt. <b>Hier kannst du aber noch weiter kürzen.</b> Kürze so lange, bis es nicht mehr geht.";
+  else if (rawStep) msg = "Der Wert stimmt. Im <b>ersten Kästchen</b> soll aber das Ergebnis <b>noch ohne Kürzen</b> stehen. Gekürzt wird erst im zweiten Kästchen.";
+  else if (res.includes("notraw")) msg = "Der Wert stimmt, aber beim Kehrwert sollst du nur <b>Zähler und Nenner tauschen</b>.";
+  else { const errs = [...new Set(t.items.map((it, j) => (res[j] === "wrong" ? errOf(it.a, st.vals, "i" + j) : null)).filter(Boolean))]; msg = "Die orange markierten Ergebnisse stimmen noch nicht." + (errs.length ? " 🔎 <b>" + errs.join(" ") + "</b>" : " Rechne im Heft nach oder hol dir einen Tipp."); }
+  const p = ptsOf(S.cur), m = maxOf(S.cur);
+  const extra = newKz || moreKz ? `<br>Wenn du richtig bis zum Ende kürzt, bekommst du die volle Punktzahl.`
+    : first ? `<br><b>Punkte: ${p} von ${m}.</b> Du kannst jetzt weiter üben, die Punkte bleiben so.` : `<br>Deine Punkte: ${p} von ${m}.`;
+  document.getElementById("fb").innerHTML = `<div class="fb no pop">${msg}${extra}</div>`;
+}
+
+function bandOf(pct) { return BANDS.find((b) => pct >= b.min - 1e-9); }
+
+function renderEnd() {
+  renderProgress(); ctr.hidden = false; prevB.disabled = false; nextB.textContent = "Nochmal von vorn";
+  clearInterval(S.timerId);
+  const got = TASKS.reduce((s, t, i) => s + ptsOf(i), 0);
+  const pct = got / MAX * 100, band = bandOf(pct), passed = band.n <= 4;
+  const verdict = {
+    1: "Sehr gut! Du kannst das Thema sicher. 🎉",
+    2: "Gut! Du kannst fast alles. Schau dir deine Fehler unten noch einmal an.",
+    3: "Befriedigend. Das Wichtigste sitzt. Mit etwas Übung wirst du noch besser.",
+    4: "Ausreichend: knapp bestanden. Arbeite die markierten Teilziele noch einmal durch.",
+    5: "Noch nicht bestanden. Wiederhole die markierten Teilziele und versuche es danach noch einmal.",
+    6: "Noch nicht bestanden. Wiederhole die Inputs und Arbeitsblätter unten und versuche es danach noch einmal."
+  }[band.n];
+  // Notenschlüssel in Punkten
+  const rows = BANDS.map((b, k) => {
+    const lo = Math.ceil(b.min / 100 * MAX - 1e-9);
+    const hi = k === 0 ? MAX : Math.ceil(BANDS[k - 1].min / 100 * MAX - 1e-9) - 1;
+    return { b, lo, hi };
+  });
+  // Teilziele
+  const perTZ = TZ.map((z, k) => {
+    const idx = TASKS.map((t, i) => (t.tz === k ? i : -1)).filter((i) => i >= 0);
+    const g = sum(idx.map(ptsOf)), m = sum(idx.map(maxOf));
+    const open = idx.every((i) => S.st[i].pts === null);
+    const q = g / m;
+    const level = open ? "open" : q >= 0.85 ? "ok1" : q >= 0.5 ? "help" : "sol";
+    return { z, idx, g, m, level };
+  });
+  const label = { ok1: "Kann ich sicher", help: "Fast sicher", sol: "Muss ich noch üben", open: "Nicht bearbeitet" };
+  const todo = perTZ.filter((p) => p.level !== "ok1");
+  const letters = "abc";
+  const nrOf = (i, j) => { const rows = rowsOf(TASKS[i]); const ri = rows.findIndex((r) => r.includes(j)); return `${i + 1}${rows.length > 1 ? letters[ri] : ""}`; };
+  // Rückmeldung pro Teilziel: was üben, mit Merkregel und Material
+  const fbCards = todo.map((p, k) => {
+    const wrong = [...new Set(p.idx.flatMap((i) => TASKS[i].items.map((it, j) => (S.st[i].pts && S.st[i].pts[j] < PER_ITEM) || !S.st[i].pts ? nrOf(i, j) : null).filter(Boolean)))];
+    const rule = RULES[TZ.indexOf(p.z)] || "";
+    return `<div class="tzcard ${p.level}" style="--k:${k}">
+      <div class="tzhead"><span class="pill ${p.level}">${label[p.level]}</span><span class="tzpts">${p.g}/${p.m} Punkte</span></div>
+      <b>${p.z.name}</b>
+      ${wrong.length ? `<div class="cap">Noch nicht richtig: Aufgabe ${wrong.join(", ")}</div>` : ""}
+      <div class="tzrule">📌 ${rule}</div>
+      <div class="tzdo">👉 Schau dir den <b>${p.z.input}</b> an (zuerst die Animation über den QR-Code) und übe danach im <b>${p.z.ab}</b>.</div>
+    </div>`;
+  }).join("");
+  const kuerzFehler = TASKS.reduce((s, t, i) => s + (S.st[i].first || []).filter((f, j) => f && (f.r === "kuerzen" || (f.r === "notraw" && t.items[j].a.step))).length, 0);
+  const strong = perTZ.filter((p) => p.level === "ok1");
+  const typErr = [...new Set(TASKS.flatMap((t, i) => (S.st[i].first || []).map((f) => f && f.e).filter(Boolean)))];
+  const ov = TASKS.map((t, i) => { const rows = rowsOf(t); return t.items.map((it, j) => {
+    const ri = rows.findIndex((r) => r.includes(j));
+    const st = S.st[i], f = st.first ? st.first[j] : null, p = st.pts ? st.pts[j] : 0;
+    const sym = !st.pts ? "–" : p === PER_ITEM ? "✔" : p > 0 ? "◐" : "✘";
+    const cls = !st.pts ? "open" : p === PER_ITEM ? "ok1" : p > 0 ? "help" : "sol";
+    const note = !f ? (st.solShown ? "Lösung angesehen" : "nicht bearbeitet") : f.r === "kuerzen" ? (p === PER_ITEM ? "in der Kürz-Zeile richtig weitergekürzt" : "nicht vollständig gekürzt") : f.r === "notraw" ? (it.a.step ? "schon gekürzt" : "nicht getauscht") : st.tips && p === 1 && f.r === "ok" ? "mit Tipp" : f.e ? f.e : "";
+    const aufg = it.cont ? `<span class="cap">↳ ${it.cap || "gekürzt"}</span>`
+      : (t.story || t.fig ? t.title + (t.items.length > 1 ? ` ${letters[ri]})` : "") : it.q.replace(/<span class="op">=<\/span>\s*<\/span>$/, "</span>")) + (it.cap ? ` <div class="cap">${it.cap}</div>` : "");
+    return `<tr class="${cls}"><td class="nr">${i + 1}${rows.length > 1 ? letters[ri] : ""}</td><td class="aufg">${aufg}</td><td>${f ? f.txt : "–"}${note ? `<div class="cap">${note}</div>` : ""}</td><td>${fmtSol(it.a)}</td><td class="pt"><span class="sym ${cls}">${sym}</span> ${p}/${PER_ITEM}</td></tr>`;
+  }).join(""); }).join("");
+  const usedMin = S.end ? Math.min(15, Math.round((15 * 60000 - Math.max(0, S.end - Date.now())) / 60000)) : 0;
+  stage.innerHTML = `
+    <p class="eyebrow">Auswertung${S.name ? " von " + esc(S.name) : ""}</p>
+    <div class="grade ${passed ? "pass" : "fail"} pop">
+      <div class="gl"><span class="big">${got} / ${MAX}</span><span class="cap">Punkte · ${fmtPct(pct)} %</span></div>
+      <div class="gr"><span class="note">${band.g} (${band.n})</span><span class="pf">${passed ? "✔ Bestanden" : "✘ Noch nicht bestanden"}</span></div>
+    </div>
+    <h2 style="margin-top:14px">${verdict}</h2>
+    <span class="meter"><i id="mtr"></i></span>
+    <p class="cap">Ungefähre Note nach dem Notenschlüssel für Klassenarbeiten in Klasse 7. Bestanden ist ab Note 4 (ausreichend).</p>
+
+    <h3 class="sub">${todo.length ? "Das solltest du dir noch einmal anschauen" : "Alle Teilziele sicher!"}</h3>
+    ${todo.length ? `<div class="tzcards">${fbCards}</div>` : `<div class="todo"><b>Super!</b> Du kannst alle Teilziele sicher. ${NEXT_HINT}</div>`}
+    ${typErr.length ? `<div class="todo">🔎 <b>Tipp zu deinen Fehlern:</b><ul>${typErr.map((m) => `<li>${m}</li>`).join("")}</ul></div>` : ""}
+    ${kuerzFehler ? `<div class="todo">✂️ <b>Tipp zum Kürzen:</b> Bei ${kuerzFehler} ${kuerzFehler === 1 ? "Teilaufgabe" : "Teilaufgaben"} hat das Kürzen nicht gepasst. Teile Zähler und Nenner durch dieselbe Zahl. Probiere 2, 3, 5 … so lange, bis es nicht mehr geht.</div>` : ""}
+    ${strong.length && todo.length ? `<div class="strong"><b>Das kannst du schon sicher:</b><ul>${strong.map((p) => `<li>✔ ${p.z.name}</li>`).join("")}</ul></div>` : ""}
+
+    <h3 class="sub">Deine Aufgaben im Überblick</h3>
+    <div class="tw"><table class="res ov">
+      <thead><tr><th>Nr.</th><th>Aufgabe</th><th>Deine Antwort</th><th>Richtig ist</th><th>Punkte</th></tr></thead>
+      <tbody>${ov}</tbody>
+    </table></div>
+
+    <h3 class="sub">Deine Teilziele</h3>
+    <div class="tw"><table class="res">
+      <thead><tr><th>Teilziel</th><th>Punkte</th><th>Ergebnis</th></tr></thead>
+      <tbody>${perTZ.map((p) => `<tr><td>${p.z.name}</td><td>${p.g}/${p.m}</td><td><span class="pill ${p.level}">${label[p.level]}</span></td></tr>`).join("")}</tbody>
+    </table></div>
+
+    <h3 class="sub">Notenschlüssel</h3>
+    <div class="tw"><table class="res key">
+      <thead><tr><th>Note</th><th>Prozent</th><th>Punkte</th></tr></thead>
+      <tbody>${rows.map((r) => `<tr class="${r.b.n === band.n ? "me" : ""}"><td>${r.b.g} (${r.b.n})</td><td>ab ${fmtPct(r.b.min)} %</td><td>${r.lo}–${r.hi}</td></tr>`).join("")}</tbody>
+    </table></div>
+    <p class="stamp">Bearbeitet am ${new Date().toLocaleDateString("de-DE")} · Zeit: ca. ${usedMin} min · Zeige diese Seite deiner Lehrkraft.</p>`;
+  requestAnimationFrame(() => setTimeout(() => { const m = document.getElementById("mtr"); if (m) m.style.width = pct + "%"; }, 60));
+}
+
+function go(i) { S.cur = Math.max(0, Math.min(TASKS.length, i)); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+prevB.onclick = () => go(S.cur - 1);
+nextB.onclick = () => {
+  if (S.cur === TASKS.length) { TASKS = makeTasks(); S.st = newSt(); S.timeUp = false; clearInterval(S.timerId); document.getElementById("timer").hidden = true; S.cur = -1; renderStart(); return; }
+  go(S.cur + 1);
+};
+renderStart();
+</script>
+
+<!-- App-Navigation -->
+<a href="../index.html" id="app-zurueck" aria-label="Zur Übersicht" style="position:fixed;left:10px;bottom:10px;z-index:99999;background:#1f5fbf;color:#fff;font:600 14px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.85">&#8592; Übersicht</a><style>@media print{#app-zurueck{display:none!important}}</style>

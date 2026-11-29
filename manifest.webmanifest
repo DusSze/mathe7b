@@ -1,0 +1,9 @@
+{
+  "name": "Mathe 7B",
+  "short_name": "Mathe 7B",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#1f5fbf",
+  "lang": "de"
+}
