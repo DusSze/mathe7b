@@ -4,45 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mathe 7</title>
-<meta name="theme-color" content="#1f5fbf">
+<meta name="theme-color" content="#0e1222">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  :root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#5d6577;--line:#e2e5ee;--accent:#1f5fbf;--anim:#0f8a5f;--gn:#c2410c;--check:#7c3aed;}
-  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--text:#e8ebf2;--muted:#9aa3b5;--line:#2a3144;--accent:#6ea2ff;--anim:#3ccf98;--gn:#ff9a5c;--check:#b18cff;}}
-  :root[data-theme="dark"]{--bg:#12151c;--card:#1b2030;--text:#e8ebf2;--muted:#9aa3b5;--line:#2a3144;--accent:#6ea2ff;--anim:#3ccf98;--gn:#ff9a5c;--check:#b18cff;}
+  :root{--bg:#0e1222;--card:#171c33;--line:#2b3156;--text:#f2f4fb;--muted:#a6acc8;--accent:#4a6cf7;--chev:#5b7cff;--sym:#4a3a1c;--symtext:#f3ead6}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  header{background:var(--accent);color:#fff;padding:20px 16px 18px}
-  header h1{margin:0;font-size:1.5rem}
-  header p{margin:4px 0 0;opacity:.9;font-size:.95rem}
-  main{max-width:820px;margin:0 auto;padding:16px}
-  input[type=search]{width:100%;padding:12px 14px;font-size:1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
-  .filter{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
-  .filter button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font-size:.95rem;cursor:pointer}
+  html{background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 "Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:720px;margin:0 auto;padding:20px 16px 8px}
+  .kopf{background:var(--accent);border-radius:18px;padding:22px 22px 20px;margin-bottom:18px}
+  .kopf h1{margin:0;font-size:1.9rem;font-weight:900;letter-spacing:-.01em;line-height:1.15}
+  .kopf p{margin:8px 0 0;font-size:1.02rem;opacity:.95}
+  input[type=search]{width:100%;padding:13px 16px;font:inherit;font-size:1rem;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);outline:none}
+  input[type=search]::placeholder{color:var(--muted)}
+  input[type=search]:focus{border-color:var(--chev)}
+  .filter{display:flex;gap:8px;margin:12px 0 0;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .filter::-webkit-scrollbar{display:none}
+  .filter button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
   .filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-  details.mp{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}
-  details.mp>summary{list-style:none;cursor:pointer;padding:16px;font-weight:700;font-size:1.1rem;display:flex;justify-content:space-between;gap:8px}
-  details.mp>summary::-webkit-details-marker{display:none}
-  details.mp>summary::after{content:"▸";color:var(--muted);transition:transform .2s}
-  details.mp[open]>summary::after{transform:rotate(90deg)}
-  .kap{padding:0 16px 14px}
-  .kap h3{margin:10px 0 6px;font-size:.95rem;color:var(--muted);font-weight:600}
-  a.item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;text-decoration:none;color:var(--text);min-height:52px}
-  a.item:hover{border-color:var(--accent)}
-  .tag{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:6px;color:#fff;flex:none}
-  .tag.erklaer{background:var(--anim)}.tag.gn{background:var(--gn)}.tag.check{background:var(--check)}
-  .tag{min-width:92px;text-align:center}
+  h2{margin:30px 4px 4px;font-size:1.35rem;font-weight:900;line-height:1.2}
+  .mpnr{display:block;font-size:.8rem;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+  a.item{display:flex;align-items:center;gap:16px;padding:14px 16px 14px 14px;margin:12px 0;background:var(--card);border:2px solid var(--line);border-radius:18px;text-decoration:none;color:var(--text);transition:border-color .15s,transform .15s}
+  a.item:hover,a.item:focus-visible{border-color:var(--chev);outline:none}
+  a.item:active{transform:scale(.985)}
+  .sym{flex:none;width:68px;height:68px;border-radius:14px;background:var(--sym);color:var(--symtext);display:grid;place-items:center;font:italic 600 1.15rem/1 "Times New Roman",Georgia,serif;text-align:center;padding:4px;white-space:nowrap}
+  .txt{flex:1;min-width:0}
+  .txt b{display:block;font-size:1.12rem;font-weight:800;line-height:1.25}
+  .txt span{display:block;color:var(--muted);font-size:.95rem;margin-top:3px;line-height:1.35}
+  .chev{flex:none;width:12px;height:20px;color:var(--chev)}
   .leer{color:var(--muted);text-align:center;padding:40px 0}
-  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:24px 16px}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:28px 16px 32px}
   footer a{color:var(--muted)}
+  @media (max-width:380px){.sym{width:56px;height:56px;font-size:1rem}.kopf h1{font-size:1.6rem}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
-<header>
-  <h1>Mathe 7</h1>
-  <p>Erklärseiten, Schnell-Checks und Gelingensnachweise zu den Materialpaketen</p>
-</header>
 <main>
+  <div class="kopf">
+    <h1>Mathe 7</h1>
+    <p>Erklärseiten, Schnell-Checks und Gelingensnachweise zu den Materialpaketen</p>
+  </div>
   <input type="search" id="suche" placeholder="Suchen, z. B. Brüche, Dreiecke …" aria-label="Suchen">
   <div class="filter" role="group" aria-label="Filter">
     <button data-f="alle" aria-pressed="true">Alle</button>
@@ -58,26 +61,52 @@
   const liste = document.getElementById('liste');
   const suche = document.getElementById('suche');
   let filter = 'alle';
-  const LABEL = {erklaer:'Erklärseite', check:'Schnell-Check', gn:'GN'};
+  const LABEL = {erklaer:'Erklärseite', check:'Schnell-Check', gn:'Gelingensnachweis'};
+  // Formel-Kürzel im Symbolfeld, nach Dateiname. Neue Einträge bekommen sonst ein Kürzel nach Typ.
+  const SYMBOL = {
+    'mp-7-1/schnellcheck-aktivierung.html':'x ↦ y',
+    'mp-7-2/schnellcheck-noch-fit.html':'½ ?',
+    'mp-7-2/bruch-mal-zahl.html':'⅔ · 3',
+    'mp-7-2/brueche-multiplizieren.html':'⅔ · ¾',
+    'mp-7-2/brueche-dividieren.html':'⅔ : ¾',
+    'mp-7-3/geraden-und-winkel.html':'∠ α',
+    'mp-7-3/dreiecksarten.html':'△',
+    'mp-7-3/vierecksarten.html':'□ ◇',
+    'mp-7-3/umfang.html':'u',
+    'mp-7-3/flaecheninhalt-dreiecke.html':'½ g·h',
+    'mp-7-3/flaecheninhalt-vierecke.html':'a · b',
+    'mp-7-4/grundwissen.html':'ℕ ℤ',
+    'mp-7-4/rationale-zahlen-darstellen.html':'ℚ',
+    'mp-7-4/koordinatensystem.html':'(x|y)',
+    'mp-7-4/anschaulich-rechnen.html':'−3 + 5',
+    'mp-7-4/addieren-subtrahieren.html':'± a',
+    'mp-7-4/multiplizieren-dividieren.html':'− · −'
+  };
+  const SYMBOL_TYP = {erklaer:'f(x)', check:'✓ ?', gn:'GN'};
+  function symbol(e){
+    if (SYMBOL[e.datei]) return SYMBOL[e.datei];
+    if (e.typ === 'gn') return /mindest/i.test(e.titel) ? 'GN M' : /regel/i.test(e.titel) ? 'GN R' : 'GN';
+    return SYMBOL_TYP[e.typ] || '•';
+  }
+  const CHEV = '<svg class="chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M2.5 2.5 9.5 10l-7 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function zeichne(){
     const q = suche.value.trim().toLowerCase();
     let html = '';
     for (const mp of (window.INHALTE || [])) {
-      let kapHtml = '';
+      let karten = '';
       for (const k of mp.kapitel) {
-        const items = k.eintraege.filter(e =>
-          (filter === 'alle' || e.typ === filter) &&
-          (!q || (mp.thema + ' ' + k.titel + ' ' + e.titel).toLowerCase().includes(q)));
-        if (!items.length) continue;
-        kapHtml += `<div class="kap"><h3>${k.nr ? esc(k.nr) + ' · ' : ''}${esc(k.titel)}</h3>` + items.map(e =>
-          `<a class="item" href="${esc(e.datei)}"><span class="tag ${e.typ}">${LABEL[e.typ] || e.typ}</span><span>${esc(e.titel)}</span></a>`).join('') + '</div>';
+        for (const e of k.eintraege) {
+          if (filter !== 'alle' && e.typ !== filter) continue;
+          if (q && !(mp.thema + ' ' + k.titel + ' ' + e.titel).toLowerCase().includes(q)) continue;
+          const titel = e.typ === 'gn' ? e.titel.replace(/^Gelingensnachweis\s*/,'') || e.titel : e.titel;
+          const info = (e.typ === 'gn' ? 'Gelingensnachweis' : LABEL[e.typ] + ' · ' + (k.nr ? k.nr + ' ' : '') + k.titel);
+          karten += `<a class="item" href="${esc(e.datei)}"><span class="sym">${esc(symbol(e))}</span><span class="txt"><b>${esc(titel)}</b><span>${esc(info)}</span></span>${CHEV}</a>`;
+        }
       }
-      if (kapHtml) html += `<details class="mp" ${q ? 'open' : ''}><summary>MP ${esc(mp.mp)} · ${esc(mp.thema)}</summary>${kapHtml}</details>`;
+      if (karten) html += `<h2><span class="mpnr">MP ${esc(mp.mp)}</span>${esc(mp.thema)}</h2>` + karten;
     }
     liste.innerHTML = html || '<p class="leer">Noch keine Inhalte gefunden.</p>';
-    const offen = liste.querySelectorAll('details.mp');
-    if (offen.length === 1) offen[0].open = true;
   }
   suche.addEventListener('input', zeichne);
   document.querySelectorAll('.filter button').forEach(b => b.addEventListener('click', () => {
