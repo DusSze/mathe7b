@@ -205,6 +205,55 @@ input.box.bad { border-color: var(--warn); background: var(--warn-bg); }
 .tnum { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .quizbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .fb.sol { background: var(--tip-bg); color: var(--ink); }
+
+/* Übungsmodus wie in der Q1-App */
+:root { --fin: #ffe9cc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fin: #45321a; } }
+:root[data-theme="dark"] { --fin: #45321a; }
+.link { background: none; border: 0; color: var(--brand); font: 600 15px var(--font-body); cursor: pointer; padding: 4px 0; text-decoration: underline; }
+.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.anim .ani { animation: fadein .5s both; animation-delay: var(--d, 0s); }
+.hl { background: var(--fin); border-radius: 6px; padding: 0 4px; }
+.verdict { font-size: 16px; font-weight: 500; border-radius: 10px; padding: 8px 12px; margin: 8px 0; max-width: 62ch; }
+.verdict.ok { background: var(--good-bg); border-left: 5px solid var(--good); }
+.verdict.no { background: var(--warn-bg); border-left: 5px solid var(--warn); }
+.verdict.info { background: var(--tip-bg); border-left: 5px solid var(--brand); }
+input.box { width: 3.2em; font: 700 19px var(--font-body); text-align: center; border: 2px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); padding: 2px; }
+input.box.w { width: 4.6em; }
+.box.ok { border-color: var(--good) !important; background: var(--good-bg) !important; }
+.box.bad { border-color: var(--warn) !important; background: var(--warn-bg) !important; }
+.fb { font-size: 15px; border-radius: 8px; padding: 8px 12px; }
+.fb.ok { background: var(--good-bg); color: var(--good); }
+.fb.no { background: var(--warn-bg); color: var(--warn); }
+.hint { font-size: 15px; color: var(--muted); }
+.road { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.road button { font: 500 15px var(--font-body); border: 2px solid var(--line); border-radius: 999px; padding: 5px 13px; color: var(--muted); background: var(--card); cursor: pointer; }
+.road button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); font-weight: 700; background: var(--tip-bg); }
+.road .new { border-color: var(--fill); background: var(--fill-soft); color: var(--ink); font-weight: 700; }
+.progress button:disabled { cursor: default; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.exlist { display: grid; gap: 10px; margin-top: 10px; }
+.exstep { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.exstep.now { border-color: var(--brand); }
+.exh { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--muted); font-size: 15px; }
+.exn { width: 24px; height: 24px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-size: 13px; flex: none; }
+.exm, .exhow { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.exm > .m, .exhow > .m { padding: 4px 0; }
+.exhow { border-top: 2px dashed var(--line); margin-top: 6px; padding-top: 4px; }
+.choices { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.choices .btn { text-align: left; background: var(--card); color: var(--ink); }
+.choices .btn.wrong { border-color: var(--warn); background: var(--warn-bg); }
+.choices .btn.right { border-color: var(--good); background: var(--good-bg); }
+.fin-card { border: 3px solid var(--good); background: var(--good-bg); border-radius: 14px; padding: 14px 16px; margin-top: 12px; }
+.fin-card h3 { font-family: var(--font-display); margin: 0 0 4px; font-size: 24px; color: var(--good); }
+#tips .hint { margin-top: 6px; }
+.fb { margin-top: 8px; }
+.exq { background: var(--tip-bg); border-radius: 10px; padding: 10px 14px; font-size: 17px; font-weight: 600; line-height: 1.7; }
+.exq .m { padding: 4px 0; }
+.road a { font: 500 15px var(--font-body); border: 2px solid var(--line); border-radius: 999px; padding: 5px 13px; color: var(--muted); background: var(--card); text-decoration: none; display: inline-block; }
+.road a[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); font-weight: 700; background: var(--tip-bg); }
+.road a.new { border-color: var(--fill); background: var(--fill-soft); color: var(--ink); font-weight: 700; }
+.exm .math.small, .exq .math { margin: 4px 0; }
 </style>
 
 <div class="wrap">
@@ -217,16 +266,17 @@ input.box.bad { border-color: var(--warn); background: var(--warn-bg); }
   </header>
 
   <main class="card" id="card" aria-live="polite">
+    <div class="road" id="modes"><button type="button" data-mode="erkl">📖 Erklärung</button><button type="button" data-mode="ueben">✏️ Selbst rechnen</button><button type="button" data-mode="vor">👀 Vormachen</button><button type="button" class="new" id="newTask">🎲 Neue Aufgabe</button></div>
     <nav class="progress" id="progress" aria-label="Schritte"></nav>
     <div id="stage"></div>
-    <div class="controls">
+    <div class="controls" id="controls">
       <button class="btn ghost" id="prev" type="button">Zurück</button>
       <button class="btn play" id="play" type="button">▶ Automatisch abspielen</button>
       <button class="btn primary" id="next" type="button">Weiter</button>
     </div>
   </main>
 
-  <footer>Tipp: Mit „Automatisch abspielen“ läuft die Erklärung wie ein Video. Du kannst auch mit den Pfeiltasten ← → blättern.</footer>
+  <footer>Tipp: Mit „Automatisch abspielen“ läuft die Erklärung wie ein Video. Du kannst auch mit den Pfeiltasten ← → blättern. „Vormachen“ rechnet dir eine Aufgabe Schritt für Schritt vor, bei „Selbst rechnen“ trägst du die Zahlen ein. „Neue Aufgabe“ gibt jedes Mal neue Zahlen.</footer>
 </div>
 
 <script>
@@ -381,176 +431,200 @@ const steps = [
       <div class="ibox" style="--k:1"><span class="inum">2</span><b>Dividieren</b>Aus : wird ·, den <b>zweiten</b> Bruch umdrehen.<span class="math small">${F(2, 5)} : ${F(3, 4)} ${op("=")} ${F(2, 5)} · ${F(4, 3)}</span></div>
       <div class="ibox" style="--k:2"><span class="inum">3</span><b>Zahlen</b>Eine Zahl hat unten eine 1.<span class="math small">2 ${op("=")} ${F(2, 1)} → ${F(1, 2)}</span></div>
       <div class="ibox" style="--k:3"><span class="inum">4</span><b>Probe</b>Ergebnis mal Divisor ergibt die Startzahl.</div>
-    </div>` },
-  { eyebrow: "Probier es selbst", title: "Drei Aufgaben zum Üben", quiz: true, html: () => `
-    <div class="quizbar"><p class="lead" style="margin:0">Rechne Schritt für Schritt. Es gibt drei Tipps pro Aufgabe.</p>
-      <button class="btn play" type="button" id="newTasks">🎲 Neue Aufgaben</button></div>
-    <div class="quiz" id="quiz">${quizHTML()}</div>` }
+    </div>` }
 ];
-const B = (ans, label = "Zahl") => `<input class="box" inputmode="numeric" autocomplete="off" data-ans="${ans}" aria-label="${label}">`;
-
-const taskMakers = [
-  () => { /* Zahl durch Bruch */
-    const b = rnd(3, 9), a = rnd(2, b - 1), t = rnd(1, 3), k = a * t;
-    if (ggT(a, b) > 1 || k > 12) return null;
-    return {
-      expr: `${k} : ${F(a, b)}`,
-      lines: [
-        [`Aus : wird ·. Schreibe den Kehrwert von ${F(a, b, "plain")} auf.`, `${k} · ${F(B(b, "Zähler"), B(a, "Nenner"))}`],
-        [`Die ${k} kommt auf den Bruchstrich. Rechne oben aus.`, `${F(`${k} · ${b}`, a)} <span class="op">=</span> ${F(B(k * b, "Zähler"), a)}`],
-        ["Teile.", `${k * b} : ${a} <span class="op">=</span> ${B(t * b, "Ergebnis")}`]
-      ],
-      tips: [`Kehrwert: Oben und unten tauschen. Aus ${a} oben und ${b} unten wird ${b} oben und ${a} unten.`, `${k} · ${b} = ${k * b}.`, `${k * b} : ${a} = ${t * b}. Probe: ${t * b} · ${F(a, b, "plain")} = ${F(t * b * a, b, "plain")} = ${k}.`],
-      sol: `${k} : ${F(a, b, "plain")} = ${k} · ${F(b, a, "plain")} = ${F(k * b, a, "plain")} = ${t * b}`
-    };
-  },
-  () => { /* Bruch durch Bruch */
-    const b = rnd(2, 9), d = rnd(2, 9), a = rnd(1, b - 1), c = rnd(1, d - 1);
-    if (ggT(a, b) > 1 || ggT(c, d) > 1) return null;
-    const Z = a * d, N = b * c, g = ggT(Z, N);
-    if (g < 2 || Z >= N) return null;
-    return {
-      expr: `${F(a, b)} : ${F(c, d)}`,
-      lines: [
-        ["Der erste Bruch bleibt. Aus : wird ·. Drehe den zweiten Bruch um.", `${F(a, b)} · ${F(B(d, "Zähler"), B(c, "Nenner"))}`],
-        ["Zähler mal Zähler, Nenner mal Nenner.", `${F(`${a} · ${d}`, `${b} · ${c}`)} <span class="op">=</span> ${F(B(Z, "Zähler"), B(N, "Nenner"))}`],
-        [`Kürze: Teile oben und unten durch ${g}.`, `${F(B(Z / g, "Zähler"), B(N / g, "Nenner"))}`]
-      ],
-      tips: [`Nur der zweite Bruch wird umgedreht: aus ${F(c, d, "plain")} wird ${F(d, c, "plain")}.`, `${a} · ${d} = ${Z} und ${b} · ${c} = ${N}.`, `${Z} : ${g} = ${Z / g} und ${N} : ${g} = ${N / g}.`],
-      sol: `${F(a, b, "plain")} : ${F(c, d, "plain")} = ${F(a, b, "plain")} · ${F(d, c, "plain")} = ${F(Z, N, "plain")} = ${F(Z / g, N / g, "plain")}`
-    };
-  },
-  () => { /* Bruch durch Zahl */
-    const k = rnd(2, 5), b = rnd(3, 9), a = rnd(2, b - 1), g = ggT(a, k);
-    if (ggT(a, b) > 1 || g < 2) return null;
-    return {
-      expr: `${F(a, b)} : ${k}`,
-      lines: [
-        [`Schreibe die ${k} als Bruch und bilde den Kehrwert.`, `${k} <span class="op">=</span> ${F(k, 1)} &nbsp; Kehrwert: ${F(B(1, "Zähler"), B(k, "Nenner"))}`],
-        ["Multipliziere.", `${F(a, b)} · ${F(1, k)} <span class="op">=</span> ${F(`${a} · 1`, `${b} · ${k}`)} <span class="op">=</span> ${F(B(a, "Zähler"), B(b * k, "Nenner"))}`],
-        [`Kürze durch ${g}.`, `${F(B(a / g, "Zähler"), B(b * k / g, "Nenner"))}`]
-      ],
-      tips: [`Eine Zahl hat unten eine 1. Umgedreht steht die 1 oben und die ${k} unten.`, `${a} · 1 = ${a} und ${b} · ${k} = ${b * k}.`, `${a} : ${g} = ${a / g} und ${b * k} : ${g} = ${b * k / g}.`],
-      sol: `${F(a, b, "plain")} : ${k} = ${F(a, b, "plain")} · ${F(1, k, "plain")} = ${F(a, b * k, "plain")} = ${F(a / g, b * k / g, "plain")}`
-    };
-  }
-];
-
-/* Übungen mit Zufallsgenerator: "Neue Aufgaben", "Prüfen", gestufte Tipps, "Lösung zeigen" */
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const ggT = (a, b) => (b ? ggT(b, a % b) : a);
-function gen(f) { for (let i = 0; i < 2000; i++) { const t = f(); if (t) return t; } return null; }
-function makeTasks() { return taskMakers.map(f => { const t = gen(f); t.done = `Super! ${t.sol}`; return t; }); }
-let tasks = makeTasks();
-const quizHTML = () => tasks.map((t, i) => task(t, i)).join("");
+const ensure = c => { if (!c) throw "retry"; };
+const tryGen = gen => { for (let i = 0; i < 20000; i++) { try { return gen(); } catch (e) { if (e !== "retry") throw e; } } throw new Error("keine Aufgabe"); };
+const num = n => (n < 0 ? "−" + (-n) : "" + n);
+const dec = (x, d = 2) => { const s = (Math.round(x * 10 ** d) / 10 ** d).toFixed(d).replace(".", ","); return s.startsWith("-") ? "−" + s.slice(1) : s; };
+/* ===== Engine wie in der Q1-App: Erklärung + Vormachen / Selbst rechnen / Neue Aufgabe ===== */
+let BX = [];
+const fmtNum = x => Number.isInteger(x) ? num(x) : dec(x, 2).replace(/,?0+$/, "");
+const B = (ans, o = {}) => { BX.push({ ans, tol: o.tol ?? (Number.isInteger(ans) ? 1e-9 : 6e-4), shown: o.shown ?? fmtNum(ans), w: o.w }); return "⟦" + (BX.length - 1) + "⟧"; };
+const vecB = arr => vec(arr.map(x => B(x)));
+/* Übungsaufgabe bauen: gen liefert { title, q, steps: [{ t, say, m, how, tips, choice }], done } */
+const makeEx = gen => tryGen(() => { BX = []; const T = gen(); T.boxes = BX; return T; });
 
-function task(t, i) {
-  return `<div class="task" data-i="${i}">
-    <p class="tnum">Aufgabe ${i + 1}</p>
-    <div class="math">${t.expr}</div>
-    <ol class="glines">${t.lines.map(([txt, m]) => `<li><span class="gtxt">${txt}</span><span class="math small">${m}</span></li>`).join("")}</ol>
-    <div class="actions"><button class="btn primary check" type="button" data-i="${i}">Prüfen</button>
-      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button>
-      <button class="replay solve" type="button" data-i="${i}">Lösung zeigen</button></div>
-    <div class="tips" id="tips${i}"></div>
-    <div class="out" id="out${i}"></div>
-  </div>`;
-}
+function startApp(APP) {
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), prog = $("progress"), prev = $("prev"), next = $("next"), playBtn = $("play");
+  const steps = APP.steps, key = "q1anim-" + APP.key;
+  const LINK = APP.target; /* nur Erklärung: Übungen liegen auf der Seite APP.target */
+  if (LINK) APP.exercises = [() => ({ title: "", q: "", steps: [], done: "" })];
+  let mode = "erkl", cur = 0, timer = null, task = null, solved = [], gi = Math.floor(Math.random() * APP.exercises.length);
+  const newTask = () => { gi = (gi + 1) % APP.exercises.length; task = makeEx(APP.exercises[gi]); solved = []; cur = 0; };
+  window.__task = () => task;
 
-function solve(i) {
-  const box = stage.querySelector(`.task[data-i="${i}"]`);
-  box.querySelectorAll("input.box").forEach(inp => { inp.value = inp.dataset.ans; inp.classList.remove("bad"); inp.classList.add("ok"); });
-  document.getElementById("out" + i).innerHTML = `<div class="fb sol"><b>Lösung:</b> ${tasks[i].sol}</div>`;
-}
+  /* ---------- Darstellung ---------- */
+  const inputHTML = i => `<input class="box${task.boxes[i].w ? " w" : ""}" data-i="${i}" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ergebnis">`;
+  const fill = (h, live) => (h || "").replace(/⟦(\d+)⟧/g, (_, i) => live ? inputHTML(+i) : `<span class="hl">${task.boxes[+i].shown}</span>`);
+  const nSteps = () => task.steps.length;
+  const isLive = j => mode === "ueben" && j === cur && !solved[j];
 
-function newTasks() {
-  tasks = makeTasks();
-  document.getElementById("quiz").innerHTML = quizHTML();
-}
+  function renderEx(animate) {
+    const n = nSteps(), s = cur > 0 ? task.steps[cur - 1] : null;
+    let head = cur === 0 ? `<p class="eyebrow">${mode === "vor" ? "Vormachen" : "Selbst rechnen"} · Aufgabe</p><h2>${task.title}</h2>`
+      : `<p class="eyebrow">${mode === "vor" ? "Vormachen" : "Selbst rechnen"} · Schritt ${cur} von ${n}</p><h2>${s.t}</h2>${s.say ? `<p class="say">${s.say}</p>` : ""}`;
+    let body = `<div class="exq">${task.q}</div><div class="exlist">`;
+    task.steps.forEach((st, k) => {
+      const j = k + 1; if (j > cur) return;
+      const live = isLive(j), fresh = animate && j === cur ? " ani" : "";
+      body += `<div class="exstep${j === cur ? " now" : ""}${fresh}" style="--d:.15s"><div class="exh"><span class="exn">${j}</span>${st.t}</div>` +
+        (st.m ? `<div class="exm">${fill(st.m, live)}</div>` : "") +
+        (st.how && !live ? `<div class="exhow">${fill(st.how, false)}</div>` : "") +
+        (st.choice && !live ? `<div class="verdict ${st.choice.cls || "info"}">${st.choice.opts[st.choice.ans]}</div>` : "") + `</div>`;
+    });
+    body += `</div>`;
+    if (mode === "ueben" && cur === 0) body += `<div class="actions"><button class="btn primary" id="go" type="button">Los geht's ▶</button></div>`;
+    if (mode === "ueben" && cur > 0 && !solved[cur]) {
+      const tl = s.tips && s.tips.length ? `<button class="link" id="tip" type="button" data-n="0">Tipp 1 anzeigen</button>` : "";
+      if (s.choice) body += `<div class="actions"><div class="choices">${s.choice.opts.map((o, i) => `<button class="btn choice" data-c="${i}" type="button">${o}</button>`).join("")}</div>${tl}</div>`;
+      else if (/⟦\d+⟧/.test(s.m || "")) body += `<div class="actions"><button class="btn primary" id="check" type="button">Prüfen</button>${tl}<button class="link" id="show" type="button">Lösung zeigen</button></div>`;
+      else body += `<div class="actions"><button class="btn primary" id="go" type="button">Verstanden, weiter ▶</button></div>`;
+      body += `<div id="tips"></div><div id="out"></div>`;
+    }
+    if (cur === n && (mode === "vor" || solved[n])) body += `<div class="fin-card${animate ? " ani" : ""}" style="--d:.4s"><h3>${mode === "ueben" ? "Super, geschafft! 🎉" : "Fertig!"}</h3>${task.done}
+      <div class="actions"><button class="btn primary" id="again2" type="button">🎲 Neue Aufgabe</button>${mode === "vor" ? `<button class="btn ghost" id="toUeben" type="button">✏️ Jetzt selbst rechnen</button>` : ""}</div></div>`;
+    stage.innerHTML = head + body;
+    prog.innerHTML = Array.from({ length: n + 1 }, (_, i) => `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" ${mode === "ueben" ? "disabled" : ""}>${i === 0 ? "▶" : i}</button>`).join("");
+    if (animate && cur > 0) setTimeout(() => { const el = stage.querySelector(".exstep.now"); if (el) { const r = el.getBoundingClientRect(); const over = r.bottom - window.innerHeight + 140; if (over > 0) window.scrollBy({ top: over, behavior: "smooth" }); } }, 100);
+    const first = stage.querySelector("input.box"); if (first && animate && mode === "ueben") setTimeout(() => first.focus({ preventScroll: true }), 500);
+  }
+  function renderErkl(animate) {
+    const s = steps[cur];
+    stage.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h2>${s.title}</h2>${s.html()}<button class="replay" type="button" id="again">Animation nochmal abspielen</button>` +
+      (cur === steps.length - 1 ? (LINK ? `<div class="actions"><a class="btn primary" href="${LINK}#vor" style="text-decoration:none">👀 Beispiel vormachen lassen</a><a class="btn ghost" href="${LINK}#ueben" style="text-decoration:none">✏️ Selbst rechnen</a></div>`
+        : `<div class="actions"><button class="btn primary" id="toVor" type="button">👀 Beispiel vormachen lassen</button><button class="btn ghost" id="toUeben" type="button">✏️ Selbst rechnen</button></div>`) : "");
+    prog.innerHTML = steps.map((_, i) => `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
+    try { localStorage.setItem(key, cur); } catch (e) {}
+  }
+  function render(animate = true) {
+    stage.className = animate ? "anim" : "";
+    document.querySelectorAll("#modes [data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+    $("controls").style.display = mode === "ueben" ? "none" : "";
+    const last = mode === "erkl" ? steps.length - 1 : nSteps();
+    prev.disabled = cur === 0;
+    next.textContent = cur === last ? (mode === "erkl" ? "Von vorne" : "Neue Aufgabe") : "Weiter";
+    if (mode === "erkl") renderErkl(animate); else renderEx(animate);
+  }
+  function setMode(m, fresh) { stopPlay(); if (m !== "erkl" && (fresh || mode === "erkl" || !task || (m === "ueben" && mode === "vor"))) newTask(); if (m === "ueben" && mode === "vor") { solved = []; } mode = m; cur = m === "ueben" ? 1 : 0; render(); $("card").scrollIntoView({ block: "start", behavior: "smooth" }); }
+  function go(i) {
+    const last = mode === "erkl" ? steps.length - 1 : nSteps();
+    if (i > last) { if (mode === "erkl") i = 0; else { newTask(); i = 0; } }
+    cur = Math.max(0, i); render();
+  }
 
-function check(i) {
-  const box = stage.querySelector(`.task[data-i="${i}"]`), out = document.getElementById("out" + i);
-  const inputs = [...box.querySelectorAll("input.box")];
-  let empty = 0, wrong = 0;
-  inputs.forEach(inp => {
-    inp.classList.remove("ok", "bad");
-    if (inp.value.trim() === "") { empty++; return; }
-    const ok = parseInt(inp.value, 10) === +inp.dataset.ans;
-    inp.classList.add(ok ? "ok" : "bad");
-    if (!ok) wrong++;
+  /* ---------- Prüfen ---------- */
+  function parse(s) {
+    s = s.replace(/[−–]/g, "-").replace(/\s+/g, "").replace(",", ".").replace(/°$/, "");
+    if (s === "") return null;
+    let m = s.match(/^([+-]?)(\d+(?:\.\d+)?|\.\d+)(?:\/(\d+(?:\.\d+)?))?$/);
+    if (!m) { m = s.match(/^\((-?\d+(?:\.\d+)?)\)$/); return m ? Number(m[1]) : NaN; }
+    const v = Number(m[2]) / (m[3] ? Number(m[3]) : 1);
+    return m[1] === "-" ? -v : v;
+  }
+  function advance() { if (cur < nSteps()) { cur++; render(); } else render(false); }
+  function check() {
+    let empty = 0, wrong = 0;
+    stage.querySelectorAll("input.box").forEach(inp => {
+      inp.classList.remove("ok", "bad"); const v = parse(inp.value); if (v === null) { empty++; return; }
+      const b = task.boxes[+inp.dataset.i], ok = !isNaN(v) && Math.abs(v - b.ans) <= b.tol;
+      inp.classList.add(ok ? "ok" : "bad"); if (!ok) wrong++;
+    });
+    const out = $("out");
+    if (!wrong && !empty) { out.innerHTML = `<div class="fb ok">Richtig! ✓</div>`; solved[cur] = true; setTimeout(advance, 800); }
+    else if (wrong) out.innerHTML = `<div class="fb no">Die orangen Kästchen stimmen noch nicht. Achte auf die Vorzeichen und schau dir einen Tipp an.</div>`;
+    else out.innerHTML = `<div class="fb no">Bisher alles richtig. Fülle noch die leeren Kästchen aus.</div>`;
+  }
+  function choose(btn) {
+    const s = task.steps[cur - 1], i = +btn.dataset.c;
+    if (i === s.choice.ans) { btn.classList.add("right"); stage.querySelectorAll(".choice").forEach(b => b.disabled = true); $("out").innerHTML = `<div class="fb ok">Richtig! ✓</div>`; solved[cur] = true; setTimeout(advance, 800); }
+    else { btn.classList.add("wrong"); $("out").innerHTML = `<div class="fb no">${s.choice.why || "Das stimmt noch nicht. Schau dir den Tipp an."}</div>`; }
+  }
+  function showTip(btn) {
+    const t = task.steps[cur - 1].tips, n = +btn.dataset.n; if (n >= t.length) return;
+    $("tips").insertAdjacentHTML("beforeend", `<div class="hint">💡 <b>Tipp ${n + 1}:</b> ${fill(t[n], false)}</div>`);
+    btn.dataset.n = n + 1; if (n + 1 >= t.length) { btn.textContent = "Alle Tipps angezeigt"; btn.disabled = true; } else btn.textContent = `Tipp ${n + 2} anzeigen`;
+  }
+
+  /* ---------- Abspielen ---------- */
+  function schedule() {
+    clearTimeout(timer);
+    const last = mode === "erkl" ? steps.length - 1 : nSteps();
+    if (cur >= last) { timer = setTimeout(stopPlay, 100); return; }
+    const d = mode === "erkl" ? (steps[cur].dur || 10000) : 6500;
+    timer = setTimeout(() => { go(cur + 1); schedule(); }, d);
+  }
+  function startPlay() { const last = mode === "erkl" ? steps.length - 1 : nSteps(); if (cur >= last) { if (mode === "vor") newTask(); cur = 0; } playBtn.textContent = "⏸ Pause"; playBtn.setAttribute("aria-pressed", "true"); render(); schedule(); }
+  function stopPlay() { clearTimeout(timer); timer = null; playBtn.textContent = "▶ Automatisch abspielen"; playBtn.setAttribute("aria-pressed", "false"); }
+
+  playBtn.addEventListener("click", () => (timer ? stopPlay() : startPlay()));
+  prev.addEventListener("click", () => { stopPlay(); cur > 0 && go(cur - 1); });
+  next.addEventListener("click", () => { stopPlay(); go(cur + 1); });
+  prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) { stopPlay(); go(+b.dataset.go); } });
+  if (!LINK) $("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "newTask") { stopPlay(); if (mode === "erkl") mode = "ueben"; newTask(); cur = mode === "ueben" ? 1 : 0; render(); } else setMode(b.dataset.mode); });
+  stage.addEventListener("click", e => {
+    const id = e.target.id;
+    if (id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
+    if (id === "toVor") setMode("vor");
+    if (id === "toUeben") setMode("ueben", mode === "vor");
+    if (id === "again2") { newTask(); cur = mode === "ueben" ? 1 : 0; render(); }
+    if (id === "go") { solved[cur] = true; advance(); }
+    if (id === "check") check();
+    if (id === "show") { solved[cur] = true; render(false); setTimeout(advance, 1600); }
+    if (id === "tip") showTip(e.target);
+    const c = e.target.closest(".choice"); if (c && !c.disabled) choose(c);
   });
-  if (!wrong && !empty) out.innerHTML = `<div class="fb ok">${tasks[i].done}</div>`;
-  else if (wrong) out.innerHTML = `<div class="fb no">Die orange Kästchen stimmen noch nicht. Schau dir den Tipp an und versuch es nochmal.</div>`;
-  else out.innerHTML = `<div class="fb no">Bisher alles richtig. Fülle noch die leeren Kästchen aus.</div>`;
+  stage.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.box")) check(); });
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input, select") || mode === "ueben") return;
+    if (e.key === "ArrowRight") next.click();
+    if (e.key === "ArrowLeft" && cur > 0) prev.click();
+  });
+  try { const s0 = parseInt(localStorage.getItem(key), 10); if (s0 >= 0 && s0 < steps.length) cur = s0; } catch (e) {}
+  render();
 }
 
-function showTip(btn) {
-  const i = +btn.dataset.i, n = +btn.dataset.n, t = tasks[i].tips;
-  if (n >= t.length) return;
-  document.getElementById("tips" + i).insertAdjacentHTML("beforeend", `<div class="hint">💡 <b>Tipp ${n + 1}:</b> ${t[n]}</div>`);
-  btn.dataset.n = n + 1;
-  if (n + 1 >= t.length) { btn.textContent = "Alle Tipps angezeigt"; btn.disabled = true; }
-  else btn.textContent = `Tipp ${n + 2} anzeigen`;
-}
+const toEx = f => () => { const T = f(); return { title: T.title, q: `<div class="math">${T.expr}</div>`,
+  steps: T.lines.map(([t, m, tip]) => ({ t, m: `<div class="math small">${m}</div>`, tips: tip ? [tip] : [] })),
+  done: `<div class="math small">${T.sol}</div>` }; };
 
-let cur = 0;
-const stage = document.getElementById("stage"), prog = document.getElementById("progress");
-const prev = document.getElementById("prev"), next = document.getElementById("next");
+const EX = [
+  () => { /* Zahl durch Bruch */
+    const b = rnd(3, 9), a = rnd(2, b - 1), t = rnd(1, 3), k = a * t;
+    ensure(ggT(a, b) === 1 && k <= 12);
+    return { title: "Zahl durch Bruch", expr: `${k} : ${F(a, b)}`, lines: [
+      [`Aus : wird ·. Schreibe den Kehrwert von ${F(a, b, "plain")} auf.`, `${k} : ${F(a, b)} ${op("=")} ${k} · ${F(B(b), B(a))}`, "Kehrwert: oben und unten tauschen."],
+      [`Die ${k} kommt auf den Bruchstrich. Rechne oben aus.`, `${F(`${k} · ${b}`, a)} ${op("=")} ${F(B(k * b), a)}`, `${k} · ${b}.`],
+      ["Teile.", `${k * b} : ${a} ${op("=")} ${B(t * b)}`, `Wie oft passt die ${a} in die ${k * b}?`]
+    ], sol: `${k} : ${F(a, b, "plain")} = ${t * b}` };
+  },
+  () => { /* Bruch durch Bruch */
+    const b = rnd(2, 9), d = rnd(2, 9), a = rnd(1, b - 1), c = rnd(1, d - 1);
+    ensure(ggT(a, b) === 1 && ggT(c, d) === 1);
+    const Z = a * d, N = b * c, g = ggT(Z, N); ensure(g > 1 && Z < N);
+    return { title: "Bruch durch Bruch", expr: `${F(a, b)} : ${F(c, d)}`, lines: [
+      ["Der erste Bruch bleibt. Aus : wird ·. Drehe den zweiten Bruch um.", `${F(a, b)} : ${F(c, d)} ${op("=")} ${F(a, b)} · ${F(B(d), B(c))}`, `Nur der zweite Bruch wird umgedreht.`],
+      ["Zähler mal Zähler, Nenner mal Nenner.", `${F(`${a} · ${d}`, `${b} · ${c}`)} ${op("=")} ${F(B(Z), B(N))}`, `Oben ${a} · ${d}, unten ${b} · ${c}.`],
+      [`Kürze: Teile oben und unten durch ${g}.`, `${F(`${Z} : ${g}`, `${N} : ${g}`)} ${op("=")} ${F(B(Z / g), B(N / g))}`, `${Z} : ${g} und ${N} : ${g}.`]
+    ], sol: `${F(a, b, "plain")} : ${F(c, d, "plain")} = ${F(Z / g, N / g, "plain")}` };
+  },
+  () => { /* Bruch durch Zahl */
+    const k = rnd(2, 5), b = rnd(3, 9), a = rnd(2, b - 1), g = ggT(a, k);
+    ensure(ggT(a, b) === 1 && g > 1);
+    return { title: "Bruch durch Zahl", expr: `${F(a, b)} : ${k}`, lines: [
+      [`Schreibe die ${k} als Bruch und bilde den Kehrwert.`, `${k} ${op("=")} ${F(k, 1)} &nbsp; Kehrwert: ${F(B(1), B(k))}`, `Eine Zahl hat unten eine 1. Umgedreht steht die 1 oben.`],
+      ["Multipliziere.", `${F(a, b)} · ${F(1, k)} ${op("=")} ${F(`${a} · 1`, `${b} · ${k}`)} ${op("=")} ${F(B(a), B(b * k))}`, `Oben ${a} · 1, unten ${b} · ${k}.`],
+      [`Kürze durch ${g}.`, `${F(`${a} : ${g}`, `${b * k} : ${g}`)} ${op("=")} ${F(B(a / g), B(b * k / g))}`, `${a} : ${g} und ${b * k} : ${g}.`]
+    ], sol: `${F(a, b, "plain")} : ${k} = ${F(a / g, b * k / g, "plain")}` };
+  }
+];
 
-function render(animate = true) {
-  const s = steps[cur];
-  stage.className = animate ? "anim" : "";
-  stage.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h2>${s.title}</h2>${s.html()}
-    ${s.quiz ? "" : `<button class="replay" type="button" id="again">Animation nochmal abspielen</button>`}`;
-  prog.innerHTML = steps.map((_, i) =>
-    `<button type="button" data-go="${i}" ${i === cur ? 'aria-current="step"' : ""} class="${i < cur ? "done" : ""}" aria-label="Schritt ${i + 1}">${i + 1}</button>`).join("");
-  prev.disabled = cur === 0;
-  next.textContent = cur === steps.length - 1 ? "Von vorne" : "Weiter";
-  try { localStorage.setItem("bruchdiv-v2", cur); } catch (e) {}
-}
-
-function go(i) { cur = (i + steps.length) % steps.length; render(); document.getElementById("card").scrollIntoView({ block: "nearest" }); }
-
-const playBtn = document.getElementById("play");
-let timer = null;
-function schedule() {
-  clearTimeout(timer);
-  if (steps[cur].quiz) { stopPlay(); return; }
-  timer = setTimeout(() => { go(cur + 1); schedule(); }, steps[cur].dur || 10000);
-}
-function startPlay() {
-  if (steps[cur].quiz) go(0);
-  playBtn.textContent = "⏸ Pause"; playBtn.setAttribute("aria-pressed", "true");
-  render(); schedule();
-}
-function stopPlay() {
-  clearTimeout(timer); timer = null;
-  playBtn.textContent = "▶ Automatisch abspielen"; playBtn.setAttribute("aria-pressed", "false");
-}
-playBtn.addEventListener("click", () => (timer ? stopPlay() : startPlay()));
-
-prev.addEventListener("click", () => { stopPlay(); cur > 0 && go(cur - 1); });
-next.addEventListener("click", () => { stopPlay(); go(cur === steps.length - 1 ? 0 : cur + 1); });
-prog.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { stopPlay(); go(+b.dataset.go); } });
-stage.addEventListener("click", e => {
-  if (e.target.id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
-  const c = e.target.closest(".check"); if (c) check(+c.dataset.i);
-  const t = e.target.closest(".tip"); if (t) showTip(t);
-  const so = e.target.closest(".solve"); if (so) solve(+so.dataset.i);
-  if (e.target.closest("#newTasks")) newTasks();
-});
-stage.addEventListener("keydown", e => {
-  if (e.key === "Enter" && e.target.matches("input")) check(+e.target.closest(".task").dataset.i);
-});
-document.addEventListener("keydown", e => {
-  if (e.target.matches("input")) return;
-  if (e.key === "ArrowRight") next.click();
-  if (e.key === "ArrowLeft" && cur > 0) prev.click();
-});
-
-try { const s = parseInt(localStorage.getItem("bruchdiv-v2"), 10); if (s >= 0 && s < steps.length) cur = s; } catch (e) {}
-render();
+startApp({ key: "mp72-dividieren", steps, exercises: EX.map(toEx) });
 </script>
 
 <!-- App-Navigation -->
