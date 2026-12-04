@@ -211,6 +211,9 @@ input.box.bad { border-color: var(--warn); background: var(--warn-bg); }
 .chain { display: grid; gap: 10px; margin: 8px 0; }
 .chain > div { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .chain .cap { font-size: 15px; font-weight: 700; color: var(--brand); }
+.tnum { margin: 0; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.quizbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.fb.sol { background: var(--tip-bg); color: var(--ink); }
 </style>
 
 <div class="wrap">
@@ -461,58 +464,105 @@ const steps = [
       <div class="ibox" style="--k:2"><span class="inum">3</span><b>Zuerst kürzen</b>Oben und unten durch dieselbe Zahl teilen. Dann rechnen.<span class="math small">${F("1 · 2", "2 · 5")} ${op("=")} ${F(1, 5)}</span></div>
     </div>` },
   { eyebrow: "Probier es selbst", title: "Drei Aufgaben zum Üben", quiz: true, html: () => `
-    <p class="lead">Rechne Schritt für Schritt und trage die Zahlen in die Kästchen ein. Es gibt drei Tipps pro Aufgabe.</p>
-    <div class="quiz">${tasks.map((t, i) => task(t, i)).join("")}</div>` }
+    <div class="quizbar"><p class="lead" style="margin:0">Rechne Schritt für Schritt. Es gibt drei Tipps pro Aufgabe.</p>
+      <button class="btn play" type="button" id="newTasks">🎲 Neue Aufgaben</button></div>
+    <div class="quiz" id="quiz">${quizHTML()}</div>` }
 ];
 const B = (ans, label = "Zahl") => `<input class="box" inputmode="numeric" autocomplete="off" data-ans="${ans}" aria-label="${label}">`;
 
-const tasks = [
-  {
-    expr: `${F(2, 3)} · ${F(4, 7)}`,
-    lines: [
-      ["Schreibe beide Brüche auf einen Bruchstrich.", `${F("2 · 4", "3 · 7")}`],
-      ["Zähler mal Zähler.", `2 · 4 <span class="op">=</span> ${B(8)}`],
-      ["Nenner mal Nenner.", `3 · 7 <span class="op">=</span> ${B(21)}`],
-      ["Schreibe das Ergebnis auf.", `${F(B(8, "Zähler"), B(21, "Nenner"))}`]
-    ],
-    tips: ["Oben stehen die beiden Zähler: 2 und 4. Unten die beiden Nenner: 3 und 7.", "2 · 4 = 8 und 3 · 7 = 21.", "8 und 21 kannst du nicht kürzen. Das Ergebnis ist 8 Einundzwanzigstel."],
-    done: `Super! ${F(2, 3, "plain")} · ${F(4, 7, "plain")} = ${F(8, 21, "plain")}`
+const NAME = { 2: "Halbe", 3: "Drittel", 4: "Viertel", 5: "Fünftel", 6: "Sechstel" };
+const taskMakers = [
+  () => { /* Bruch mal Bruch, ohne Kürzen */
+    const b = rnd(3, 9), d = rnd(3, 9), a = rnd(1, b - 1), c = rnd(1, d - 1);
+    if (ggT(a, b) > 1 || ggT(c, d) > 1 || ggT(a * c, b * d) > 1) return null;
+    const z = a * c, n = b * d;
+    return {
+      expr: `${F(a, b)} · ${F(c, d)}`,
+      lines: [
+        ["Schreibe beide Brüche auf einen Bruchstrich.", `${F(`${a} · ${c}`, `${b} · ${d}`)}`],
+        ["Zähler mal Zähler.", `${a} · ${c} <span class="op">=</span> ${B(z)}`],
+        ["Nenner mal Nenner.", `${b} · ${d} <span class="op">=</span> ${B(n)}`],
+        ["Schreibe das Ergebnis auf.", `${F(B(z, "Zähler"), B(n, "Nenner"))}`]
+      ],
+      tips: [`Oben stehen die beiden Zähler: ${a} und ${c}. Unten die beiden Nenner: ${b} und ${d}.`, `${a} · ${c} = ${z} und ${b} · ${d} = ${n}.`, `${z} und ${n} kannst du nicht kürzen.`],
+      sol: `${F(a, b, "plain")} · ${F(c, d, "plain")} = ${F(z, n, "plain")}`
+    };
   },
-  {
-    expr: `${F(3, 4)} · ${F(2, 9)}`,
-    lines: [
-      ["Schreibe beide Brüche auf einen Bruchstrich.", `${F("3 · 2", "4 · 9")}`],
-      ["Kürze 3 (oben) und 9 (unten) durch 3.", `3 : 3 <span class="op">=</span> ${B(1)} &nbsp; 9 : 3 <span class="op">=</span> ${B(3)}`],
-      ["Kürze 2 (oben) und 4 (unten) durch 2.", `2 : 2 <span class="op">=</span> ${B(1)} &nbsp; 4 : 2 <span class="op">=</span> ${B(2)}`],
-      ["Rechne jetzt aus: oben 1 · 1, unten 2 · 3.", `${F(B(1, "Zähler"), B(6, "Nenner"))}`]
-    ],
-    tips: ["Kürzen geht immer mit einer Zahl oben und einer Zahl unten.", "3 : 3 = 1 und 9 : 3 = 3. Dann 2 : 2 = 1 und 4 : 2 = 2.", "Oben 1 · 1 = 1, unten 2 · 3 = 6."],
-    done: `Super! ${F(3, 4, "plain")} · ${F(2, 9, "plain")} = ${F(1, 6, "plain")}`
+  () => { /* Bruch mal Bruch, vorher zwei Paare kürzen */
+    const g1 = pick([2, 3, 5]), g2 = pick([2, 3, 5]);
+    const x = rnd(1, 4), y = rnd(1, 5), u = rnd(1, 4), v = rnd(1, 5);
+    const a = g1 * x, d = g1 * y, c = g2 * u, b = g2 * v;
+    if (a >= b || c >= d || b > 20 || d > 20) return null;
+    if (ggT(a, b) > 1 || ggT(c, d) > 1 || ggT(x, y) > 1 || ggT(u, v) > 1 || ggT(x * u, v * y) > 1) return null;
+    return {
+      expr: `${F(a, b)} · ${F(c, d)}`,
+      lines: [
+        ["Schreibe beide Brüche auf einen Bruchstrich.", `${F(`${a} · ${c}`, `${b} · ${d}`)}`],
+        [`Kürze ${a} (oben) und ${d} (unten) durch ${g1}.`, `${a} : ${g1} <span class="op">=</span> ${B(x)} &nbsp; ${d} : ${g1} <span class="op">=</span> ${B(y)}`],
+        [`Kürze ${c} (oben) und ${b} (unten) durch ${g2}.`, `${c} : ${g2} <span class="op">=</span> ${B(u)} &nbsp; ${b} : ${g2} <span class="op">=</span> ${B(v)}`],
+        ["Rechne jetzt aus: oben mal oben, unten mal unten.", `${F(B(x * u, "Zähler"), B(v * y, "Nenner"))}`]
+      ],
+      tips: ["Kürzen geht immer mit einer Zahl oben und einer Zahl unten.", `${a} : ${g1} = ${x} und ${d} : ${g1} = ${y}. Dann ${c} : ${g2} = ${u} und ${b} : ${g2} = ${v}.`, `Oben ${x} · ${u} = ${x * u}, unten ${v} · ${y} = ${v * y}.`],
+      sol: `${F(a, b, "plain")} · ${F(c, d, "plain")} = ${F(`${x} · ${u}`, `${v} · ${y}`, "plain")} = ${F(x * u, v * y, "plain")}`
+    };
   },
-  {
-    expr: `2${F(1, 4)} · ${F(2, 3)}`,
-    lines: [
-      ["Schritt 1: Umwandeln. Wie viele Viertel hat 1 Ganzes?", `1 <span class="op">=</span> ${F(B(4, "Zähler"), 4)}`],
-      ["Wie viele Viertel haben 2 Ganze?", `2 <span class="op">=</span> ${F(B(8, "Zähler"), 4)}`],
-      ["Zähle das 1 Viertel dazu. Schreibe den unechten Bruch.", `2${F(1, 4)} <span class="op">=</span> ${F(8, 4)} <span class="op">+</span> ${F(1, 4)} <span class="op">=</span> ${F(B(9, "Zähler"), 4)}`],
-      ["Schritt 2: Multiplizieren. Schreibe auf einen Bruchstrich und kürze: 9 und 3 durch 3, 2 und 4 durch 2.", `${F("9 · 2", "4 · 3")} <span class="op">=</span> ${F(`${B(3, "Zähler links")} · ${B(1, "Zähler rechts")}`, `${B(2, "Nenner links")} · ${B(1, "Nenner rechts")}`)}`],
-      ["Rechne aus.", `${F(B(3, "Zähler"), B(2, "Nenner"))}`],
-      ["Schreibe als gemischte Zahl: Wie oft passt die 2 in die 3? Was bleibt übrig?", `${B(1, "Ganze")} ${F(B(1, "Zähler"), 2)}`]
-    ],
-    tips: ["1 Ganzes hat 4 Viertel. 2 Ganze haben 4 + 4 = 8 Viertel. Dazu 1 Viertel: 9 Viertel.", "9 : 3 = 3 und 3 : 3 = 1. 2 : 2 = 1 und 4 : 2 = 2. Also oben 3 · 1, unten 2 · 1.", "3 Halbe sind 1 Ganzes und 1 Halbes: 1½."],
-    done: `Super! 2${F(1, 4, "plain")} · ${F(2, 3, "plain")} = ${F(3, 2, "plain")} = 1${F(1, 2, "plain")}`
+  () => { /* gemischte Zahl mal Bruch */
+    const w = rnd(1, 3), m = rnd(2, 6), n = rnd(1, m - 1), q = rnd(2, 9), p = rnd(1, q - 1);
+    if (ggT(n, m) > 1 || ggT(p, q) > 1) return null;
+    const N = w * m + n, g1 = ggT(N, q), g2 = ggT(p, m);
+    if (g1 * g2 === 1) return null;
+    const zl = N / g1, zr = p / g2, nl = m / g2, nr = q / g1, Z = zl * zr, D = nl * nr;
+    if (ggT(Z, D) > 1 || Z <= D || Z % D === 0 || Z > 40) return null;
+    const G = Math.floor(Z / D), R = Z % D;
+    const pairs = [g1 > 1 ? `${N} und ${q} durch ${g1}` : "", g2 > 1 ? `${p} und ${m} durch ${g2}` : ""].filter(Boolean).join(", ");
+    const cuts = [g1 > 1 ? `${N} : ${g1} = ${zl} und ${q} : ${g1} = ${nr}.` : "", g2 > 1 ? `${p} : ${g2} = ${zr} und ${m} : ${g2} = ${nl}.` : ""].filter(Boolean).join(" ");
+    const lines = [[`Schritt 1: Umwandeln. Wie viele ${NAME[m]} hat 1 Ganzes?`, `1 <span class="op">=</span> ${F(B(m, "Zähler"), m)}`]];
+    if (w > 1) lines.push([`Wie viele ${NAME[m]} haben ${w} Ganze?`, `${w} <span class="op">=</span> ${F(B(w * m, "Zähler"), m)}`]);
+    lines.push(
+      [`Zähle die ${F(n, m, "plain")} dazu. Schreibe den unechten Bruch.`, `${w}${F(n, m)} <span class="op">=</span> ${F(w * m, m)} <span class="op">+</span> ${F(n, m)} <span class="op">=</span> ${F(B(N, "Zähler"), m)}`],
+      [`Schritt 2: Schreibe auf einen Bruchstrich und kürze: ${pairs}.`, `${F(`${N} · ${p}`, `${m} · ${q}`)} <span class="op">=</span> ${F(`${B(zl, "Zähler links")} · ${B(zr, "Zähler rechts")}`, `${B(nl, "Nenner links")} · ${B(nr, "Nenner rechts")}`)}`],
+      ["Rechne aus.", `${F(B(Z, "Zähler"), B(D, "Nenner"))}`],
+      [`Schreibe als gemischte Zahl: Wie oft passt die ${D} in die ${Z}? Was bleibt übrig?`, `${B(G, "Ganze")} ${F(B(R, "Zähler"), D)}`]
+    );
+    return {
+      expr: `${w}${F(n, m)} · ${F(p, q)}`, lines,
+      tips: [`1 Ganzes hat ${m} ${NAME[m]}. ${w} Ganze haben ${w * m} ${NAME[m]}. Dazu ${n}: ${N} ${NAME[m]}.`, cuts, `${Z} : ${D} = ${G} Rest ${R}. Also ${G} Ganze und ${F(R, D, "plain")}.`],
+      sol: `${w}${F(n, m, "plain")} · ${F(p, q, "plain")} = ${F(N, m, "plain")} · ${F(p, q, "plain")} = ${F(Z, D, "plain")} = ${G}${F(R, D, "plain")}`
+    };
   }
 ];
 
+/* Übungen mit Zufallsgenerator: "Neue Aufgaben", "Prüfen", gestufte Tipps, "Lösung zeigen" */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const ggT = (a, b) => (b ? ggT(b, a % b) : a);
+function gen(f) { for (let i = 0; i < 2000; i++) { const t = f(); if (t) return t; } return null; }
+function makeTasks() { return taskMakers.map(f => { const t = gen(f); t.done = `Super! ${t.sol}`; return t; }); }
+let tasks = makeTasks();
+const quizHTML = () => tasks.map((t, i) => task(t, i)).join("");
+
 function task(t, i) {
   return `<div class="task" data-i="${i}">
+    <p class="tnum">Aufgabe ${i + 1}</p>
     <div class="math">${t.expr}</div>
     <ol class="glines">${t.lines.map(([txt, m]) => `<li><span class="gtxt">${txt}</span><span class="math small">${m}</span></li>`).join("")}</ol>
     <div class="actions"><button class="btn primary check" type="button" data-i="${i}">Prüfen</button>
-      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button></div>
+      <button class="replay tip" type="button" data-i="${i}" data-n="0">Tipp 1 anzeigen</button>
+      <button class="replay solve" type="button" data-i="${i}">Lösung zeigen</button></div>
     <div class="tips" id="tips${i}"></div>
     <div class="out" id="out${i}"></div>
   </div>`;
+}
+
+function solve(i) {
+  const box = stage.querySelector(`.task[data-i="${i}"]`);
+  box.querySelectorAll("input.box").forEach(inp => { inp.value = inp.dataset.ans; inp.classList.remove("bad"); inp.classList.add("ok"); });
+  document.getElementById("out" + i).innerHTML = `<div class="fb sol"><b>Lösung:</b> ${tasks[i].sol}</div>`;
+}
+
+function newTasks() {
+  tasks = makeTasks();
+  document.getElementById("quiz").innerHTML = quizHTML();
 }
 
 function check(i) {
@@ -583,6 +633,8 @@ stage.addEventListener("click", e => {
   if (e.target.id === "again") { stage.className = ""; void stage.offsetWidth; stage.className = "anim"; }
   const c = e.target.closest(".check"); if (c) check(+c.dataset.i);
   const t = e.target.closest(".tip"); if (t) showTip(t);
+  const so = e.target.closest(".solve"); if (so) solve(+so.dataset.i);
+  if (e.target.closest("#newTasks")) newTasks();
 });
 stage.addEventListener("keydown", e => {
   if (e.key === "Enter" && e.target.matches("input")) check(+e.target.closest(".task").dataset.i);
